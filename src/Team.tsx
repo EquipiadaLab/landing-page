@@ -1,0 +1,163 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { AnimatePresence, motion, useReducedMotion, useSpring } from 'framer-motion'
+import { ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Braces, Gamepad2, PenTool } from 'lucide-react'
+import { team, projects } from './content'
+import { Burst } from './Brand'
+import Portrait from './art/Portrait'
+import './team.css'
+
+const anchors = team.map((_, i) => 'equipe-' + (i + 1))
+const icons = [Gamepad2, Braces, PenTool, AudioLines]
+const spring = { stiffness: 175, damping: 20 }
+const profileIndex = () => anchors.indexOf(location.hash.slice(1))
+
+export function goToMember(index: number) {
+  if (profileIndex() === index) document.getElementById('equipe')?.scrollIntoView()
+  else location.hash = anchors[index]
+}
+
+function Picture({ index }: { index: number }) {
+  const { photo } = team[index]
+  const [failed, setFailed] = useState(false)
+  return photo && !failed
+    ? <img src={photo} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)}/>
+    : <Portrait index={index === 3 ? 1 : index === 1 ? 3 : index}/>
+}
+
+function Print({ index, step }: { index: number; step: (delta: number) => void }) {
+  const reduce = useReducedMotion()
+  const rotX = useSpring(0, spring)
+  const rotY = useSpring(0, spring)
+  const Icon = icons[index % icons.length]
+  const tag = useId()
+
+  function move(e: PointerEvent) {
+    if (reduce || e.pointerType !== 'mouse' || e.buttons) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    rotX.set((.5 - (e.clientY - rect.top) / rect.height) * 17)
+    rotY.set(((e.clientX - rect.left) / rect.width - .5) * 21)
+  }
+  function reset() { rotX.set(0); rotY.set(0) }
+  return (
+    <div className="prints" aria-hidden="true" onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset}>
+      <div className="print-shadow" style={{ rotate: index % 2 ? '-5deg' : '5deg' }}/>
+      <AnimatePresence initial={false}>
+        <motion.div key={index} className="print-motion"
+          initial={{ opacity: 0, rotate: 6, x: 42 }}
+          animate={{ opacity: 1, rotate: index % 2 ? 4 : -4, x: 0 }}
+          exit={{ opacity: 0, rotate: -10, x: -48 }}
+          transition={{ duration: .32, ease: [.15, .68, .3, 1] }}
+          style={{ rotateX: rotX, rotateY: rotY }}
+        >
+          <motion.div className="photo-print" drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={.42}
+            onDragStart={reset}
+            onDragEnd={(_, info) => {
+              if (Math.abs(info.offset.x) > 45) step(info.offset.x < 0 ? 1 : -1)
+            }}>
+            <div className="print-image"><Picture index={index}/></div>
+            <div className="print-footer">
+              <span>{team[index].name}</span>
+              <svg viewBox="0 0 94 24">
+                {Array.from({length: 30}, (_, i) => <rect key={i} x={3*i} y="0" height="24" width={1+(i % 3 === 0 || i % 7 === 1 ? 1 : 0)}/>)}
+              </svg>
+            </div>
+            <span className="print-stamp">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="57" stroke="#101010" fill="#ff3838" strokeWidth="4"/>
+                <path id={tag+index} fill="none" d="M60 60m-40 0a40 40 0 1 1 80 0a40 40 0 1 1 -80 0"/>
+                <text fill="#101010" fontFamily="Montserrat" fontSize="12" fontWeight="820">
+                  <textPath href={'#'+tag+index} textLength="250" lengthAdjust="spacing">EQUIPIADA ✷ INTERACTIVE ✷ </textPath>
+                </text>
+                <circle cx="60" cy="60" r="33" fill="#101010"/>
+                <Icon x={41} y={41} width={38} height={38} color="#f8f7f2"/>
+              </svg>
+            </span>
+          </motion.div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
+}
+
+export default function Team() {
+  const [active, select] = useState(() => Math.max(0, profileIndex()))
+  const tabs = useRef<HTMLDivElement>(null)
+  const member = team[active]
+  const following = (active + 1) % team.length
+  const project = projects.find(p => p.id === member.project)!
+
+  useEffect(() => {
+    const sync = () => {
+      const i = profileIndex()
+      if (i >= 0) select(i)
+    }
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+
+  function change(i: number) {
+    const next = (i + team.length) % team.length
+    select(next)
+    history.replaceState(history.state, '', '#' + anchors[next])
+    return next
+  }
+
+  function keys(e: KeyboardEvent<HTMLDivElement>) {
+    const target: Record<string, number> = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: team.length - 1 }
+    if (!Object.hasOwn(target, e.key)) return
+    e.preventDefault()
+    const next = change(target[e.key])
+    tabs.current?.querySelectorAll('button')[next].focus({ preventScroll: true })
+  }
+
+  return (
+    <section className="section people" id="equipe" aria-labelledby="team-title">
+      {anchors.map(id => <span key={id} id={id} className="profile-anchor" aria-hidden="true"/>)}
+      <div className="shell">
+        <div className="people-top">
+          <h2 className="kicker" id="team-title"><Burst/>A equipe</h2>
+          <div className="people-tabs" role="tablist" aria-label="Integrantes" ref={tabs} onKeyDown={keys}>
+            {team.map((person, i) => (
+              <button key={i} role="tab" id={'person-tab-'+i} aria-selected={i === active}
+                tabIndex={i === active ? 0 : -1} aria-controls="profile" onClick={() => change(i)}
+                aria-label={person.name + ', ' + person.role}>
+                <span className="people-thumb"><Picture index={i}/></span>
+                <span>{person.name}</span>
+                {i === active && <motion.span className="tab-line" layoutId="member-line" transition={{ type: 'spring', damping: 28, stiffness: 340 }}/>}
+              </button>
+            ))}
+          </div>
+          <div className="people-controls">
+            <span aria-hidden="true">0{active + 1} / 0{team.length}</span>
+            <button className="circle" aria-label="Integrante anterior" onClick={() => change(active - 1)}><ArrowLeft size={20}/></button>
+            <button className="circle" aria-label="Próximo integrante" onClick={() => change(active + 1)}><ArrowRight size={20}/></button>
+          </div>
+        </div>
+        <div id="profile" className="profile" role="tabpanel" aria-labelledby={'person-tab-'+active} tabIndex={0}>
+          <Print index={active} step={n => change(active + n)}/>
+          <div aria-live="polite" aria-atomic="true">
+            <motion.div key={active} className="profile-copy"
+              initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: .4 }} viewport={{ once: true }}
+            >
+              <div className="discipline">{member.role}</div>
+              <h3 className={member.name.length > 14 ? 'long-name' : undefined}>{member.name}<em>.</em></h3>
+              <p>{member.bio}</p>
+              <ul>{member.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
+              <div className="contribution">
+                <a href={'#projeto-'+project.id} aria-label={'Ver notas de criação de ' + project.title}>Em {project.title} <ArrowUpRight size={20}/></a>
+                <p>{member.contribution}</p>
+              </div>
+              {member.link && <a className="external" href={member.link} target="_blank" rel="noreferrer">Portfólio pessoal <ArrowUpRight size={16}/></a>}
+            </motion.div>
+          </div>
+        </div>
+        <a href={'#'+anchors[following]} className="following-profile">
+          <span>Próximo perfil</span>
+          <b>{team[following].name}</b>
+          <ArrowRight size={19}/>
+        </a>
+      </div>
+    </section>
+  )
+}

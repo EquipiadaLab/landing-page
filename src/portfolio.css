@@ -1,0 +1,101 @@
+.gallery.folio-grid { row-gap: 0 }
+.folio-grid button:focus-visible { outline-color: var(--color-black) }
+.folio-piece { min-width: 0 }
+.folio-piece .project { border-radius: 20px 20px 0 0 }
+.folio-piece .project-title { scroll-margin-top: min(40vh, calc(min(23.4vw, 372px) + 42px)) }
+.folio-invite {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translate(-50%, 12px);
+  opacity: 0;
+  padding: 8px 18px;
+  color: var(--color-black);
+  background: var(--color-white);
+  border: 2px solid currentColor;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 720;
+  transition: transform .3s, opacity .25s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .project:is(:hover, :focus-visible) .folio-invite { transform: translate(-50%, 0); opacity: 1 }
+}
+.folio-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+  min-height: 48px;
+  border-top: 1px solid #1010103d;
+  text-align: left;
+  font-size: clamp(13px, 1vw, 15px);
+  font-weight: 660;
+  letter-spacing: -.025em;
+  transition: border-color .24s, color .24s;
+}
+.folio-toggle svg { transition: transform .3s }
+.folio-toggle:is([aria-expanded=true], :hover, :focus-visible) { color: var(--color-primary-dark); border-color: currentColor }
+.folio-toggle[aria-expanded=true] svg { transform: rotate(45deg) }
+.folio-notes { grid-column: 1 / -1; grid-row: 2; min-width: 0; scroll-margin-bottom: 24px }
+.folio-spread {
+  display: grid;
+  grid-template-columns: 21% minmax(0, 1fr) minmax(155px, 21%);
+  align-items: center;
+  gap: clamp(22px, 3.3vw, 52px);
+  border-block: 1px dashed #10101068;
+  margin-top: 12px;
+  padding: 32px 0;
+}
+.folio-text h3 {
+  font: 760 clamp(21px, 1.75vw, 28px)/1.18 Montserrat, sans-serif;
+  letter-spacing: -.045em;
+  text-transform: none;
+  margin-bottom: 10px;
+}
+.folio-spread .folio-text p { font-size: clamp(14px, 1.09vw, 17px); line-height: 1.63 }
+.folio-diagram { width: 100%; max-width: 240px; justify-self: center }
+.folio-timer { stroke-dasharray: 1; animation: folio-timer .85s ease-out both }
+@keyframes folio-timer { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+.folio-playhead { animation: folio-steps 1.875s steps(7, end) .15s both }
+@keyframes folio-steps { to { transform: translateX(196px) } }
+.folio-ellipse { animation: folio-turn 1.45s ease-out both }
+@keyframes folio-turn { from { transform: rotate(-360deg) } }
+.folio-credits { padding-left: clamp(16px, 2vw, 30px); border-left: 1px solid #10101035 }
+.folio-credits button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+  font-size: clamp(15px, 1.22vw, 18px);
+  font-weight: 740;
+  letter-spacing: -.035em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  transition: color .2s;
+}
+.folio-credits small {
+  display: block;
+  font-size: 12px;
+  font-weight: 540;
+  letter-spacing: 0;
+  margin-bottom: 3px;
+}
+.folio-credits svg { flex-shrink: 0; transition: transform .2s }
+.folio-credits button:hover { color: var(--color-primary-dark) }
+.folio-credits button:hover svg { transform: translate(2px, 2px) }
+@media (max-width: 760px) {
+  .folio-piece .project-title { scroll-margin-top: min(max(12px, 100svh - 625px), calc(57vw + 26px)) }
+  .gallery.folio-grid { display: block }
+  .folio-piece:not(:first-child) { margin-top: 36px }
+  .folio-spread { grid-template-columns: 1fr; gap: 21px; margin-top: 0; padding-block: 20px }
+  .folio-diagram { max-width: 166px }
+  .folio-credits { padding: 0; border-left: 0 }
+  .folio-credits button { border-top: 1px solid #10101035; padding-block: 12px }
+}

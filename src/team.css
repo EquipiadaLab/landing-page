@@ -1,0 +1,147 @@
+.section.people {
+  position: relative;
+  padding-block: clamp(42px, 4.7vw, 78px) clamp(88px, 9vw, 146px);
+}
+.profile-anchor { position: absolute; top: 0 }
+.people-top, .people-tabs, .people-tabs button, .people-controls { display: flex; align-items: center }
+.people-top { justify-content: space-between; border-bottom: 1px solid #ffffff38; gap: 18px }
+.people-top h2.kicker { margin-bottom: 0; font: 740 13px/1.1 Montserrat, sans-serif; letter-spacing: .12em; white-space: nowrap }
+.people-tabs { gap: clamp(20px, 3.4vw, 58px) }
+.people-tabs button {
+  position: relative;
+  gap: 12px;
+  padding: 0 0 22px;
+  margin-top: 22px;
+  font-size: 14px;
+  font-weight: 670;
+  letter-spacing: -.03em;
+  color: var(--text-muted);
+}
+.people-tabs button > :nth-child(2) { max-width: 9vw; overflow-wrap: anywhere }
+.people-thumb { width: 44px; height: 44px; flex-shrink: 0; overflow: hidden; border-radius: 50%; background: var(--color-primary); filter: grayscale(1); transition: transform .26s, filter .26s }
+.people-thumb > *, .print-image > * { width: 100%; height: 100%; object-fit: cover }
+.people-thumb > svg { transform: scale(1.12) }
+.people-tabs button[aria-selected=true], .people-tabs button:hover { color: var(--color-white) }
+.people-tabs button:is([aria-selected=true],:hover) .people-thumb { filter: none; transform: rotate(-6deg) }
+.people-tabs button:hover .people-thumb { transform: translateY(-4px) rotate(-6deg) }
+.tab-line { position: absolute; height: 4px; bottom: -2px; left: 0; right: 0; background: var(--color-primary) }
+.people-controls { gap: 9px }
+.people-controls span { font-variant-numeric: tabular-nums; font-weight: 650; font-size: 13px; margin-right: 12px }
+.profile {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 46% 47%;
+  justify-content: space-between;
+  padding-top: clamp(74px, 6.1vw, 106px);
+}
+.prints {
+  width: 72%;
+  max-width: 436px;
+  justify-self: center;
+  position: relative;
+  user-select: none;
+  aspect-ratio: 1 / 1.09;
+  perspective: 950px;
+  container-type: inline-size;
+}
+.prints::before {
+  content: "";
+  position: absolute;
+  inset: 0 -22%;
+  background: radial-gradient(circle, #f8f7f251 1.6px, transparent 2px) 0 0 / 10px 10px;
+  mask-image: radial-gradient(ellipse at center, black 50%, transparent 73%);
+  transform: rotate(15deg);
+}
+.print-shadow, .print-motion, .photo-print { position: absolute; inset: 0 }
+.print-shadow { transition: rotate .35s; background: #292928; border: 1px solid #ffffff50 }
+.print-motion { transform-style: preserve-3d }
+.photo-print {
+  background: var(--color-white);
+  color: var(--color-black);
+  border-radius: 3px;
+  padding: 3.6%;
+  cursor: grab;
+  touch-action: pan-y;
+  box-shadow: 6px 15px 30px #0005;
+}
+.photo-print:active { cursor: grabbing }
+.photo-print::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -4%;
+  left: 25%;
+  width: 43%;
+  height: 10%;
+  transform: rotate(-6deg);
+  background: repeating-linear-gradient(3deg, #f8f7f2cd, #eeece2d6 2px);
+  clip-path: polygon(1% 0,100% 1%,98% 8%,100% 20%,98% 27%,100% 38%,98% 56%,100% 67%,99% 76%,100% 90%,99% 100%,0 99%,1% 85%,0 69%,2% 44%,0 27%,2% 14%);
+}
+.print-image { width: 100%; height: 85%; overflow: hidden; background: var(--color-primary); pointer-events: none }
+.print-image svg { transform: scale(1.01) }
+.print-footer { height: 15%; display: flex; justify-content: space-between; align-items: center; padding: 2% 2% 0; font: 400 6.3cqw/1 var(--pen) }
+.print-footer span { max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.print-footer svg { width: 23% }
+.print-stamp { width: 31%; position: absolute; bottom: 10%; right: -11%; padding: .8%; border-radius: 50%; background: var(--color-white); transform: rotate(16deg); box-shadow: 3px 4px 8px #0005; transition: transform .45s; pointer-events: none }
+.print-stamp > svg { width: 100% }
+.photo-print:hover .print-stamp { transform: rotate(-16deg) }
+.profile-copy { max-width: 585px }
+.discipline { color: var(--color-primary); font-size: 15px; font-weight: 760; display: flex; align-items: center; gap: 12px }
+.discipline::before { content: ""; width: 32px; height: 3px; background: currentColor }
+.profile-copy h3 {
+  font-size: clamp(64px, 7.6vw, 116px);
+  letter-spacing: -.035em;
+  line-height: 1.09;
+  margin: 12px 0 20px;
+  overflow-wrap: anywhere;
+}
+.profile-copy em { font-style: normal; color: var(--color-primary) }
+.profile-copy .long-name { font-size: clamp(42px, 5.2vw, 78px) }
+.following-profile { display: none }
+.profile-copy ul { display: flex; align-items: center; gap: 6px 13px; padding: 0; margin: 22px 0 0; flex-wrap: wrap; list-style: none }
+.profile-copy li { font-size: 13px; font-weight: 640 }
+.profile-copy li + li::before { content: ""; display: inline-block; width: 5px; height: 5px; background: var(--color-primary); margin: 0 13px 2px 0; border-radius: 50% }
+.contribution { margin-top: 28px; border-top: 1px solid #fff3; padding-top: 22px }
+.profile-copy a { font-weight: 720; display: inline-flex; align-items: center; gap: 8px; transition: color .24s }
+.profile-copy a svg { transition: transform .24s; color: var(--color-primary) }
+.profile-copy a:hover { color: #ff6969 }
+.profile-copy a:hover svg { transform: translate(2px,-2px) }
+.contribution p { font-size: clamp(14px, 1.09vw, 17px); margin-top: 8px; max-width: 52ch }
+.external { margin-top: 22px; font-size: 14px }
+@media (max-width: 1140px) {
+  .people-tabs { gap: 22px }
+  .people-tabs button { font-size: 13px; gap: 8px }
+  .people-thumb { width: 38px; height: 38px }
+  .people-controls span { display: none }
+  .profile { grid-template-columns: 44% 50% }
+  .prints { width: 84% }
+}
+@media (max-width: 930px) {
+  .people-tabs button > :nth-child(2) { display: none }
+  .people-thumb { width: 52px; height: 52px }
+  .people-tabs button { padding-bottom: 14px; margin-top: 14px }
+  .people-controls span { display: block }
+  .profile-copy ul { gap: 6px 10px }
+  .profile-copy li { font-size: 12px }
+  .profile-copy li + li::before { margin-right: 10px }
+}
+@media (max-width: 760px) {
+  .people-top { flex-wrap: wrap; row-gap: 0; border: 0 }
+  .people-tabs { order: 1; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; border-bottom: 1px solid #fff3 }
+  .people-tabs button { display: grid; justify-items: center; gap: 7px; font-size: 12px }
+  .people-tabs button > :nth-child(2) { display: block; max-width: 20vw; white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+  .people-thumb { width: 40px; height: 40px }
+  .people-top h2.kicker { font-size: 11px }
+  .people-controls { gap: 8px }
+  .profile { grid-template-columns: 1fr; gap: 48px; padding-top: 42px }
+  .prints { width: min(57vw, 283px) }
+  .profile-copy { margin-inline: auto }
+  .profile-copy h3 { font-size: min(14vw, 74px); margin: 10px 0 15px }
+  .profile-copy li { font-size: clamp(11px, 3vw, 14px) }
+  .discipline { font-size: 14px }
+  .contribution { margin-top: 20px; padding-top: 18px }
+  .following-profile { display: flex; gap: 9px; align-items: center; margin-top: 24px; padding-top: 22px; border-top: 1px solid #fff3; font-size: 14px }
+  .following-profile span { color: var(--text-muted); margin-right: auto; white-space: nowrap }
+  .following-profile b { text-align: right; overflow-wrap: anywhere }
+  .following-profile svg { flex-shrink: 0; color: var(--color-primary) }
+}

@@ -1,0 +1,128 @@
+.workshop {
+  background: var(--color-gray);
+  padding-block: clamp(80px, 7.4vw, 130px);
+}
+.workshop-layout {
+  display: grid;
+  grid-template-columns: 40% 54%;
+  grid-template-rows: 1fr auto auto 1fr;
+  justify-content: space-between;
+  align-items: center;
+}
+.workshop-copy { grid-area: 2 / 1 }
+.workshop-copy h2 { font-size: min(6.35vw, 100px) }
+.workshop-copy p { margin-top: 25px; max-width: 26em }
+.workshop-views {
+  grid-area: 3 / 1;
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 30px;
+  gap: 4px;
+  padding: 5px;
+  background: var(--color-black);
+  border: 1px solid #ffffff1f;
+  border-radius: 99px;
+}
+.workshop-views button {
+  font-weight: 660;
+  font-size: clamp(12px, 1vw, 15px);
+  padding-inline: clamp(11px, 1.3vw, 25px);
+  letter-spacing: -.015em;
+  border-radius: 99px;
+  min-height: 42px;
+  transition: color .2s, background-color .2s;
+}
+.workshop-views button:hover { color: var(--color-primary) }
+.workshop-views button[aria-pressed=true] { color: var(--color-black); background: var(--color-white) }
+.comparison { grid-area: 1 / 2 / 5; min-width: 0 }
+.comparison-area {
+  position: relative;
+  aspect-ratio: 1.21;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.drawing-board, .drawing-layer, .comparison input { position: absolute; inset: 0 }
+.drawing-board { border-radius: 18px; overflow: hidden }
+.drawing-layer > svg { position: absolute; top: 1.5%; left: 0; width: 100%; height: 97% }
+.drawing-layer.finished {
+  background-color: var(--color-black);
+  background-image: radial-gradient(#ffffff1a 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.drawing-layer.finished .eyes { opacity: 1 }
+.drawing-layer.finished .shades { display: none }
+.drawing-layer.study {
+  background-color: var(--color-white);
+  background-image: linear-gradient(#14141410 1px, transparent 1px), linear-gradient(90deg, #14141410 1px, transparent 1px);
+  background-size: 4% 4.84%;
+  clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+}
+.study-gear > g { stroke-width: 3.3; stroke: #33332f }
+.study-gear [stroke-width] { stroke-width: 2.6 }
+.study-gear [fill="#ff3838"] { fill: url(#pencil-hatch) }
+.study-gear [fill="#b51e2b"], .study-gear [fill="#cdcac1"] { fill: #33332f26 }
+.study-gear [fill="#101010"] { fill: #4b4944 }
+.comparison input {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.comparison input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 1px; height: 100% }
+.comparison input::-moz-range-thumb { width: 1px; border: none }
+.comparison-grip {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  height: 100%;
+  width: 3px;
+  left: var(--cut);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+}
+.comparison-grip svg {
+  flex: none;
+  width: clamp(39px, 4vw, 54px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: clamp(6px, .71vw, 10px);
+  border: 2px solid var(--color-black);
+  border-radius: 50%;
+  color: var(--color-black);
+  background: var(--color-primary);
+  transition: transform .2s;
+}
+.comparison input:hover + .comparison-grip svg { transform: scale(1.1) }
+.comparison input:active + .comparison-grip svg { transform: scale(.94) }
+.comparison input:focus-visible + .comparison-grip svg {
+  outline: 3px solid var(--color-white);
+  box-shadow: 0 0 0 6px var(--color-black);
+}
+.shifting .comparison-grip { transition: left .46s cubic-bezier(.22,.78,.3,1) }
+.shifting .drawing-layer.study { transition: clip-path .46s cubic-bezier(.22,.78,.3,1) }
+.comparison figcaption { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 16px }
+@media (max-width: 960px) {
+  .workshop-views { margin-top: 20px; gap: 0 }
+  .workshop-views button { padding-inline: 10px; font-size: 12px }
+  .workshop-copy p { margin-top: 20px }
+}
+@media (max-width: 760px) {
+  .workshop-copy h2 { font-size: min(13vw, 75px) }
+  .workshop.section { padding-block: 58px }
+  .workshop-layout { display: flex; flex-direction: column; align-items: center }
+  .workshop-copy { align-self: stretch }
+  .workshop-copy p { max-width: 36em }
+  .comparison { margin-top: 24px; width: min(100%, 520px) }
+  .comparison-area { aspect-ratio: 1.09 }
+  .drawing-layer.study { background-size: 5% 5.45% }
+  .comparison figcaption { margin-top: 12px; font-size: 12px }
+  .workshop-views { order: 1; align-self: center; margin-top: 16px }
+  .workshop-views button { padding-inline: clamp(8px, 3vw, 15px); font-size: clamp(12px, 3.4vw, 14px) }
+}
