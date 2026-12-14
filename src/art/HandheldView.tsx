@@ -1,10 +1,52 @@
 import { useEffect, useRef, useState } from 'react'
-import { useInView, useReducedMotion } from 'framer-motion'
+import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion'
 import type { buildHandheld } from './handheld'
 import { Spark } from './Print'
 import logo from '../../logos/sem-tipografia.svg'
 
-function HandheldFallback({ phase }: { phase: number }) {
+// Both renderers use the same 600 × 430 screen, with the bottom band reserved for the caption.
+export interface ScreenScene {
+  title: string
+  art: string
+  size: number
+  pose: (t: number) => { x: number; y: number; angle: number }
+}
+
+const scenes: ScreenScene[] = [
+  {
+    title: 'PRESS START',
+    art: 'M48 68h12v18h18v12H60v18H48V98H30V86h18Z M527 203h12v18h18v12h-18v18h-12v-18h-18v-12h18Z M112 265h24v24h-24Z M464 31h24v24h-24Z',
+    size: 222,
+    pose: t => ({ x: 180 + 240 * t, y: 171 - 35 * Math.sin(t * Math.PI), angle: 26 * t - 13 }),
+  },
+  {
+    title: 'PLAYTEST',
+    art: 'M24 269H208V226H392V183H576V301H24Z M228 259H372V272H228Z M412 216H556V229H412Z M412 259H556V272H412Z M51 40h22v11h11V40h22v11h11v22h-11v11H95v11H84v11H73V95H62V84H51V73H40V51h11Z',
+    size: 130,
+    pose: t => ({
+      x: 116 + 368 * t,
+      y: 199 - 86 * t - 47 * Math.abs(Math.sin(t * 2 * Math.PI)),
+      angle: -14 * Math.sin(t * 4 * Math.PI),
+    }),
+  },
+  {
+    title: 'NEXT LEVEL',
+    art: 'M242 62a100 100 0 1 0 0 200a100 100 0 1 0 0-200Z M154 156Q165 80 248 80L226 101Q190 103 177 132Z M242 242Q305 234 325 186L297 205Q273 223 250 224Z M32 66h14V51h13v15h14v13H59v15H46V79H32Z M485 259h16v-16h13v16h16v13h-16v16h-13v-16h-16Z M478 69Q497 44 456 45Q370 48 188 118Q-26 204 25 245Q67 271 311 174Q445 116 478 69Z M456 70Q441 96 304 154Q49 252 38 230Q25 209 195 138Q405 54 456 70Z',
+    size: 138,
+    pose: t => ({
+      x: 263 + 200 * Math.sin(t * Math.PI),
+      y: 158 - 59 * Math.cos(t * Math.PI) - 26 * Math.sin(t * Math.PI),
+      angle: 40 * t - 20,
+    }),
+  },
+]
+
+function HandheldFallback({ scene, progress }: { scene: ScreenScene; progress: MotionValue<number> }) {
+  const transform = useTransform(progress, t => {
+    const { x, y, angle } = scene.pose(t)
+    return `translate(${x}px, ${y}px) rotate(${angle}deg)`
+  })
+  const side = scene.size
   return (
     <svg className="handheld-vector" viewBox="0 0 450 450" aria-hidden="true">
       <g transform="rotate(-13 225 225)">
@@ -12,9 +54,15 @@ function HandheldFallback({ phase }: { phase: number }) {
         <rect x="94" y="39" width="246" height="364" rx="23" fill="#ff3838" stroke="#101010" strokeWidth="6"/>
         <rect x="111" y="60" width="212" height="190" rx="11" fill="#101010"/>
         <rect x="127" y="77" width="180" height="146" fill="#f8f7f2"/>
-        <image x="173" y="90" href={logo} width="88" height="88"/>
+        <g transform="translate(127 84) scale(.3)">
+          <path d={scene.art} fill="#101010" fillRule="evenodd"/>
+          <motion.g style={{ transform }}>
+            <rect x={-side/2-5} y={-side/2-5} width={side+10} height={side+10} rx={side*.2} fill="#f8f7f2"/>
+            <image x={-side/2} y={-side/2} href={logo} width={side} height={side}/>
+          </motion.g>
+        </g>
         <text x="217" y="208" fontFamily="monospace" fontWeight="bold" textAnchor="middle" fontSize="17" fill="#101010">
-          {['PRESS START', 'PLAYTEST', 'NEXT LEVEL'][phase]}
+          {scene.title}
         </text>
         <path d="M119 304H198M159 265V344M187 360H247" stroke="#101010" strokeWidth="24"/>
         <circle cx="298" cy="290" r="18" fill="#f8f7f2" stroke="#101010" strokeWidth="5"/>
@@ -28,6 +76,10 @@ export default function HandheldView({ phase, next }: { phase: number; next: () 
   const surface = useRef<HTMLCanvasElement>(null)
   const model = useRef<ReturnType<typeof buildHandheld>>(null)
   const reduced = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: surface, offset: ['start end', 'end start'] })
+  const travel = useTransform(scrollYProgress, [.08, .92], reduced ? [.5, .5] : [0, 1])
+  const progress = useSpring(travel, { stiffness: 150, damping: 24 })
+  useMotionValueEvent(progress, 'change', value => model.current?.setProgress(value))
   const nearby = useInView(surface, { once: true, margin: '70px' })
   const [loaded, setLoaded] = useState(false)
   useEffect(() => {
@@ -45,7 +97,7 @@ export default function HandheldView({ phase, next }: { phase: number; next: () 
       setLoaded(false)
     }
   }, [reduced, nearby])
-  useEffect(() => { model.current?.setChapter(phase) }, [phase, loaded])
+  useEffect(() => { model.current?.setChapter(scenes[phase], progress.get()) }, [phase, loaded, progress])
 
   return (
     <button className="handheld" aria-label="Avançar para o próximo capítulo" onClick={next}>
@@ -63,7 +115,7 @@ export default function HandheldView({ phase, next }: { phase: number; next: () 
         <path fill="#ff3838" d="M35 172L90 199L53 157L108 189L66 122L19 164L63 163ZM430 360L415 427L472 389L452 445L512 343L459 375L470 346Z"/>
         <path d="M96 77l23 23m0-23L96 100M55 235l17 17m0-17l-17 17M458 193l24 24m0-24l-24 24" stroke="#f8f7f2" strokeWidth="7"/>
       </svg>
-      {!loaded && <HandheldFallback phase={phase}/>}
+      {!loaded && <HandheldFallback scene={scenes[phase]} progress={progress}/>}
       <canvas aria-hidden="true" ref={surface} className={loaded ? 'loaded' : ''}/>
     </button>
   )

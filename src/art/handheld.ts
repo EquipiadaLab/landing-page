@@ -6,40 +6,16 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import mark from '../../logos/sem-tipografia.svg'
+import type { ScreenScene } from './HandheldView'
 
-const sprites = [
-  ['  #####  ',' ## # ## ',' ## # ## ',' ####### ',' #     # ','  #####  '],
-  ['  #     #  ','   #   #   ','  #######  ',' ## ### ## ','###########','# ####### #','# #     # #','   ## ##   '],
-  ['    #####    ','  #########  ',' ####    ### ',' ###    #### ','###      ####',' ####  ##### ','  #########  ','    #####    '],
-]
-
-function drawScreen(ctx: CanvasRenderingContext2D, phase: number, logo: HTMLImageElement) {
+function drawScreen(ctx: CanvasRenderingContext2D, scene: ScreenScene) {
   ctx.fillStyle = '#f8f7f2'
   ctx.fillRect(0, 0, 600, 430)
   ctx.fillStyle = '#101010'
-  if (phase === 0 && logo.naturalWidth) {
-    ctx.drawImage(logo, 187, 44, 226, 226)
-  } else {
-    const lines = sprites[phase]
-    const size = phase === 2 ? 23 : 26
-    lines.forEach((line, row) => [...line].forEach((c, column) => {
-      if (c === '#') ctx.fillRect(300 + size * (column - line.length / 2), 160 + size * (row - lines.length / 2), size, size)
-    }))
-    if (phase === 2) {
-      ctx.strokeStyle = '#101010'
-      ctx.lineWidth = 18
-      ctx.beginPath()
-      ctx.ellipse(300, 160, 220, 31, -.35, 0, Math.PI * 2)
-      ctx.stroke()
-    }
-  }
+  ctx.fill(new Path2D(scene.art), 'evenodd')
   ctx.textAlign = 'center'
   ctx.font = 'bold 47px monospace'
-  ctx.fillText(['PRESS START', 'PLAYTEST', 'NEXT LEVEL'][phase], 300, 370)
-  for (const [x,y] of [[70, 94], [502, 254], [513, 52], [129, 260]]) {
-    ctx.fillRect(x-5, y-16, 10, 32)
-    ctx.fillRect(x-16, y-5, 32, 10)
-  }
+  ctx.fillText(scene.title, 300, 370)
   ctx.fillStyle = '#10101018'
   for (let y = 0; y < 430; y += 6) ctx.fillRect(0, y, 600, 2)
 }
@@ -92,6 +68,24 @@ export function buildHandheld(canvas: HTMLCanvasElement, reduced: boolean) {
   texture.colorSpace = SRGBColorSpace
   texture.anisotropy = 4
   part(new PlaneGeometry(2.84, 2.04), new MeshBasicMaterial({ map: texture }), 0, .97, .818)
+  // Move one small quad in screen space. Scrolling never repaints or uploads the LCD texture.
+  const face = document.createElement('canvas')
+  face.width = face.height = 256
+  const faceTexture = new CanvasTexture(face)
+  faceTexture.colorSpace = SRGBColorSpace
+  const actor = part(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: faceTexture, alphaTest: .5 }), 0, .97, .821)
+  const logo = new Image()
+  logo.onload = () => {
+    const ink = face.getContext('2d')!
+    ink.fillStyle = '#f8f7f2'
+    ink.roundRect(0, 0, 256, 256, 48)
+    ink.fill()
+    ink.drawImage(logo, 8, 8, 240, 240)
+    faceTexture.needsUpdate = true
+    render()
+  }
+  logo.src = mark
+
   box(.12, .07, .05, .023, red, -1.33, -.29, .778)
   box(.91, .044, .05, .015, light, 0, -.29, .778)
   // D-pad, concave backing, action keys, pill switches, speaker grille
@@ -116,20 +110,19 @@ export function buildHandheld(canvas: HTMLCanvasElement, reduced: boolean) {
   let targetX = 0
   let targetY = 0
   let frame = 0
-  let phase = 0
+  let chapter: ScreenScene | undefined
   let active = false
   let bump = 0
-  const logo = new Image()
   function render() {
     renderer.render(scene, camera)
   }
-  function paint() {
-    drawScreen(ctx, phase, logo)
-    texture.needsUpdate = true
-    render()
+  function setProgress(t: number) {
+    if (!chapter) return
+    const { x, y, angle } = chapter.pose(t)
+    actor.position.x = (x - 300) * 2.84 / 600
+    actor.position.y = .97 + (215 - y) * 2.04 / 430
+    actor.rotation.z = -angle * Math.PI / 180
   }
-  logo.onload = paint
-  logo.src = mark
 
   function animate(now: number) {
     if (!active) return
@@ -170,10 +163,15 @@ export function buildHandheld(canvas: HTMLCanvasElement, reduced: boolean) {
   body.rotation.set(.07, -.29, .2)
 
   return {
-    setChapter(next: number) {
-      if (phase !== next && !reduced) bump = -.105
-      phase = next
-      paint()
+    setProgress,
+    setChapter(next: ScreenScene, progress: number) {
+      if (chapter && chapter !== next && !reduced) bump = -.105
+      chapter = next
+      drawScreen(ctx, chapter)
+      texture.needsUpdate = true
+      actor.scale.setScalar(chapter.size * (256 / 240) * 2.84 / 600)
+      setProgress(progress)
+      render()
     },
     dispose() {
       logo.onload = null
@@ -184,6 +182,7 @@ export function buildHandheld(canvas: HTMLCanvasElement, reduced: boolean) {
       canvas.removeEventListener('pointerleave', reset)
       shapes.forEach(shape => shape.dispose())
       materials.forEach(material => material.dispose())
+      faceTexture.dispose()
       texture.dispose()
       renderer.dispose()
     },

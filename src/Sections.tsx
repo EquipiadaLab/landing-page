@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, Lock, Plus, Trophy, ArrowDownRight, Mail } from 'lucide-react'
-import mark from '../logos/sem-tipografia.svg'
+import { Postage } from './art/Companion'
 import { chapters, email } from './content'
 import { Brand, Burst } from './Brand'
 import HandheldView from './art/HandheldView'
@@ -98,16 +98,12 @@ const subjects = [
 function Letter() {
   const [subject, setSubject] = useState(0)
   const [body, setBody] = useState('')
+  const [writing, setWriting] = useState(false)
   const { subject: title, prompt } = subjects[subject]
   const href = 'mailto:' + email + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body)
   return (
     <motion.div className="letter" initial={{ rotate: 4, y: 15 }} whileInView={{ rotate: 0, y: 0 }} viewport={{ once: true }} transition={{ duration: .58 }}>
-      <span className="stamp" aria-hidden="true">
-        <img src={mark} alt="" width="39" height="39"/>
-        <svg viewBox="0 0 100 50" fill="none" stroke="#101010" strokeWidth="2">
-          <path d="M0 11Q21-1 42 11T88 12M0 19Q21 7 42 19T88 20M0 27Q21 15 42 27T88 28"/>
-        </svg>
-      </span>
+      <Postage writing={writing} subject={subject}/>
       <fieldset>
         <legend>Assunto</legend>
         {subjects.map(({ label }, i) => (
@@ -118,7 +114,8 @@ function Letter() {
         ))}
       </fieldset>
       <label htmlFor="draft">Sua mensagem</label>
-      <textarea id="draft" rows={3} value={body} maxLength={500} placeholder={prompt} onChange={e => setBody(e.target.value)}/>
+      <textarea id="draft" rows={3} value={body} maxLength={500} placeholder={prompt} onChange={e => setBody(e.target.value)}
+        onFocus={() => setWriting(true)} onBlur={() => setWriting(false)}/>
       <div className="letter-actions">
         <a className="pill" href={href}><Mail size={18}/>Abrir no e-mail</a>
         <small>Você revisa e envia no seu aplicativo de e-mail.</small>

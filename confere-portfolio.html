@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Verificação local dos projetos</title>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+  import { projetos } from './src/projects.ts'
+  const test = {id:'exemplo', titulo:'Projeto de exemplo', categoria:'Experiência interativa', status:'Em desenvolvimento', resumo:'Teste de navegação entre projetos, créditos e perfis em telas de diferentes tamanhos.', plataformas:['Web','PC'], bastidores:'Uma breve nota de criação aparece aqui.', equipe:[0,2]}
+  projetos.push(test)
+  if(location.search) projetos.push(...['ilustracao','musica','modelo'].map((id,i)=>({ ...test,id,titulo:['Arte em movimento','Paisagem sonora','Novo teste'][i], link:'https://example.com',botao:'Acessar',equipe:[i] })))
+  await import('./src/main.tsx')
+</script>
+</body>
+</html>

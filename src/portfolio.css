@@ -1,5 +1,20 @@
-.gallery.folio-grid { row-gap: 0 }
-.folio-grid button:focus-visible { outline-color: var(--color-black) }
+.projects .section-header { margin-bottom: clamp(74px, 5.6vw, 94px) }
+#laboratorio { position: absolute; top: 0 }
+.folio-switch { display: flex; margin-bottom: 20px; gap: 6px }
+.folio-switch button {
+  padding: 0 19px;
+  min-height: 44px;
+  border-radius: 30px;
+  border: 1px solid #1010105e;
+  font-size: 14px;
+  font-weight: 720;
+  letter-spacing: -.025em;
+  transition: background .24s, color .24s, border-color .24s;
+}
+.folio-switch button:hover { border-color: currentColor }
+.folio-switch button[aria-pressed=true] { background: var(--color-black); color: var(--color-white) }
+.gallery.folio-grid { position: relative; row-gap: 0 }
+.projects :focus-visible { outline-color: var(--color-black) }
 .folio-piece { min-width: 0 }
 .folio-piece .project { border-radius: 20px 20px 0 0 }
 .folio-piece .project-title { scroll-margin-top: min(40vh, calc(min(23.4vw, 372px) + 42px)) }
@@ -90,10 +105,69 @@
 .folio-credits svg { flex-shrink: 0; transition: transform .2s }
 .folio-credits button:hover { color: var(--color-primary-dark) }
 .folio-credits button:hover svg { transform: translate(2px, 2px) }
+
+/* Os trabalhos usam capas panorâmicas e uma ficha própria por projeto. */
+.gallery.folio-grid[data-works] { row-gap: 68px; align-items: start }
+.gallery.folio-grid[data-works="1"] { grid-template-columns: 1fr }
+.gallery.folio-grid[data-works="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.folio-work {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  scroll-margin-block: 74px 24px;
+}
+.folio-work .poster { aspect-ratio: 16 / 9 }
+.folio-work .poster > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.work-copy { overflow-wrap: anywhere }
+.work-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+  font-size: clamp(12px, .94vw, 15px);
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+.work-meta strong { color: var(--color-primary-dark); letter-spacing: -.025em }
+.work-meta strong::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 7px 1px 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.work-copy h3 { font-size: clamp(32px, 3.1vw, 52px); line-height: 1.12; letter-spacing: -.02em }
+.work-copy p { font-size: clamp(15px, 1.1vw, 17px); line-height: 1.6; margin-top: 12px }
+.work-platforms { display: block; margin-top: 14px; font-size: 13px; font-weight: 680; white-space: pre-wrap }
+.work-copy .work-link { max-width: 100%; padding-block: 9px; margin-top: 20px; background: var(--color-black); color: var(--color-white); white-space: normal }
+.work-copy .work-link svg { flex-shrink: 0 }
+.work-copy .work-link:hover { color: var(--color-black); background: var(--color-primary) }
+.work-notes p { margin-top: 0; white-space: pre-line }
+.work-notes .folio-credits { padding: 0; border: 0 }
+.work-notes .folio-credits button { border-top: 1px solid #10101035; padding-block: 12px }
+.work-notes p + .folio-credits { margin-top: 18px }
+@media (min-width: 761px) {
+  [data-works="1"] .folio-work {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(28px, 4.2vw, 68px);
+    align-items: start;
+  }
+  [data-works="1"] .work-copy h3 { font-size: clamp(40px, 4.6vw, 76px) }
+}
+@media (min-width: 761px) and (max-width: 1020px) {
+  .gallery.folio-grid[data-works]:not([data-works="1"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
 @media (max-width: 760px) {
+  .projects .section-header { margin-bottom: 62px }
+  .folio-switch button { padding-inline: 15px; font-size: 13px }
+  .folio-work { gap: 16px }
   .folio-piece .project-title { scroll-margin-top: min(max(12px, 100svh - 625px), calc(57vw + 26px)) }
   .gallery.folio-grid { display: block }
-  .folio-piece:not(:first-child) { margin-top: 36px }
+  .folio-grid [data-project] ~ [data-project] { margin-top: 60px }
   .folio-spread { grid-template-columns: 1fr; gap: 21px; margin-top: 0; padding-block: 20px }
   .folio-diagram { max-width: 166px }
   .folio-credits { padding: 0; border-left: 0 }

@@ -2,7 +2,9 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEve
 import { AnimatePresence, motion, useReducedMotion, useSpring } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Braces, Gamepad2, PenTool } from 'lucide-react'
 import { team, projects } from './content'
+import { projetos } from './projects'
 import { Burst } from './Brand'
+import { Photographer } from './art/Companion'
 import Portrait from './art/Portrait'
 import './team.css'
 
@@ -75,6 +77,7 @@ function Print({ index, step }: { index: number; step: (delta: number) => void }
           </motion.div>
         </motion.div>
       </AnimatePresence>
+      <Photographer index={index}/>
     </div>
   )
 }
@@ -84,7 +87,8 @@ export default function Team() {
   const tabs = useRef<HTMLDivElement>(null)
   const member = team[active]
   const following = (active + 1) % team.length
-  const project = projects.find(p => p.id === member.project)!
+  const project = projects.find(p => p.id === member.project)
+  const credits = projetos.filter(item => item.equipe?.includes(active))
 
   useEffect(() => {
     const sync = () => {
@@ -144,10 +148,13 @@ export default function Team() {
               <h3 className={member.name.length > 14 ? 'long-name' : undefined}>{member.name}<em>.</em></h3>
               <p>{member.bio}</p>
               <ul>{member.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
-              <div className="contribution">
+              {credits.length ? <div className="contribution profile-projects">
+                <span>Participação em projetos</span>
+                {credits.map(item => <a key={item.id} href={'#projeto-'+item.id}>{item.titulo} <ArrowUpRight size={20}/></a>)}
+              </div> : project && <div className="contribution">
                 <a href={'#projeto-'+project.id} aria-label={'Ver notas de criação de ' + project.title}>Em {project.title} <ArrowUpRight size={20}/></a>
                 <p>{member.contribution}</p>
-              </div>
+              </div>}
               {member.link && <a className="external" href={member.link} target="_blank" rel="noreferrer">Portfólio pessoal <ArrowUpRight size={16}/></a>}
             </motion.div>
           </div>

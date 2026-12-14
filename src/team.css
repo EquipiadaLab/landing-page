@@ -107,6 +107,10 @@
 .profile-copy a:hover { color: #ff6969 }
 .profile-copy a:hover svg { transform: translate(2px,-2px) }
 .contribution p { font-size: clamp(14px, 1.09vw, 17px); margin-top: 8px; max-width: 52ch }
+.profile-projects { display: grid; gap: 10px; justify-items: start }
+.profile-projects span { color: var(--text-muted); font-size: 14px }
+.profile-projects a { overflow-wrap: anywhere }
+.profile-projects svg { flex: none }
 .external { margin-top: 22px; font-size: 14px }
 @media (max-width: 1140px) {
   .people-tabs { gap: 22px }

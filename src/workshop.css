@@ -37,6 +37,7 @@
 .comparison { grid-area: 1 / 2 / 5; min-width: 0 }
 .comparison-area {
   position: relative;
+  --grip-size: clamp(39px, 4vw, 54px);
   aspect-ratio: 1.21;
   user-select: none;
   -webkit-user-select: none;
@@ -68,12 +69,14 @@
   cursor: ew-resize;
   touch-action: pan-y;
   opacity: 0;
-  width: 100%;
+  /* Keep both halves of the handle draggable at either end of the track. */
+  left: calc(var(--grip-size) / -2);
+  width: calc(100% + var(--grip-size));
   height: 100%;
   margin: 0;
 }
-.comparison input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 1px; height: 100% }
-.comparison input::-moz-range-thumb { width: 1px; border: none }
+.comparison input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: var(--grip-size); height: 100% }
+.comparison input::-moz-range-thumb { width: var(--grip-size); border: none }
 .comparison-grip {
   position: absolute;
   pointer-events: none;
@@ -89,7 +92,7 @@
 }
 .comparison-grip svg {
   flex: none;
-  width: clamp(39px, 4vw, 54px);
+  width: var(--grip-size);
   height: auto;
   aspect-ratio: 1;
   padding: clamp(6px, .71vw, 10px);

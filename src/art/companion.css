@@ -1,0 +1,30 @@
+.scout, .photographer {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+}
+.scout {
+  inset: 0 auto auto 0;
+  width: clamp(106px, 9vw, 142px);
+  aspect-ratio: 180 / 108;
+  translate: -50% -80.56%;
+}
+.scout svg { position: absolute; inset: 0; width: 100% }
+.scout svg:first-child { clip-path: inset(0 0 19.44%) }
+.photographer {
+  width: 37%;
+  left: -27%;
+  top: 46%;
+  filter: drop-shadow(2px 2px 0 var(--color-white)) drop-shadow(-2px -2px 0 var(--color-white));
+}
+.photographer svg { width: 100%; overflow: visible }
+.rockstar :is(.scout, .photographer) .shades { opacity: 1; transform: none }
+.rockstar :is(.scout, .photographer) .eyes { opacity: 0 }
+@media (min-width: 761px) and (max-width: 1140px) {
+  .photographer { width: 35%; left: -21% }
+}
+@media (max-width: 760px) {
+  .scout { width: 107px }
+  .photographer { width: 42%; left: -30% }
+}

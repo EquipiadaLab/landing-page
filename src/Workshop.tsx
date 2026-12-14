@@ -1,14 +1,16 @@
-import { memo, useState, type CSSProperties } from 'react'
-import { motion } from 'framer-motion'
+import { memo, useRef, useState, type CSSProperties } from 'react'
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ChevronsLeftRight } from 'lucide-react'
 import { Burst } from './Brand'
 import { Fist, RockGlove } from './art/Gloves'
-import { MascotDrawing } from './art/Mascot'
+import { MascotDrawing, type Gaze } from './art/Mascot'
 import { BackShoe, FrontShoe } from './art/Sneakers'
 import './workshop.css'
 
 // Draw the rough pass in the same coordinate system and pose as the finished character.
-function PencilStudy() {
+function PencilStudy({ x, y }: Gaze) {
+  const lookX = useTransform(x, [-1, 1], [-11, 10])
+  const lookY = useTransform(y, [-1, 1], [-12, 9])
   return (
     <svg viewBox="0 0 720 660" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
       <defs>
@@ -30,8 +32,10 @@ function PencilStudy() {
             <path d="M-1 139L1 49Q0 0 53 0L207 1Q249 0 249 50L250 190Q250 239 201 238L48 239Q0 239-1 193Z" fill="#f8f7f2"/>
             <path d="M5 189L6 50Q4 4 54 6L165 4M134 234L201 232Q246 235 246 169M254 36L257 134" strokeWidth="1.7"/>
             <path d="M39 100C31 60 54 29 80 36C108 43 120 98 90 120Q69 102 39 100ZM135 120C109 107 115 35 151 24C185 14 202 56 195 92Q169 92 135 120Z"/>
-            <ellipse cx="71" cy="79" rx="15" ry="22" fill="url(#pencil-hatch)"/>
-            <ellipse cx="152" cy="79" rx="15" ry="22" fill="url(#pencil-hatch)"/>
+            <motion.g style={{ x: lookX, y: lookY }} fill="url(#pencil-hatch)">
+              <ellipse cx="71" cy="79" rx="15" ry="22"/>
+              <ellipse cx="152" cy="79" rx="15" ry="22"/>
+            </motion.g>
             <path d="M21 118Q130 178 232 109C226 177 192 217 124 217Q38 217 21 118ZM23 145C66 199 174 210 231 134M12 128Q12 110 31 113M213 106Q231 92 238 110"/>
             <path d="M51 133Q41 154 57 177M83 143Q74 161 87 186M120 147V216M158 143Q165 163 155 184M192 130Q202 152 192 172M62 171Q53 189 70 204M91 182Q83 201 95 214M152 183Q163 203 151 215M185 172Q198 184 183 200" strokeWidth="2.5"/>
           </g>
@@ -67,11 +71,11 @@ function PencilStudy() {
   )
 }
 
-const Layers = memo(function Layers() {
+const Layers = memo(function Layers({ x, y }: Gaze) {
   return (
     <div className="drawing-board" aria-hidden="true">
-      <div className="drawing-layer finished"><MascotDrawing/></div>
-      <div className="drawing-layer study"><PencilStudy/></div>
+      <div className="drawing-layer finished"><MascotDrawing gaze={{ x, y }}/></div>
+      <div className="drawing-layer study"><PencilStudy x={x} y={y}/></div>
     </div>
   )
 })
@@ -83,8 +87,29 @@ const views = [
 ]
 
 export default function Workshop() {
+  const area = useRef<HTMLElement>(null)
+  const manual = useRef(false)
+  const reduced = useReducedMotion()
   const [position, setPosition] = useState(50)
   const [animate, setAnimate] = useState(false)
+  const { scrollYProgress } = useScroll({ target: area, offset: ['start end', 'center center'] })
+  const preview = useSpring(scrollYProgress, { stiffness: 160, damping: 25, skipInitialAnimation: true })
+  const gazeX = useSpring(0, { stiffness: 155, damping: 20 })
+  const gazeY = useTransform(gazeX, [-1, 0, 1], [.1, .95, .35])
+
+  // The first deliberate input hands the divider over to the visitor for good.
+  function compare(value: number, transition = false) {
+    manual.current = true
+    setAnimate(transition)
+    setPosition(value)
+    if (!reduced) gazeX.set((value - 44) / 21)
+  }
+  useMotionValueEvent(preview, 'change', progress => {
+    if (manual.current || reduced) return
+    const value = 50 + 35 * (1 - Math.min(1, Math.max(progress, 0)))
+    setPosition(Math.round(value))
+    gazeX.set((value - 44) / 21)
+  })
 
   return (
     <section id="bastidores" className="section workshop" aria-labelledby="workshop-title">
@@ -97,18 +122,20 @@ export default function Workshop() {
         <div className="workshop-views" role="group" aria-label="Versão do desenho">
           {views.map(({ name, value }) => (
             <button type="button" key={name} aria-pressed={value === 50 ? position > 0 && position < 100 : position === value}
-              onClick={() => { setAnimate(true); setPosition(value) }}>
+              onClick={() => compare(value, true)}>
               {name}
             </button>
           ))}
         </div>
-        <figure className="comparison">
+        <figure className="comparison" ref={area}>
           <div className={animate ? 'comparison-area shifting' : 'comparison-area'} style={{ '--cut': position + '%' } as CSSProperties}>
-            <Layers/>
+            <Layers x={gazeX} y={gazeY}/>
             <input type="range" min="0" max="100" value={position}
               aria-label="Comparar o esboço com a arte final do mascote"
               aria-valuetext={`${position}% esboço, ${100 - position}% arte final`}
-              onChange={event => { setAnimate(false); setPosition(event.target.valueAsNumber) }}
+              onFocus={() => { manual.current = true }}
+              onPointerDown={() => { manual.current = true }}
+              onChange={event => compare(event.target.valueAsNumber)}
             />
             <span className="comparison-grip" aria-hidden="true"><ChevronsLeftRight strokeWidth={2.35}/></span>
           </div>

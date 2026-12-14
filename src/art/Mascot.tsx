@@ -1,10 +1,12 @@
-import { motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'framer-motion'
+import { motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion'
 import { useEffect, useRef } from 'react'
 import { FrontShoe, BackShoe } from './Sneakers'
 import { RockGlove, Fist } from './Gloves'
 import { Backdrop } from './Print'
 
-function Face({ x, y }: { x: MotionValue<number>; y: MotionValue<number> }) {
+export type Gaze = { x: MotionValue<number>; y: MotionValue<number> }
+
+export function Face({ x, y }: Gaze) {
   const lookX = useTransform(x, [-1, 1], [-11, 10])
   const lookY = useTransform(y, [-1, 1], [-12, 9])
   return (
@@ -58,8 +60,13 @@ export default function Mascot({ onPlay }: { onPlay: () => void }) {
   const visible = useInView(box)
   const px = useMotionValue(0)
   const py = useMotionValue(0)
+  const still = useMotionValue(0)
   const x = useSpring(px, spring)
   const y = useSpring(py, spring)
+  const { scrollY } = useScroll()
+  const departure = useTransform(scrollY, [0, 540], [0, 1])
+  const progress = useSpring(departure, { stiffness: 155, damping: 25 })
+  const lookDown = useTransform(() => reduced ? 0 : y.get() + progress.get() * 1.45)
 
   useEffect(() => {
     if (reduced || !visible) return
@@ -88,23 +95,26 @@ export default function Mascot({ onPlay }: { onPlay: () => void }) {
       initial={{ opacity: 0, scale: .88, rotate: 4 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
       whileTap={{ scale: .94 }} transition={{ type: 'spring', stiffness: 130, damping: 15 }}
     >
-      <MascotDrawing gaze={{ x, y }}/>
+      <MascotDrawing gaze={{ x, y: lookDown }} departure={reduced ? still : progress}/>
     </motion.button>
   )
 }
 
-export function MascotDrawing({ gaze }: { gaze?: { x: MotionValue<number>; y: MotionValue<number> } }) {
+export function MascotDrawing({ gaze, departure }: { gaze?: Gaze; departure?: MotionValue<number> }) {
   const center = useMotionValue(0)
   const { x, y } = gaze ?? { x: center, y: center }
-  const shift = useTransform(x, [-1, 1], [-7, 7])
-  const lift = useTransform(y, [-1, 1], [-6, 6])
-  const twist = useTransform(x, [-1, 1], [-3, 3])
+  const progress = departure ?? center
+  const shift = useTransform(() => x.get() * 7 - progress.get() * 24)
+  const lift = useTransform(() => y.get() * 6 + progress.get() * 52)
+  const twist = useTransform(() => x.get() * 3 + progress.get() * 21)
+  const wave = useTransform(progress, [0, .21, .41, .63, 1], [0, 12, -10, 11, -4])
+  const ink = useTransform(progress, [0, .46], [1, 0])
 
   return (
       <svg viewBox="0 0 720 660" aria-hidden="true">
         <Backdrop/>
-        <g className={gaze ? 'mascot-float' : undefined}>
-          <motion.g style={{ x: shift, y: lift }}>
+        <g className={departure ? 'mascot-float' : undefined}>
+          <motion.g style={departure ? { x: shift, y: lift } : undefined}>
             <g className="rear-kick">
               <Limb d="M394 333Q418 510 526 435" highlight="M418 378Q431 428 461 432"/>
               <BackShoe/>
@@ -116,16 +126,18 @@ export function MascotDrawing({ gaze }: { gaze?: { x: MotionValue<number>; y: Mo
             <Limb d="M226 227Q143 192 127 327" highlight="M123 285Q140 212 192 217"/>
             <g className="swing"><g transform="translate(-9 -21)"><Fist/></g></g>
             <Limb d="M459 294Q565 346 559 227" highlight="M476 316Q568 348 571 265"/>
-            <g className="wave"><RockGlove/></g>
-            <motion.g style={{ rotate: twist, transformOrigin: '346px 249px' }}>
+            <motion.g style={{ rotate: wave, transformOrigin: '555px 239px' }}>
+              <g className="wave"><RockGlove/></g>
+            </motion.g>
+            <motion.g style={departure ? { rotate: twist, transformOrigin: '346px 249px' } : undefined}>
               <Face x={x} y={y}/>
             </motion.g>
           </motion.g>
         </g>
-        {gaze && <g className="scribble">
+        {departure && <motion.g className="scribble" style={{ opacity: ink }}>
           <path d="M512 604Q428 619 427 537M414 557L427 534L447 553" stroke="#f8f7f2" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
           <text x="522" y="614" transform="rotate(-8 522 614)" fill="#f8f7f2" fontSize="25">não clique.</text>
-        </g>}
+        </motion.g>}
       </svg>
   )
 }

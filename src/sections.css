@@ -96,15 +96,19 @@
 .stamp {
   position: absolute;
   right: 6%;
-  top: 6%;
-  padding: 8px;
+  top: 7%;
+  width: clamp(53px, 5.6vw, 78px);
+  pointer-events: none;
+}
+.stamp-paper {
+  display: block;
+  padding: 3px;
   background: var(--color-primary);
   transform: rotate(9deg);
   outline: 2px dotted var(--color-primary-dark);
   outline-offset: 3px;
-  pointer-events: none;
 }
-.stamp svg { position: absolute; width: 150%; top: 25%; right: 42%; opacity: .65 }
+.postmark { position: absolute; width: 106%; top: 40%; right: 79%; opacity: .65 }
 .letter legend, .letter > label { display: block; font-size: 15px; font-weight: 760; letter-spacing: -.025em; padding: 0 }
 .letter fieldset { border: 0; padding: 0; margin: 0 0 26px; min-width: 0 }
 .letter fieldset label { position: relative; display: inline-block; margin: 12px 6px 0 0; cursor: pointer }
@@ -157,8 +161,8 @@
 .secret-list svg { flex-shrink: 0; color: var(--color-primary) }
 @media (max-width: 1050px) {
   .section h2 { font-size: 6.8vw }
-  .stamp { transform: rotate(9deg) scale(.77); top: 4%; right: 4% }
-  .stamp svg { width: 95% }
+  .stamp { top: 6%; right: 6% }
+  .postmark { width: 72% }
   .letter fieldset span { font-size: 12px; padding-inline: 11px }
   .letter-actions { flex-wrap: wrap; gap: 10px }
   .letter-actions small { max-width: none }
@@ -199,10 +203,15 @@
   .address .circle { width: 36px; height: 36px }
 }
 @media (max-width: 430px), (min-width: 761px) and (max-width: 860px) {
-  .stamp { transform: rotate(9deg) scale(.59); right: 3%; top: 0 }
+  .stamp { width: 44px; right: 5%; top: 12px }
+  .postmark { width: 48%; top: 12% }
   .letter { padding: 24px 18px }
   .letter fieldset label { margin-right: 4px }
   .letter fieldset span { padding-inline: 9px }
   .letter fieldset { margin-bottom: 18px }
   .letter textarea { margin-bottom: 18px }
+}
+@media (max-width: 365px), (min-width: 761px) and (max-width: 815px) {
+  .stamp { width: 39px; top: 7px }
+  .letter fieldset label { margin-top: 18px }
 }
