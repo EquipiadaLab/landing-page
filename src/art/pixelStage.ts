@@ -1,3 +1,4 @@
+import { pixelFinish } from './psx'
 import {
   AmbientLight, Box3, DirectionalLight, Group, Mesh, OrthographicCamera,
   Scene, Texture, Vector3, WebGLRenderer, type Material, type BufferGeometry,
@@ -11,17 +12,6 @@ export interface Exhibit {
 }
 
 const tau = 2 * Math.PI
-
-// Preserve the studio palette, but give each surface a 15-bit, ordered-dither finish.
-function print(material: Material) {
-  material.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <dithering_fragment>', `
-      vec2 p = mod(floor(gl_FragCoord.xy), 2.0);
-      float dither = (p.x * 2.0 + p.y * 3.0 - 4.0 * p.x * p.y - 1.5) * 0.23;
-      gl_FragColor.rgb = floor(clamp(gl_FragColor.rgb, 0., 1.) * 31. + 0.5 + dither) / 31.;
-    `)
-  }
-}
 
 // Measure the actual silhouette after projection, rather than the corners of a padded cube.
 function frame(model: Group, camera: OrthographicCamera) {
@@ -76,7 +66,7 @@ export async function createStage(canvas: HTMLCanvasElement, kind: SceneName, re
       for (const mat of [object.material].flat()) {
         if (materials.has(mat)) continue
         materials.add(mat)
-        print(mat)
+        pixelFinish(mat)
       }
     })
     model.group.rotation.z = rest

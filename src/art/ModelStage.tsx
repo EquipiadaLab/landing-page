@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion'
-import { Rotate3D, RotateCcw } from 'lucide-react'
 import { Spark } from './Print'
 import StageFallback from './StageFallback'
 import type { createStage, SceneName } from './pixelStage'
@@ -90,13 +89,6 @@ export default function ModelStage({ scene, index, label }: StageProps) {
           }}>
           <canvas ref={surface} aria-hidden="true"/>
         </motion.button>
-      </div>
-      <div className="turn-hint">
-        {ready && <><Rotate3D size={20} aria-hidden="true"/>Arraste para girar
-          <button type="button" aria-label="Restaurar posição do modelo" title="Restaurar posição" onClick={() => stage.current?.reset()}>
-            <RotateCcw size={16}/>
-          </button>
-        </>}
       </div>
     </div>
   )

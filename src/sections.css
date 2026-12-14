@@ -107,7 +107,6 @@
   inset: 27% 2%;
   rotate: -22deg;
 }
-.guide .turn-hint { color: var(--color-white) }
 .guide-link { display: inline-flex; gap: 7px; align-items: center; margin-top: 18px; font-size: 14px; font-weight: 660 }
 .guide-link:hover { text-decoration: underline; text-underline-offset: 3px }
 @media (max-width: 760px) {

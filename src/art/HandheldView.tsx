@@ -42,6 +42,7 @@ const scenes: ScreenScene[] = [
 ]
 
 function HandheldFallback({ scene, progress }: { scene: ScreenScene; progress: MotionValue<number> }) {
+  const scale = useTransform(progress, value => .879 + .121 * Math.sin(Math.PI * value))
   const transform = useTransform(progress, t => {
     const { x, y, angle } = scene.pose(t)
     return `translate(${x}px, ${y}px) rotate(${angle}deg)`
@@ -49,10 +50,14 @@ function HandheldFallback({ scene, progress }: { scene: ScreenScene; progress: M
   const side = scene.size
   return (
     <svg className="handheld-vector" viewBox="0 0 450 450" aria-hidden="true">
-      <g transform="rotate(-13 225 225)">
-        <rect x="105" y="55" width="252" height="358" rx="23" fill="#b51e2b" stroke="#101010" strokeWidth="6"/>
-        <rect x="94" y="39" width="246" height="364" rx="23" fill="#ff3838" stroke="#101010" strokeWidth="6"/>
-        <rect x="111" y="60" width="212" height="190" rx="11" fill="#101010"/>
+      <motion.g style={{ scale, rotate: -12, transformOrigin: '225px 225px' }}>
+        <path d="M113 40H324L351 63V366L305 414H117L95 390V61Z" fill="#b51e2b" stroke="#101010" strokeWidth="6"/>
+        <path d="M112 39H322L340 58V363L300 403H112L94 385V57Z" fill="#ff3838" stroke="#101010" strokeWidth="5"/>
+        <path d="M100 379V62L116 46H320" fill="none" stroke="#ff7777" strokeWidth="5"/>
+        <path d="M133 35H174M90 111V144" stroke="#252525" strokeWidth="11"/>
+        <path d="M121 60H313L323 70V230L302 250H121L111 240V70Z" fill="#101010"/>
+        <path d="M127 233H151M279 233H298" stroke="#ff3838" strokeWidth="4"/>
+        <text x="217" y="241" fontFamily="Lilita One, sans-serif" textAnchor="middle" fontSize="16" fill="#f8f7f2">EQUIPIADA</text>
         <rect x="127" y="77" width="180" height="146" fill="#f8f7f2"/>
         <g transform="translate(127 84) scale(.3)">
           <path d={scene.art} fill="#101010" fillRule="evenodd"/>
@@ -64,10 +69,13 @@ function HandheldFallback({ scene, progress }: { scene: ScreenScene; progress: M
         <text x="217" y="208" fontFamily="monospace" fontWeight="bold" textAnchor="middle" fontSize="17" fill="#101010">
           {scene.title}
         </text>
-        <path d="M119 304H198M159 265V344M187 360H247" stroke="#101010" strokeWidth="24"/>
+        <circle cx="159" cy="304" r="45" fill="#b51e2b"/>
+        <path d="M119 304H198M159 265V344" stroke="#101010" strokeWidth="24"/>
+        <path d="M182 364l30 -7M220 364l30 -7" stroke="#101010" strokeWidth="9"/>
+        <path d="M271 358l7 23M281 354l7 23M291 350l7 23M301 346l7 23M311 342l7 23" stroke="#252525" strokeWidth="4"/>
         <circle cx="298" cy="290" r="18" fill="#f8f7f2" stroke="#101010" strokeWidth="5"/>
         <circle cx="255" cy="312" r="18" fill="#f8f7f2" stroke="#101010" strokeWidth="5"/>
-      </g>
+      </motion.g>
     </svg>
   )
 }
@@ -116,7 +124,7 @@ export default function HandheldView({ phase, next }: { phase: number; next: () 
         <path d="M96 77l23 23m0-23L96 100M55 235l17 17m0-17l-17 17M458 193l24 24m0-24l-24 24" stroke="#f8f7f2" strokeWidth="7"/>
       </svg>
       {!loaded && <HandheldFallback scene={scenes[phase]} progress={progress}/>}
-      <canvas aria-hidden="true" ref={surface} className={loaded ? 'loaded' : ''}/>
+      <canvas aria-hidden="true" ref={surface} className={loaded ? 'loaded' : ''} style={{ imageRendering: 'pixelated' }}/>
     </button>
   )
 }
