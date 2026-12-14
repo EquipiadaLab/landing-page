@@ -18,6 +18,8 @@ Para publicar, envie o conteúdo de `dist/` a uma hospedagem estática. O site n
 
 Edite somente a lista `projetos` em [src/projects.ts](src/projects.ts). Enquanto ela estiver vazia, a página mostra os três experimentos do Laboratório. O primeiro cadastro abre a aba Portfólio por padrão e mantém o Laboratório na aba ao lado.
 
+Para ver o resultado antes de cadastrar, rode `npm run dev` e abra `/confere-portfolio.html` no endereço local do Vite. Para testar quatro trabalhos, abra `/confere-portfolio.html?varios`. Os exemplos existem só nessa prévia. O arquivo fica fora da versão publicada.
+
 1. Dentro dos colchetes de `projetos`, tire o `/*` e o `*/` do modelo. Para cadastrar outro trabalho, copie o trecho de `{` até `},` e cole na linha seguinte. A ordem da lista define a ordem na página.
 2. Preencha os quatro campos obrigatórios abaixo. Apague as linhas opcionais que ainda estiverem sem conteúdo, inclusive o link de exemplo.
 3. Salve com `npm run dev` aberto e confira a seção Projetos. Para atualizar o site publicado, gere e envie o novo `dist/`.
@@ -50,7 +52,18 @@ Um cadastro mínimo tem este formato.
 
 ## Personalização
 
-Edite [src/content.ts](src/content.ts) para atualizar o e-mail, os três capítulos da jornada, os títulos dos experimentos e os quatro perfis em `team`. Os nomes, as funções, as biografias e as contribuições são exemplos. Revise também a história do estúdio antes de publicar.
+Edite [src/content.ts](src/content.ts) para personalizar a apresentação da equipe. Os nomes, as funções, as biografias e as contribuições individuais continuam como exemplos.
+
+| Seção | Conteúdo editável |
+| --- | --- |
+| O estúdio | `chapters` reúne as três áreas de criação |
+| Laboratório | `projects` contém os títulos e as categorias dos experimentos |
+| Processo | `processSteps` relaciona cada etapa a uma experiência e ao respectivo objeto |
+| História | `historyChapters` conta sobre a escola, a escolha da profissão e o hackathon de 2026 |
+| Equipe | `team` guarda as quatro fichas individuais |
+| Guia e contato | `contactIdeas` guarda os assuntos e roteiros. `email` define o destinatário |
+
+As três etapas do processo e os três capítulos da história têm cenas correspondentes. Ao mudar a quantidade de etapas, ajuste também os modelos e a seleção de cenas em [src/Story.tsx](src/Story.tsx) e [src/art](src/art).
 
 Coloque as fotos em [public/equipe](public/equipe). Uma imagem quadrada com o rosto centralizado funciona bem. Use este formato para cada ficha.
 
@@ -77,12 +90,15 @@ As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versõe
 
 ## Interações
 
-- Clique no título de um capítulo para abrir ou fechar a história. O console 3D avança para o próximo capítulo. Sem WebGL, entra uma versão em SVG.
+- Em O estúdio, escolha uma área ou clique no console 3D para avançar.
+- Em Processo, escolha entre conceito, protótipo e refinamento. Cada um tem um objeto 3D e um link para a nota de criação correspondente.
+- Em História, role a página ou escolha um título para mudar o canal do monitor. Todos os textos ficam disponíveis durante a interação.
+- Arraste os objetos para girar ou use as setas do teclado. A tecla Home ou o botão com a seta circular restaura a posição. Sem WebGL, os modelos dão lugar a ilustrações em SVG.
 - O Laboratório abre um jogo da memória, um sequenciador de oito passos e uma experiência de arte generativa. O botão de som ativa os efeitos do site. O sequenciador tem reprodução própria.
 - O mascote reage à rolagem na abertura, dentro do console, em cima das capas, no desenho, na foto e no selo da carta. As pequenas aparições ficam em [src/art/Companion.tsx](src/art/Companion.tsx).
 - Em Bastidores, mova a divisória para comparar o estudo vetorial e a arte final do mascote. As setas do teclado e os botões também funcionam.
 - Escolha o integrante pelas miniaturas e setas ou arraste o retrato para os lados. Com uma miniatura em foco, use as setas, Home ou End.
-- O contato prepara uma mensagem com assunto e texto pelo protocolo `mailto:`. A revisão e o envio acontecem no aplicativo de e-mail do visitante. O site não grava a mensagem.
+- No Guia de contato, escolha um roteiro para preencher o rascunho. Se a mensagem já foi personalizada, o guia preserva o texto. O contato abre o aplicativo de e-mail pelo protocolo `mailto:`. O visitante revisa e envia por lá. O site não grava a mensagem.
 - A tecla Esc fecha uma experiência. A página respeita a preferência do sistema por movimento reduzido.
 
 <details>

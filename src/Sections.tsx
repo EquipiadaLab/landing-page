@@ -2,9 +2,10 @@ import { type ReactNode, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, Lock, Plus, Trophy, ArrowDownRight, Mail } from 'lucide-react'
 import { Postage } from './art/Companion'
-import { chapters, email } from './content'
+import { chapters, email, contactIdeas } from './content'
 import { Brand, Burst } from './Brand'
 import HandheldView from './art/HandheldView'
+import ModelStage from './art/ModelStage'
 import './sections.css'
 
 const fadeUp = (delay = 0) => ({
@@ -30,7 +31,7 @@ export function Studio() {
       <div className="shell studio-grid">
         <motion.div className="studio-copy" {...fadeUp()}>
           <Label>O estúdio</Label>
-          <h2 id="journey-title">Nossa jornada<em>.</em></h2>
+          <h2 id="journey-title">O que criamos<em>.</em></h2>
           <div className="chapters">
             {chapters.map(({ title, text }, i) => (
               <div key={i} className="chapter">
@@ -89,32 +90,64 @@ function Secrets({ secrets }: { secrets: number }) {
   )
 }
 
-const subjects = [
-  { label: 'Projeto', subject: 'Novo projeto', prompt: 'O que você quer criar e para quem? Já tem um prazo em mente?' },
-  { label: 'Parceria', subject: 'Proposta de parceria', prompt: 'Apresente sua equipe e conte como imagina a colaboração.' },
-  { label: 'Outro', subject: 'Contato pelo site', prompt: 'Sobre o que você gostaria de conversar?' },
-]
+function ContactGuide({ prepare, custom }: { prepare: (index: number) => void; custom: boolean }) {
+  const [active, select] = useState(0)
+  const [expanded, expand] = useState(true)
+  const open = expanded ? active : -1
+  return (
+    <section className="section guide" id="guia" aria-labelledby="guide-title">
+      <div className="shell guide-layout">
+        <div className="guide-title">
+          <Label>Guia de contato</Label>
+          <h2 id="guide-title">O que enviar<em>?</em></h2>
+        </div>
+        <ModelStage scene="letter" index={active} label="Carta com o mascote da Equipiada"/>
+        <div className="guide-steps">
+          {contactIdeas.map(({ title, text }, i) => (
+            <div key={title} className="chapter">
+              <h3>
+                <button aria-expanded={i === open} aria-controls={'guide-' + i}
+                  onClick={() => { expand(open !== i); select(i) }}>
+                  <span>0{i + 1}</span>{title}<ChevronDown size={20} aria-hidden="true"/>
+                </button>
+              </h3>
+              <motion.div id={'guide-' + i} inert={i !== open} aria-hidden={i !== open} initial={false}
+                animate={{ height: i === open ? 'auto' : 0, opacity: i === open ? 1 : 0 }}
+                transition={{ duration: .32, ease: [.22, .8, .3, 1] }}>
+                <p>{text}</p>
+                <a href="#draft" className="story-link" onClick={() => prepare(i)}>
+                  {custom ? 'Voltar ao meu rascunho' : 'Usar roteiro na mensagem'} <ArrowDownRight size={18}/>
+                </a>
+              </motion.div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
 
-function Letter() {
-  const [subject, setSubject] = useState(0)
-  const [body, setBody] = useState('')
+type Draft = { subject: number; body: string }
+
+function Letter({ draft, change }: { draft: Draft; change: (value: Draft) => void }) {
+  const { subject, body } = draft
   const [writing, setWriting] = useState(false)
-  const { subject: title, prompt } = subjects[subject]
+  const { subject: title, prompt } = contactIdeas[subject]
   const href = 'mailto:' + email + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body)
   return (
     <motion.div className="letter" initial={{ rotate: 4, y: 15 }} whileInView={{ rotate: 0, y: 0 }} viewport={{ once: true }} transition={{ duration: .58 }}>
       <Postage writing={writing} subject={subject}/>
       <fieldset>
         <legend>Assunto</legend>
-        {subjects.map(({ label }, i) => (
+        {contactIdeas.map(({ label }, i) => (
           <label key={label}>
-            <input type="radio" name="assunto" checked={i === subject} onChange={() => setSubject(i)}/>
+            <input type="radio" name="assunto" checked={i === subject} onChange={() => change({ subject: i, body })}/>
             <span>{label}</span>
           </label>
         ))}
       </fieldset>
       <label htmlFor="draft">Sua mensagem</label>
-      <textarea id="draft" rows={3} value={body} maxLength={500} placeholder={prompt} onChange={e => setBody(e.target.value)}
+      <textarea id="draft" rows={3} value={body} maxLength={500} placeholder={prompt} onChange={e => change({ subject, body: e.target.value })}
         onFocus={() => setWriting(true)} onBlur={() => setWriting(false)}/>
       <div className="letter-actions">
         <a className="pill" href={href}><Mail size={18}/>Abrir no e-mail</a>
@@ -125,6 +158,13 @@ function Letter() {
 }
 
 export function Footer({ secrets, notify }: { secrets: number; notify: (msg: string) => void }) {
+  const [draft, change] = useState<Draft>({ subject: 0, body: '' })
+  const custom = !!draft.body.trim() && !contactIdeas.some(idea => idea.draft === draft.body)
+
+  function prepare(index: number) {
+    if (!custom) change({ subject: index, body: contactIdeas[index].draft })
+  }
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(email)
@@ -140,8 +180,9 @@ export function Footer({ secrets, notify }: { secrets: number; notify: (msg: str
   }
 
   return (
-    <footer id="contato" aria-labelledby="contact-title">
-      <div className="contact">
+    <footer aria-labelledby="contact-title">
+      <ContactGuide prepare={prepare} custom={custom}/>
+      <div className="contact" id="contato">
         <div className="shell contact-content">
           <motion.div {...fadeUp()}>
             <Label>Contato</Label>
@@ -150,8 +191,9 @@ export function Footer({ secrets, notify }: { secrets: number; notify: (msg: str
               <a href={'mailto:' + email}><span id="address">{email}</span><ArrowUpRight/></a>
               <button onClick={copy} aria-label="Copiar e-mail" title="Copiar e-mail" className="circle"><Copy size={19}/></button>
             </div>
+            <a className="guide-link" href="#guia">Ajuda para escrever <ArrowUp size={14}/></a>
           </motion.div>
-          <Letter/>
+          <Letter draft={draft} change={change}/>
         </div>
       </div>
       <div className="shell footer-bar">

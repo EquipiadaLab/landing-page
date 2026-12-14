@@ -1,17 +1,77 @@
 export const email = 'equipiada00@gmail.com'
 
+export const contactIdeas = [
+  {
+    label: 'Projeto', subject: 'Novo projeto', prompt: 'O que você quer criar e para quem? Já tem um prazo em mente?',
+    title: 'Apresentar uma ideia',
+    text: 'Conte o que você quer que as pessoas façam, onde a experiência vai acontecer e quem vai participar. Se houver uma data importante, inclua na mensagem.',
+    draft: 'Quero criar [ideia] para [público]. A experiência vai acontecer em [lugar ou plataforma]. O prazo que tenho em mente é [data].',
+  },
+  {
+    label: 'Parceria', subject: 'Proposta de parceria', prompt: 'Apresente sua equipe e conte como imagina a colaboração.',
+    title: 'Propor uma parceria',
+    text: 'Apresente sua equipe, mostre algo que vocês já fizeram e explique qual parte do projeto gostariam de construir com a Equipiada.',
+    draft: 'Faço parte de [equipe]. Trabalhamos com [área] e nosso portfólio está em [link]. Gostaríamos de colaborar com a Equipiada em [proposta].',
+  },
+  {
+    label: 'Outro', subject: 'Contato pelo site', prompt: 'Sobre o que você gostaria de conversar?',
+    title: 'Relatar um problema',
+    text: 'Indique qual experiência você abriu, o dispositivo usado e o que aconteceu. Uma sequência curta de passos ajuda a gente a reproduzir o problema.',
+    draft: 'Testei [experiência] em [dispositivo e navegador]. Quando fiz [passos], aconteceu [resultado]. Eu esperava [comportamento esperado].',
+  },
+]
+
 export const chapters = [
   {
-    title: 'Quatro pessoas, uma ideia',
-    text: 'A Equipiada é um estúdio independente formado por quatro pessoas. Depois de tantas partidas discutindo o que mudaríamos nos jogos dos outros, resolvemos criar os nossos.',
+    title: 'Jogos',
+    text: 'Somos quatro amigos que desenvolvem jogos independentes. Desenhamos regras, personagens e mundos, e colocamos cada ideia à prova com quem joga.',
   },
   {
+    title: 'Experiências interativas',
+    text: 'Também criamos para a web. Uma página pode ser um instrumento, uma história que muda de rumo ou uma ilustração que responde ao toque.',
+  },
+  {
+    title: 'Arte e som',
+    text: 'Criamos ilustrações, animações e sons que dão identidade ao projeto. Um movimento curto ou uma nota podem mostrar o resultado de uma escolha antes de qualquer texto aparecer.',
+  },
+]
+
+export const historyChapters = [
+  {
+    title: 'O segundo ano',
+    text: 'A gente se conheceu no segundo ano do ensino médio. Foi ali que começou uma amizade que já dura cerca de quatro anos.',
+  },
+  {
+    title: 'Caminhos que se cruzam',
+    text: 'Depois da escola, alguns de nós foram para a faculdade juntos. Outros passaram a trabalhar lado a lado. Ninguém ficou sozinho. E os quatro acabaram escolhendo a mesma profissão.',
+  },
+  {
+    title: 'A vitória no hackathon',
+    text: 'Em 2026, vencemos um hackathon. Foi o impulso que faltava para transformar o grupo de amigos em um estúdio independente. Nascia a Equipiada.',
+  },
+]
+
+export const processSteps = [
+  {
+    name: 'Conceito',
+    model: 'Cartucho da Equipiada',
+    title: 'O que a pessoa vai fazer?',
+    text: 'Começamos com um gesto. Em Órbita, a ideia era desenhar com o movimento do cursor. Antes das cores e dos efeitos, precisávamos descobrir como uma curva podia seguir a mão.',
+    link: 'projeto-orbit', action: 'Ver o estudo de Órbita',
+  },
+  {
+    name: 'Protótipo',
+    model: 'Controle da Equipiada',
     title: 'O primeiro teste',
-    text: 'Hoje, começamos com uma versão pequena e colocamos alguém de fora para testar. Ver onde a pessoa hesita, o que tenta de novo e até o que ignora muda a direção do projeto.',
+    text: 'Montamos uma versão pequena para testar a mecânica. Em Memória RAM, o tempo que duas cartas ficam abertas muda o que dá para memorizar. É uma decisão que pede algumas partidas.',
+    link: 'projeto-memory', action: 'Ver o teste de Memória RAM',
   },
   {
-    title: 'Além dos jogos',
-    text: 'Levamos esse jeito de criar para a web. Em Frequência, dá para compor uma batida com poucos toques. Em Órbita, o gesto de mover o cursor vira desenho. Quem entra na página decide o resultado.',
+    name: 'Refinamento',
+    model: 'Fita cassete da Equipiada',
+    title: 'O ajuste de ritmo',
+    text: 'Com a interação funcionando, ajustamos o que se vê e o que se ouve. Em Frequência, a luz que percorre os oito passos da sequência acompanha a batida e mostra onde entra cada som.',
+    link: 'projeto-beat', action: 'Ver o ritmo de Frequência',
   },
 ]
 

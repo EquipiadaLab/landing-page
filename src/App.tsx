@@ -5,6 +5,7 @@ import { Studio, Footer } from './Sections'
 import Team, { goToMember } from './Team'
 import Projects from './Portfolio'
 import Workshop from './Workshop'
+import { CreativeProcess, History } from './Story'
 import { Heart } from './Brand'
 import GameDialog from './games/GameDialog'
 import type { Activity } from './content'
@@ -19,6 +20,12 @@ export default function App() {
   const [secrets, setSecrets] = useState(() => readNumber('secrets'))
   const [shades, setShades] = useState(false)
   const logo = useRef({ clicks: 0, last: 0 })
+
+  useEffect(() => {
+    // The destination may not have existed yet when the browser first read the fragment.
+    if (!location.hash || window.scrollY > 0) return
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+  }, [])
 
   useEffect(() => {
     if (!toast) return
@@ -108,7 +115,9 @@ export default function App() {
         <Hero lives={lives} onHeart={onHeart} onPlay={() => open('arcade')}/>
         <Studio/>
         <Projects open={open} onMember={goToMember}/>
+        <CreativeProcess/>
         <Workshop/>
+        <History/>
         <Team/>
       </main>
       <Footer secrets={secrets} notify={setToast}/>

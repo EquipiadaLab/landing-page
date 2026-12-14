@@ -83,6 +83,40 @@
 .project-title .circle { border-color: #10101078; color: var(--color-black) }
 .project:hover .circle, .project:focus-visible .circle { transform: rotate(45deg); background: var(--color-primary); border-color: transparent }
 
+/* Contact guide */
+.guide { background: var(--color-gray); padding-block: clamp(70px, 6.5vw, 112px) }
+.guide-layout {
+  display: grid;
+  grid-template-columns: 48% 45%;
+  grid-template-rows: 1fr auto auto 1fr;
+  justify-content: space-between;
+  align-items: center;
+}
+.guide-title { grid-area: 2 / 1 }
+.guide-steps { grid-area: 3 / 1; margin-top: 30px }
+.guide-title h2 { font-size: clamp(49px, 5.6vw, 88px) }
+.guide .chapter p { padding: 0 }
+.guide .chapter button[aria-expanded=true] svg { transform: rotate(180deg) }
+.guide .story-link { font-size: 14px; padding: 13px 0 22px; gap: 9px }
+.guide .story-link svg { color: var(--color-primary) }
+.guide .stage-letter .stage-print::after {
+  clip-path: none;
+  border: 2px dashed var(--color-primary);
+  border-radius: 50%;
+  background: none;
+  inset: 27% 2%;
+  rotate: -22deg;
+}
+.guide .turn-hint { color: var(--color-white) }
+.guide-link { display: inline-flex; gap: 7px; align-items: center; margin-top: 18px; font-size: 14px; font-weight: 660 }
+.guide-link:hover { text-decoration: underline; text-underline-offset: 3px }
+@media (max-width: 760px) {
+  .guide-layout { display: flex; flex-direction: column }
+  .guide-title, .guide-steps { width: 100% }
+  .guide .stage-letter { width: min(82%, 330px) }
+  .guide-steps { margin-top: 18px }
+}
+
 /* Contact */
 .contact { padding-block: clamp(70px, 7.5vw, 125px); background: var(--color-primary); color: var(--color-black) }
 .contact-content { display: grid; grid-template-columns: 47% 48%; align-items: center; justify-content: space-between }
@@ -118,6 +152,7 @@
 .letter fieldset label:hover span { border-color: var(--color-black) }
 .letter input:checked + span { background: var(--color-black); color: var(--color-white) }
 .letter textarea {
+  scroll-margin-top: clamp(175px, 38svh, 360px);
   font: 500 16px/1.55 Montserrat, sans-serif;
   width: 100%;
   color: var(--color-black);

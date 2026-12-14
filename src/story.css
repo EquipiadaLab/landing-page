@@ -1,0 +1,155 @@
+/* Two illustrated spreads, with the model on opposite sides. */
+.process, .history { padding-block: clamp(82px, 7.2vw, 126px) }
+.story-spread {
+  display: grid;
+  grid-template-columns: 45% 51%;
+  grid-template-rows: 1fr auto auto 1fr;
+  align-items: center;
+  justify-content: space-between;
+}
+.spread-title { grid-area: 2 / 1 }
+.spread-title h2 { font-size: min(6.4vw, 102px) }
+.story-spread .story-link { margin-top: 14px; font-size: clamp(14px, 1.07vw, 17px); font-weight: 720 }
+.story-spread .story-link svg { color: var(--color-primary) }
+.process-copy { grid-area: 3 / 1 }
+.tracklist {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(22px, 2.5vw, 36px) 0 clamp(24px, 2.7vw, 41px);
+  border-bottom: 1px solid #ffffff40;
+}
+.tracklist button {
+  position: relative;
+  text-align: left;
+  padding: 8px 0 15px;
+  font-size: clamp(13px, 1.2vw, 19px);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  color: #c1c0bb;
+  transition: color .25s;
+}
+.tracklist button:is(:hover, [aria-pressed=true]) { color: var(--color-white) }
+.tracklist button span {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+  font-size: .8em;
+  letter-spacing: .04em;
+}
+.tracklist button[aria-pressed=true] span { color: var(--color-primary) }
+.tracklist i { position: absolute; bottom: -2px; left: 0; right: 9%; height: 4px; background: var(--color-primary) }
+.process-copy h3 { font: 740 clamp(21px, 2vw, 32px)/1.22 Montserrat, sans-serif; letter-spacing: -.04em; margin-bottom: 12px; text-transform: none }
+.process-copy p { max-width: 49ch }
+#process-notes { min-height: 15.5em }
+.history { background: var(--color-white); color: var(--color-black); position: relative }
+.history .story-spread { grid-template-columns: 51% 44% }
+.history .spread-title { grid-area: 2 / 2 }
+.history-copy { grid-area: 3 / 2 }
+.timeline {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.timeline li { position: relative; padding-left: 36px }
+.timeline li:not(:last-child) { padding-bottom: 14px }
+.timeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 30px;
+  left: 9px;
+  bottom: -4px;
+  border-left: 1.5px dashed #1010105c;
+}
+.timeline button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 38px;
+  margin-left: -36px;
+  font-size: clamp(17px, 1.37vw, 22px);
+  font-weight: 760;
+  letter-spacing: -.035em;
+  text-align: left;
+}
+.timeline .pixel-heart { flex: none; width: 20px; transition: color .27s, scale .27s }
+.timeline button:is(:hover, [aria-pressed=true]) .pixel-heart { color: var(--color-primary); scale: 1.22 }
+.timeline p { color: #363633; max-width: 56ch; font-size: clamp(15px, 1.12vw, 18px); line-height: 1.58 }
+.history .story-link { margin-left: 36px }
+.history .story-link:hover { color: var(--color-primary-dark) }
+.history :focus-visible { outline-color: var(--color-primary-dark) }
+
+/* The poster background stays sharp while the 3D objects use a small pixel grid. */
+.model-stage { position: relative; grid-area: 1 / 2 / 5; isolation: isolate; align-self: center }
+.model-frame { position: relative; aspect-ratio: 5 / 4; width: 100% }
+.stage-studio { grid-area: 1 / 1 / 5 }
+.turntable, .turntable canvas, .stage-print, .stage-print svg, .stage-flat, .stage-flat svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage-print { z-index: -1; pointer-events: none; height: auto; bottom: 42px }
+.stage-print::before, .stage-print::after { position: absolute; content: ""; inset: 4% 10% }
+.stage-print::before {
+  background: radial-gradient(#f8f7f27a 1px, transparent 1.6px) 0 0 / 10px 10px;
+  mask-image: radial-gradient(ellipse, black 46%, transparent 72%);
+  inset: -3% -2%;
+  rotate: -14deg;
+}
+.stage-print::after {
+  background: var(--color-primary);
+  clip-path: polygon(13% 45%,1% 30%,19% 33%,11% 10%,30% 24%,32% 2%,45% 15%,55% 0,61% 20%,84% 7%,79% 27%,98% 22%,89% 42%,100% 48%,85% 57%,96% 78%,72% 73%,76% 96%,60% 85%,49% 100%,41% 81%,21% 96%,26% 75%,4% 83%,13% 60%,0% 54%);
+  rotate: 5deg;
+}
+.stage-print svg { z-index: 1; overflow: visible }
+.stage-process .stage-print::after { transition: background-color .38s, rotate .54s }
+.stage-process[data-phase="0"] .stage-print::after,
+.stage-process[data-phase="2"] .stage-print::after {
+  background-color: var(--color-white);
+  background-image: radial-gradient(#15151573 1.3px, transparent 1.4px);
+  background-size: 5px 5px;
+  rotate: -6deg;
+}
+.stage-process .model-frame { filter: drop-shadow(5px 6px 0 #101010db) }
+.stage-studio .stage-print::before { background: radial-gradient(#10101089 1px, transparent 1.6px) 0 0 / 9px 9px }
+.stage-studio .stage-print::after {
+  clip-path: none;
+  width: 60%;
+  aspect-ratio: 1;
+  inset: 6% 20% auto;
+  border-radius: 50%;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, var(--color-primary) 2px 6px);
+}
+.turntable { touch-action: pan-y; user-select: none; cursor: grab; border-radius: 24px }
+.turntable:active { cursor: grabbing }
+.turntable canvas { image-rendering: pixelated; pointer-events: none }
+.turn-hint { display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 13px; font-weight: 620; color: #c7c6c1; min-height: 42px }
+.stage-studio .turn-hint { color: #3f3e3b }
+.turn-hint button { width: 42px; height: 42px; position: relative; display: grid; place-items: center }
+.turn-hint button::before { position: absolute; left: 0; content: ""; height: 45%; border-left: 1px solid currentColor; opacity: .4 }
+.turn-hint button svg { transition: transform .25s }
+.turn-hint button:hover svg { transform: rotate(-45deg) }
+@media (max-width: 1020px) {
+  .history .story-spread { grid-template-columns: 46% 50% }
+  .tracklist button { font-size: 12px }
+  .story-spread .spread-title h2 { font-size: 6.2vw }
+}
+@media (max-width: 760px) {
+  .process, .history { padding-block: 69px }
+  .story-spread, .history .story-spread { display: flex; flex-direction: column; align-items: stretch }
+  .story-spread .spread-title h2 { font-size: min(13vw, 76px) }
+  .model-stage { width: min(100%, 452px); margin-top: 20px }
+  .stage-process { width: min(94%, 410px) }
+  .turn-hint { font-size: 12px; gap: 7px }
+  .turn-hint > svg { width: 17px }
+  .tracklist { margin-top: 14px; grid-template-columns: .9fr .95fr 1.15fr }
+  .tracklist button { font-size: clamp(11px, 3.5vw, 16px) }
+  .tracklist button:last-child { text-align: right }
+  .tracklist button:last-child i { left: 8%; right: 0 }
+  .tracklist button:nth-child(2) { text-align: center }
+  .tracklist button:nth-child(2) i { left: 0; right: 0 }
+  #process-notes { min-height: 14.7em }
+  .timeline { margin-top: 20px }
+  .timeline p { max-width: none }
+  .timeline li:not(:last-child) { padding-bottom: 16px }
+}

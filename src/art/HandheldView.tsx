@@ -100,7 +100,7 @@ export default function HandheldView({ phase, next }: { phase: number; next: () 
   useEffect(() => { model.current?.setChapter(scenes[phase], progress.get()) }, [phase, loaded, progress])
 
   return (
-    <button className="handheld" aria-label="Avançar para o próximo capítulo" onClick={next}>
+    <button className="handheld" aria-label="Mostrar a próxima área do estúdio" onClick={next}>
       <svg className="handheld-art" viewBox="0 0 520 520" aria-hidden="true">
         <defs>
           <pattern id="arcade-dots" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">

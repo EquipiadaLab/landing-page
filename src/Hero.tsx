@@ -8,7 +8,9 @@ const nav = [
   ['inicio', 'Início'],
   ['estudio', 'O estúdio'],
   ['projetos', 'Projetos'],
+  ['processo', 'Processo'],
   ['bastidores', 'Bastidores'],
+  ['historia', 'História'],
   ['equipe', 'Equipe'],
 ]
 
@@ -35,11 +37,12 @@ export function Header({ sound, onSound, onLogo }: HeaderProps) {
   const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const sections = [...nav.map(([id]) => id), 'contato'].map(id => document.getElementById(id)!)
+    const sections = [...nav.map(([id]) => id), 'guia', 'contato'].map(id => document.getElementById(id)!)
     function update() {
       const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4
       const current = sections.filter(el => el.getBoundingClientRect().top <= Math.min(innerHeight * .38, 340))
-      setActive(bottom ? 'contato' : current.at(-1)?.id ?? 'inicio')
+      const section = current.at(-1)?.id
+      setActive(bottom || section === 'guia' ? 'contato' : section ?? 'inicio')
       setCompact(window.scrollY > 40)
     }
     update()
@@ -151,7 +154,7 @@ export function Hero({ lives, onHeart, onPlay }: HeroProps) {
               </svg>
               Ver projetos
             </a>
-            <a href="#estudio" className="story-link">Nossa jornada <ArrowDown size={18} strokeWidth={2.4}/></a>
+            <a href="#historia" className="story-link">Nossa história <ArrowDown size={18} strokeWidth={2.4}/></a>
           </motion.div>
         </div>
         <Mascot onPlay={onPlay}/>
