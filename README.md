@@ -86,17 +86,17 @@ O campo `project` conecta o perfil às notas do Laboratório e inclui a pessoa n
 
 Cada perfil tem um endereço direto de acordo com sua posição na lista, de `#equipe-1` a `#equipe-4`. Para compartilhar as notas de criação, use `#projeto-memory`, `#projeto-beat` ou `#projeto-orbit` no fim da URL.
 
-As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versões originais da logo estão em [logos](logos). O mascote animado está em [src/art/Mascot.tsx](src/art/Mascot.tsx) e o console 3D em [src/art/handheld.ts](src/art/handheld.ts).
+As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versões originais da logo estão em [logos](logos). O [desenho do mascote](src/art/Mascot.tsx) e o [modelo 3D](src/art/mascot3d.ts) usam o mesmo enquadramento. A [transição](src/art/useFlight.ts) acompanha a rolagem até o [portátil](src/art/handheld.ts) em O estúdio. O [acabamento PSX](src/art/psx.ts) é compartilhado pelos modelos.
 
 ## Interações
 
 - Em O estúdio, escolha uma área ou clique no console 3D para avançar.
 - Em Processo, escolha entre conceito, protótipo e refinamento. Cada um tem um objeto 3D e um link para a nota de criação correspondente.
 - Em História, role a página ou escolha um título para mudar o canal do monitor. Todos os textos ficam disponíveis durante a interação.
-- Arraste os objetos para girar ou use as setas do teclado. A tecla Home ou o botão com a seta circular restaura a posição. Sem WebGL, os modelos dão lugar a ilustrações em SVG.
+- Gire os modelos interativos com o mouse, por toque ou pelas setas do teclado. A tecla Home restaura a posição. Sem WebGL, os modelos dão lugar a ilustrações em SVG.
 - O Laboratório abre um jogo da memória, um sequenciador de oito passos e uma experiência de arte generativa. O botão de som ativa os efeitos do site. O sequenciador tem reprodução própria.
 - O mascote reage à rolagem na abertura, dentro do console, em cima das capas, no desenho, na foto e no selo da carta. As pequenas aparições ficam em [src/art/Companion.tsx](src/art/Companion.tsx).
-- Em Bastidores, mova a divisória para comparar o estudo vetorial e a arte final do mascote. As setas do teclado e os botões também funcionam.
+- Em Bastidores, mova a divisória para comparar o esboço e a arte final do mascote. Selecione **3D PSX** para ver o personagem de todos os ângulos.
 - Escolha o integrante pelas miniaturas e setas ou arraste o retrato para os lados. Com uma miniatura em foco, use as setas, Home ou End.
 - No Guia de contato, escolha um roteiro para preencher o rascunho. Se a mensagem já foi personalizada, o guia preserva o texto. O contato abre o aplicativo de e-mail pelo protocolo `mailto:`. O visitante revisa e envia por lá. O site não grava a mensagem.
 - A tecla Esc fecha uma experiência. A página respeita a preferência do sistema por movimento reduzido.

@@ -91,18 +91,24 @@ export default function HandheldView({ phase, next }: { phase: number; next: () 
   const nearby = useInView(surface, { once: true, margin: '70px' })
   const [loaded, setLoaded] = useState(false)
   useEffect(() => {
-    if (!nearby) return
+    const canvas = surface.current
+    if (!nearby || !canvas) return
     let alive = true
     import('./handheld').then(({ buildHandheld }) => {
-      if (!alive || !surface.current) return
-      model.current = buildHandheld(surface.current, Boolean(reduced))
+      if (!alive) return
+      model.current = buildHandheld(canvas, Boolean(reduced))
       setLoaded(Boolean(model.current))
-    }).catch(() => setLoaded(false))
-    return () => {
+    }).catch(stop)
+    function stop() {
       alive = false
       model.current?.dispose()
       model.current = null
       setLoaded(false)
+    }
+    canvas.addEventListener('webglcontextlost', stop)
+    return () => {
+      canvas.removeEventListener('webglcontextlost', stop)
+      stop()
     }
   }, [reduced, nearby])
   useEffect(() => { model.current?.setChapter(scenes[phase], progress.get()) }, [phase, loaded, progress])
@@ -119,8 +125,7 @@ export default function HandheldView({ phase, next }: { phase: number; next: () 
         <Spark x={78} y={342} size={58} angle={-10}/>
         <Spark x={53} y={313} size={24}/>
         <Spark x={418} y={93} size={44} angle={12} color="#ff3838"/>
-        <Spark x={464} y={316} size={43} angle={16}/>
-        <path fill="#ff3838" d="M35 172L90 199L53 157L108 189L66 122L19 164L63 163ZM430 360L415 427L472 389L452 445L512 343L459 375L470 346Z"/>
+        <path fill="#ff3838" d="M35 172L90 199L53 157L108 189L66 122L19 164L63 163Z"/>
         <path d="M96 77l23 23m0-23L96 100M55 235l17 17m0-17l-17 17M458 193l24 24m0-24l-24 24" stroke="#f8f7f2" strokeWidth="7"/>
       </svg>
       {!loaded && <HandheldFallback scene={scenes[phase]} progress={progress}/>}

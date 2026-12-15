@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { FrontShoe, BackShoe } from './Sneakers'
 import { RockGlove, Fist } from './Gloves'
 import { Backdrop } from './Print'
+import { useFlight } from './useFlight'
 
 export type Gaze = { x: MotionValue<number>; y: MotionValue<number> }
 
@@ -60,13 +61,15 @@ export default function Mascot({ onPlay }: { onPlay: () => void }) {
   const visible = useInView(box)
   const px = useMotionValue(0)
   const py = useMotionValue(0)
-  const still = useMotionValue(0)
+  const flightPose = useMotionValue<number | null>(null)
   const x = useSpring(px, spring)
   const y = useSpring(py, spring)
   const { scrollY } = useScroll()
   const departure = useTransform(scrollY, [0, 540], [0, 1])
-  const progress = useSpring(departure, { stiffness: 155, damping: 25 })
+  const fallback = useSpring(departure, { stiffness: 155, damping: 25 })
+  const progress = useTransform(() => reduced ? 0 : flightPose.get() ?? fallback.get())
   const lookDown = useTransform(() => reduced ? 0 : y.get() + progress.get() * 1.45)
+  const { flight, surface } = useFlight(box, { x, y: lookDown }, flightPose, Boolean(reduced))
 
   useEffect(() => {
     if (reduced || !visible) return
@@ -95,7 +98,10 @@ export default function Mascot({ onPlay }: { onPlay: () => void }) {
       initial={{ opacity: 0, scale: .88, rotate: 4 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
       whileTap={{ scale: .94 }} transition={{ type: 'spring', stiffness: 130, damping: 15 }}
     >
-      <MascotDrawing gaze={{ x, y: lookDown }} departure={reduced ? still : progress}/>
+      <span className="mascot-flight" ref={flight}>
+        <MascotDrawing gaze={{ x, y: lookDown }} departure={progress}/>
+        <canvas className="mascot-3d" ref={surface} aria-hidden="true"/>
+      </span>
     </motion.button>
   )
 }
@@ -112,7 +118,7 @@ export function MascotDrawing({ gaze, departure }: { gaze?: Gaze; departure?: Mo
 
   return (
       <svg viewBox="0 0 720 660" aria-hidden="true">
-        <Backdrop/>
+        <g className="mascot-background"><Backdrop/></g>
         <g className={departure ? 'mascot-float' : undefined}>
           <motion.g style={departure ? { x: shift, y: lift } : undefined}>
             <g className="rear-kick">

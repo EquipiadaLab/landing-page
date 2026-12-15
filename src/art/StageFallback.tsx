@@ -1,4 +1,6 @@
 import mark from '../../logos/sem-tipografia.svg'
+import { MascotDrawing } from './Mascot'
+import type { SceneName } from './pixelStage'
 
 const ink = '#101010', red = '#ff3838', paper = '#f8f7f2', shade = '#bdb9ab'
 
@@ -100,7 +102,8 @@ function Tape() {
   )
 }
 
-export default function StageFallback({ scene, index }: { scene: 'studio' | 'process' | 'letter'; index: number }) {
+export default function StageFallback({ scene, index }: { scene: SceneName; index: number }) {
+  if (scene === 'mascot') return <MascotDrawing/>
   if (scene === 'letter') return <svg viewBox="0 0 500 400" aria-hidden="true" stroke={ink} strokeWidth="7" strokeLinejoin="round">
     <g transform="rotate(-9 250 200)">
       <path d="M61 161L250 40L439 161V360H61Z" fill="#b51e2b"/>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
+import type { MotionValue } from 'framer-motion'
 import type { Gaze } from './Mascot'
 import type { mountActor } from './mascot3d'
 
@@ -8,9 +9,26 @@ function smooth(value: number) {
   return t * t * (3 - 2 * t)
 }
 
+// Two Hermite curves with a shared velocity where the mascot passes the strip.
+// Matching their tangents avoids a change in speed at the section boundary.
+function altitude(t: number, passage: number, crossing: number, distance: number) {
+  const speed = Math.min(crossing / passage, (distance - crossing) / (1 - passage)) * 1.6
+  if (t < passage) {
+    const u = t / passage
+    return crossing * smooth(u) - speed * passage * u * u * (1 - u)
+  }
+  const u = (t - passage) / (1 - passage)
+  return crossing + (distance - crossing) * smooth(u) + speed * (1 - passage) * u * (1 - u) ** 2
+}
+
 // The drawing, the 3D camera and the landing marker share an aspect ratio. Move
 // their common frame in page coordinates so the flight also works in reverse.
-export function useFlight(button: RefObject<HTMLButtonElement | null>, gaze: Gaze, reduced: boolean) {
+export function useFlight(
+  button: RefObject<HTMLButtonElement | null>,
+  gaze: Gaze,
+  pose: MotionValue<number | null>,
+  reduced: boolean,
+) {
   const flight = useRef<HTMLSpanElement>(null)
   const surface = useRef<HTMLCanvasElement>(null)
   const { x, y } = gaze
@@ -44,7 +62,9 @@ export function useFlight(button: RefObject<HTMLButtonElement | null>, gaze: Gaz
       if (!frame && model && active && !document.hidden) frame = requestAnimationFrame(update)
     }
     const scroll = () => {
-      desired = reduced ? 1 : clamp((window.scrollY - startAt) / span)
+      const next = reduced ? 1 : clamp((window.scrollY - startAt) / span)
+      if (!dirty && next === desired) return
+      desired = next
       queue()
     }
     const measure = () => {
@@ -60,7 +80,7 @@ export function useFlight(button: RefObject<HTMLButtonElement | null>, gaze: Gaz
       scale = b.width / Math.max(1, start.offsetWidth)
       stacked = window.innerWidth <= 760
       // A small phone may have the whole illustration below the initial fold.
-      startAt = Math.max(0, sy + window.scrollY - window.innerHeight * .75)
+      startAt = Math.max(0, sy + window.scrollY - window.innerHeight * (stacked ? .6 : .75))
       span = Math.max(1, top - startAt - 74)
       dirty = true
       scroll()
@@ -69,32 +89,39 @@ export function useFlight(button: RefObject<HTMLButtonElement | null>, gaze: Gaz
     const update = (now: number) => {
       frame = 0
       if (!model || disposed || document.hidden || !active) return
-      const dt = Math.min(.1, (now - previous) / 1000)
+      // Time spent parked at the top must not advance the first moving frame.
+      const dt = previous ? Math.min(.05, (now - previous) / 1000) : 1 / 60
       const moving = Math.abs(desired - t) > .00025
-      if (!moving && !dirty && dt < 1 / 48) return queue()
+      if (previous && !moving && !dirty && dt < 1 / 48) return queue()
       previous = now
       t = moving ? t + (desired - t) * (1 - Math.exp(-dt * 19)) : desired
       if (moving || dirty) {
-        const reveal = smooth((t - .035) / .18)
-        const lateral = smooth((t - .245) / (stacked ? .6 : .39))
-        const passage = stacked ? .51 : .54
-        const rise = clamp(t / passage)
-        const vertical = crossing * (rise * .52 + rise * rise * .48)
-          + (dy - crossing) * (1 - (1 - clamp((t - passage) / (1 - passage))) ** 1.65)
-        const size = 1 + (scale - 1) * smooth((t - .07) / .49)
+        const reveal = smooth((t - .035) / .21)
+        const lateral = smooth((t - .245) / (stacked ? .55 : .34))
+        const vertical = altitude(t, stacked ? .53 : .51, crossing, dy)
+        const size = 1 + (scale - 1) * smooth((t - .11) / .45)
         const transform = 'translate3d(' + dx * lateral + 'px,' + vertical + 'px,0) scale(' + size + ')'
         if (reduced) {
           canvas.style.transform = transform
         } else {
+          // Keep the inked pose in sync with the camera, even on short phones
+          // where the user has to scroll just to see the original drawing.
+          pose.set(.4 * t)
           unit.style.transform = transform
           unit.style.setProperty('--scan', (reveal * 124 - 12) + '%')
-          unit.style.setProperty('--backing', String(1 - .86 * smooth((t - .36) / .39)))
+          unit.style.setProperty('--backing', String(1 - smooth((t - .36) / .42)))
+          unit.style.setProperty('--note', String(1 - smooth(t / .12)))
+          unit.style.setProperty('--hit', t < .46 ? 'auto' : 'none')
         }
         const phase = reduced ? 'still' : reveal === 0 ? 'ink' : reveal === 1 ? 'volume' : 'scan'
         if (unit.dataset.phase !== phase) unit.dataset.phase = phase
         dirty = moving
       }
-      if (t <= .035) return
+      if (t <= .035) {
+        if (moving) queue()
+        else previous = 0
+        return
+      }
       const follow = smooth((t - .22) / .48)
       const look = x.get() * (1 - follow) - .78 * follow
       model.draw(reduced ? 0 : now * .001, t, look, y.get() * (1 - follow) - .45 * follow, Boolean(start.closest('.rockstar')))
@@ -107,11 +134,11 @@ export function useFlight(button: RefObject<HTMLButtonElement | null>, gaze: Gaz
     resize.observe(start)
     resize.observe(target)
     const visible = new IntersectionObserver(() => {
-      active = studio.getBoundingClientRect().bottom > 0 && hero.getBoundingClientRect().top < innerHeight
+      active = target.getBoundingClientRect().bottom > -50 && hero.getBoundingClientRect().top < innerHeight
       if (active) queue()
-    })
+    }, { rootMargin: '60px' })
     visible.observe(hero)
-    visible.observe(studio)
+    visible.observe(target)
     const onVisibility = () => { dirty = true; queue() }
     const cleanup = () => {
       disposed = true
@@ -123,6 +150,7 @@ export function useFlight(button: RefObject<HTMLButtonElement | null>, gaze: Gaz
       cancelAnimationFrame(frame)
       model?.dispose()
       model = undefined
+      pose.set(null)
       unit.removeAttribute('data-phase')
       unit.removeAttribute('style')
       canvas.removeAttribute('style')
@@ -148,7 +176,7 @@ export function useFlight(button: RefObject<HTMLButtonElement | null>, gaze: Gaz
       canvas.removeEventListener('webglcontextlost', cleanup)
       cleanup()
     }
-  }, [button, reduced, x, y])
+  }, [button, reduced, x, y, pose])
 
   return { flight, surface }
 }

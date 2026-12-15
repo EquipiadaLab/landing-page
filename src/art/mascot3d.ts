@@ -137,7 +137,8 @@ function buildHead() {
     ctx.fillStyle = ivory
     ctx.fillRect(84, 82, 19, 12)
   })
-  back.position.z = -82
+  // The bevel ends at -82. Keep the print above it, even at grazing angles.
+  back.position.z = -82.8
   back.rotation.y = Math.PI
   head.add(back)
 
@@ -170,12 +171,12 @@ export function makeMascot() {
   function pose(time: number, t: number, x: number, y: number, rockstar: boolean) {
     const beat = Math.sin(time * 1.8)
     const fly = Math.sin(ease(.18, .94, t) * Math.PI)
-    const turn = Math.sin(ease(.13, .96, t) * 2 * Math.PI)
+    const turn = Math.sin(ease(.19, .96, t) * 2 * Math.PI)
     const landed = ease(.68, 1, t)
     const blink = Math.pow(Math.max(0, Math.cos(time * 1.47 + 2.9)), 290)
     group.rotation.set(-.065 * beat + .17 * fly, -.5 * turn - landed * .06 + x * .09, -.15 * fly + beat * .019, 'YXZ')
     group.position.y = beat * 5
-    head.rotation.set(y * -.065 + .04, -.29 + .1 * x + .09 * fly, (.21 - t * .16) + .038 * beat, 'ZXY')
+    head.rotation.set(y * -.065 + .04, -.29 + .1 * x + .09 * fly, (.21 - t * .16) + .038 * beat - .05 * x, 'ZXY')
     gaze.position.set(x * 10, -y * 7, 0)
     eyes.scale.y = 1 - .96 * blink
     eyes.visible = !rockstar
@@ -211,9 +212,11 @@ export function mountActor(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' })
   if (!gl) return
   const renderer = new WebGLRenderer({ canvas, context: gl, alpha: true, antialias: false })
-  renderer.setSize(420, 385, false)
+  // Give the waving glove and the shoe room to swing outside the drawing.
+  // Match the extra 10% on each edge to the canvas inset in style.css.
+  renderer.setSize(504, 462, false)
   const scene = new Scene()
-  const camera = new OrthographicCamera(-360, 360, 330, -330, 1, 1800)
+  const camera = new OrthographicCamera(-432, 432, 396, -396, 1, 1800)
   camera.position.z = 900
   const key = new DirectionalLight(0xfffcf5, 2.55)
   key.position.set(-4, 6, 5)

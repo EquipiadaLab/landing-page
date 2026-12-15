@@ -50,7 +50,10 @@ export function Studio() {
           </div>
           <a className="story-link" href="#projetos">Conhecer os projetos <ArrowDownRight size={19}/></a>
         </motion.div>
-        <HandheldView phase={phase} next={() => reveal((phase + 1) % chapters.length)}/>
+        <div className="studio-stage">
+          <HandheldView phase={phase} next={() => reveal((phase + 1) % chapters.length)}/>
+          <span className="landing-spot" aria-hidden="true"/>
+        </div>
       </div>
     </section>
   )

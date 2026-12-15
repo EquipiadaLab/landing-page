@@ -6,6 +6,15 @@
 .section p { color: var(--text-muted); font-size: clamp(16px, 1.19vw, 19px); line-height: 1.7; letter-spacing: -.019em; text-wrap: pretty }
 .studio { padding-block: clamp(75px, 7.2vw, 138px) clamp(100px, 8.1vw, 150px) }
 .studio-grid { display: grid; grid-template-columns: 47% 48%; justify-content: space-between; align-items: center }
+.studio-stage { grid-area: 1 / 1; position: relative; width: 100%; aspect-ratio: 1 }
+.landing-spot {
+  position: absolute;
+  width: 53%;
+  aspect-ratio: 720 / 660;
+  left: 53.5%;
+  top: 46%;
+  pointer-events: none;
+}
 .studio-copy { grid-area: 1 / 2; padding-right: 1.8vw }
 .chapters { margin-block: 28px 17px }
 .chapter { border-block-start: 1px solid #fff3 }
@@ -21,10 +30,11 @@
 .studio .story-link { font-size: 14px }
 .studio .story-link svg { color: var(--color-primary) }
 .handheld {
-  position: relative;
-  width: 97%;
+  position: absolute;
+  width: 91%;
+  left: -4%;
+  top: 3%;
   aspect-ratio: 1;
-  grid-area: 1 / 1;
   border-radius: 50%;
   isolation: isolate;
 }
@@ -215,7 +225,7 @@
   .studio-grid { display: flex; flex-direction: column; gap: 22px }
   .chapter button { padding: 18px 0; gap: 10px }
   .studio-copy { width: 100% }
-  .handheld { width: min(375px, 87%) }
+  .studio-stage { order: -1; width: min(92%, 440px); align-self: center }
   .studio { padding-bottom: 58px }
   .section-header { display: block }
   .section-header p { width: 100%; margin-top: 20px }

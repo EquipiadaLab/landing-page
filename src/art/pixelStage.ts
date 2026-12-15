@@ -4,7 +4,7 @@ import {
   Scene, Texture, Vector3, WebGLRenderer, type Material, type BufferGeometry,
 } from 'three'
 
-export type SceneName = 'studio' | 'process' | 'letter'
+export type SceneName = 'studio' | 'process' | 'letter' | 'mascot'
 export interface Exhibit {
   group: Group
   update?: (seconds: number, chapter: number, scroll: number) => void
@@ -35,7 +35,9 @@ function frame(model: Group, camera: OrthographicCamera) {
 
 export async function createStage(canvas: HTMLCanvasElement, kind: SceneName, reduced: boolean, signal: AbortSignal) {
   const desk = kind === 'studio'
+  const mascot = kind === 'mascot'
   const create = desk ? (await import('./studioScene')).makeStudio
+    : mascot ? (await import('./mascot3d')).makeDisplayMascot
     : kind === 'letter' ? (await import('./envelope')).makeEnvelope
     : (await import('./processModels')).makeObject
   if (signal.aborted) return
@@ -45,7 +47,7 @@ export async function createStage(canvas: HTMLCanvasElement, kind: SceneName, re
   const scene = new Scene()
   const pivot = new Group()
   const camera = new OrthographicCamera(-1, 1, 1, -1, .01, 100)
-  const eye = desk ? new Vector3(4, 4.2, 10) : new Vector3(3.4, 1.6, 10)
+  const eye = mascot ? new Vector3(0, .35, 10) : desk ? new Vector3(4, 4.2, 10) : new Vector3(3.4, 1.6, 10)
   camera.position.copy(eye).multiplyScalar(2)
   camera.lookAt(0, 0, 0)
   const key = new DirectionalLight(0xfff8f2, 2.28)
@@ -56,7 +58,7 @@ export async function createStage(canvas: HTMLCanvasElement, kind: SceneName, re
   const geometry = new Set<BufferGeometry>()
   const materials = new Set<Material>()
   const models = new Map<number, Exhibit & { size: Vector3 }>()
-  const rest = desk ? 0 : .16
+  const rest = desk || mascot ? 0 : .16
 
   function build(index: number) {
     const model: Exhibit = create(index)
@@ -124,13 +126,13 @@ export async function createStage(canvas: HTMLCanvasElement, kind: SceneName, re
     const h = canvas.clientHeight
     if (!w || !h) return
     const aspect = w / h
-    const height = Math.max(current.size.y, current.size.x / aspect) * (desk ? 1.18 : 1.25)
+    const height = Math.max(current.size.y, current.size.x / aspect) * (mascot ? 1.14 : desk ? 1.18 : 1.25)
     camera.top = height / 2
     camera.bottom = -camera.top
     camera.right = camera.top * aspect
     camera.left = -camera.right
     camera.updateProjectionMatrix()
-    const resolution = Math.min(w, desk ? 432 : 354)
+    const resolution = Math.min(w, desk || mascot ? 432 : 354)
     renderer.setSize(Math.round(resolution), Math.round(resolution / aspect), false)
     draw()
   }

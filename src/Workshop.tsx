@@ -4,6 +4,7 @@ import { ChevronsLeftRight } from 'lucide-react'
 import { Burst } from './Brand'
 import { Fist, RockGlove } from './art/Gloves'
 import { MascotDrawing, type Gaze } from './art/Mascot'
+import ModelStage from './art/ModelStage'
 import { BackShoe, FrontShoe } from './art/Sneakers'
 import './workshop.css'
 
@@ -91,6 +92,7 @@ export default function Workshop() {
   const manual = useRef(false)
   const reduced = useReducedMotion()
   const [position, setPosition] = useState(50)
+  const [show3D, setShow3D] = useState(false)
   const [animate, setAnimate] = useState(false)
   const { scrollYProgress } = useScroll({ target: area, offset: ['start end', 'center center'] })
   const preview = useSpring(scrollYProgress, { stiffness: 160, damping: 25, skipInitialAnimation: true })
@@ -100,6 +102,7 @@ export default function Workshop() {
   // The first deliberate input hands the divider over to the visitor for good.
   function compare(value: number, transition = false) {
     manual.current = true
+    setShow3D(false)
     setAnimate(transition)
     setPosition(value)
     if (!reduced) gazeX.set((value - 44) / 21)
@@ -119,15 +122,22 @@ export default function Workshop() {
           <h2 id="workshop-title">Da marca ao<br/><em>mascote.</em></h2>
           <p>O sorriso veio da nossa marca. Para dar impulso ao salto, inclinamos o rosto e trouxemos a sola do tênis para o primeiro plano. A ideia era sentir o movimento até com a animação em pausa.</p>
         </motion.div>
-        <div className="workshop-views" role="group" aria-label="Versão do desenho">
+        <div className="workshop-views" role="group" aria-label="Versão do mascote">
           {views.map(({ name, value }) => (
-            <button type="button" key={name} aria-pressed={value === 50 ? position > 0 && position < 100 : position === value}
+            <button type="button" key={name} aria-pressed={!show3D && (value === 50 ? position > 0 && position < 100 : position === value)}
               onClick={() => compare(value, true)}>
               {name}
             </button>
           ))}
+          <button type="button" aria-pressed={show3D} onClick={() => {
+            manual.current = true
+            setShow3D(true)
+          }}>3D PSX</button>
         </div>
         <figure className="comparison" ref={area}>
+          {show3D ? <motion.div className="comparison-area inspect" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <ModelStage scene="mascot" index={0} label="Mascote da Equipiada"/>
+          </motion.div> :
           <div className={animate ? 'comparison-area shifting' : 'comparison-area'} style={{ '--cut': position + '%' } as CSSProperties}>
             <Layers x={gazeX} y={gazeY}/>
             <input type="range" min="0" max="100" value={position}
@@ -138,8 +148,8 @@ export default function Workshop() {
               onChange={event => compare(event.target.valueAsNumber)}
             />
             <span className="comparison-grip" aria-hidden="true"><ChevronsLeftRight strokeWidth={2.35}/></span>
-          </div>
-          <figcaption>Arraste a barra para comparar as versões.</figcaption>
+          </div>}
+          <figcaption>{show3D ? 'O mesmo salto, agora em polígonos.' : 'Arraste a barra para comparar as versões.'}</figcaption>
         </figure>
       </div>
     </section>
