@@ -5,15 +5,33 @@ import {
   OrthographicCamera, Scene, Texture, WebGLRenderer, type Material, type BufferGeometry,
 } from 'three'
 import { makeHands } from './hands3d'
+import { makeJourneyProps } from './journeyProps'
+import { createLocomotion } from './locomotion'
 import { makeKicks } from './kicks3d'
 import { pixelFinish } from './psx'
 
 const ivory = '#f8f7f2'
 const ink = '#101010'
 const rad = Math.PI / 180
+const tau = 2 * Math.PI
 const ease = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
   return t * t * (3 - 2 * t)
+}
+
+export type Act = 'projetos' | 'processo' | 'bastidores' | 'historia' | 'equipe' | 'guia' | 'contato'
+export interface PerformancePose {
+  act: Act
+  weight: number
+  progress: number
+  reaction: number
+  direction: number
+  travel: number
+  leg: Act
+  phase: number
+  lateral: number
+  jump: number
+  writing: boolean
 }
 
 // The rig uses the same 720 × 660 drawing coordinates as the original key pose.
@@ -147,6 +165,7 @@ function buildHead() {
 
 export function makeMascot() {
   const group = new Group()
+  const step = createLocomotion()
   const { head, gaze, eyes, shades } = buildHead()
   const { fist, rock } = makeHands()
   const { front, back } = makeKicks()
@@ -159,7 +178,29 @@ export function makeMascot() {
     end.position.copy(path[path.length - 1])
     joint.add(new Mesh(hose, rubber), end)
     group.add(joint)
-    return joint
+    // The rubber hose needs to bend at the elbow/knee, independently of
+    // the shoulder/hip. Keep the first ring fixed and the last on the glove.
+    const pos = hose.attributes.position
+    const rest = pos.array.slice()
+    const tip = path[path.length - 1]
+    let bent = false
+    function flex(dx: number, dy: number, dz: number, bow: number) {
+      const moving = Math.abs(dx) + Math.abs(dy) + Math.abs(dz) + Math.abs(bow) > .03
+      if (!moving && !bent) return
+      bent = moving
+      end.position.set(tip.x + dx, tip.y + dy, tip.z + dz)
+      for (let row = 0; row <= 13; row++) {
+        const t = row / 13
+        const pull = t * t * (3 - 2 * t)
+        const bend = bow * Math.sin(Math.PI * t)
+        for (let i = row * 9; i < (row + 1) * 9; i++) {
+          pos.setXYZ(i, rest[3*i] + dx * pull + bend, rest[3*i+1] + dy * pull, rest[3*i+2] + dz * pull - bend * .4)
+        }
+      }
+      pos.needsUpdate = true
+      hose.computeVertexNormals()
+    }
+    return Object.assign(joint, { flex })
   }
   const left = limb(fist, [235,229,0], [184,220,15], [143,250,55], [127,327,80])
   const right = limb(rock, [451,294,-18], [523,309,-13], [556,284,9], [559,227,34])
@@ -168,7 +209,169 @@ export function makeMascot() {
   head.position.copy(fromDrawing([349, 245, 9]))
   group.add(head)
 
-  function pose(time: number, t: number, x: number, y: number, rockstar: boolean) {
+  let attention = 0
+  let previousTime = -1
+  function perform(time: number, cue: PerformancePose) {
+    const { act, weight: w, progress, reaction, direction, travel, writing } = cue
+    // Follow the same arc backwards. Keep the silhouette tucked at the
+    // midpoint, where we change the destination and both poses have faded.
+    group.rotation.x -= .14 * travel
+    group.rotation.y += .38 * travel
+    left.rotation.z -= .39 * travel
+    leading.rotation.z -= .24 * travel
+    trailing.rotation.z += .19 * travel
+
+    // A short wind-up followed by a longer release. The shutter opens on
+    // the same beat as the raised fist, about 220 ms into a 750 ms reaction.
+    const pulse = Math.sin(Math.PI * (1 - reaction ** 2))
+    const rockBeat = Math.sin(time * 2.3)
+    switch (act) {
+      case 'projetos': {
+        const stride = Math.sin(progress * tau * 2)
+        group.position.y += w * 25 * pulse
+        group.rotation.z -= w * (.06 * stride + .13 * pulse * direction)
+        head.rotation.x += w * (.21 + .13 * pulse)
+        gaze.position.y -= 5 * w
+        leading.rotation.z -= w * (.13 * stride + .39 * pulse)
+        trailing.rotation.z += w * (.15 * stride + .23 * pulse)
+        left.rotation.z -= w * (.28 + .54 * pulse)
+        right.rotation.z -= w * .25 * pulse
+        break
+      }
+      case 'processo': {
+        // Trace a circle with the fist, as if winding the turning model.
+        const crank = tau * (progress - direction * reaction) + .65 * rockBeat
+        const reach = Math.cos(crank)
+        left.rotation.z += w * (-.61 + .42 * reach)
+        left.rotation.x = w * .45 * Math.sin(crank)
+        fist.rotation.z = w * (.38 - .65 * reach)
+        fist.rotation.y += w * .45 * Math.sin(crank)
+        group.rotation.y += w * (.19 * reach + .14)
+        group.rotation.z += w * (.16 * Math.sin(crank) - .08)
+        right.rotation.z += w * (.36 * Math.sin(crank) + .12)
+        head.rotation.z -= w * (.1 * reach + .05 * rockBeat)
+        trailing.rotation.z -= w * (.15 + .11 * pulse)
+        break
+      }
+      case 'bastidores': {
+        // Peek around the edge of the drawing board, chin over the glove.
+        const lean = .06 + .14 * progress + .08 * pulse + .05 * rockBeat
+        group.rotation.z += w * direction * lean
+        head.rotation.z += w * direction * (.15 + .13 * pulse)
+        head.rotation.y += w * (.18 + direction * .17)
+        left.rotation.y = w * (.48 + .18 * pulse)
+        left.rotation.z += w * .22
+        right.rotation.z -= w * .16
+        rock.rotation.z -= w * .11
+        leading.rotation.z -= w * .24 * rockBeat
+        trailing.rotation.z += w * .29 * rockBeat
+        eyes.scale.y *= 1 + w * .08 * pulse
+        break
+      }
+      case 'historia': {
+        const victory = ease(.55, 1, progress)
+        const cheer = victory * (.79 + .21 * pulse)
+        const hop = Math.max(0, Math.sin(time * 4.15)) ** 2 * victory
+        left.rotation.z -= w * (.26 + 1.45 * cheer)
+        fist.rotation.z = w * .38 * cheer
+        right.rotation.z += w * .19 * cheer
+        rock.rotation.z -= w * .13 * cheer
+        head.rotation.x += w * (.13 - .32 * cheer)
+        head.rotation.z += w * (.12 + .17 * pulse)
+        leading.rotation.z -= w * .24 * cheer
+        right.rotation.z += w * hop * .38
+        trailing.rotation.z += w * hop * .6
+        group.position.y += w * (pulse * (12 + 16 * victory) + hop * 53)
+        group.rotation.z += w * (.12 * rockBeat + hop * .09)
+        break
+      }
+      case 'equipe':
+        group.rotation.y += w * (.24 + .22 * pulse)
+        group.rotation.z -= w * direction * (.06 + .18 * pulse)
+        left.rotation.z += w * (.14 - .74 * pulse + .12 * rockBeat - left.rotation.z)
+        left.rotation.y = w * (.3 + .15 * pulse)
+        fist.rotation.y *= 1 - w
+        fist.rotation.z = (-.12 + .67 * pulse) * w
+        group.position.y += w * (35 * pulse + 8 * rockBeat)
+        right.rotation.z += w * (.33 * rockBeat - .31 * pulse)
+        head.rotation.z += w * (.18 - .18 * pulse)
+        trailing.rotation.z += w * (.09 + .25 * pulse)
+        rock.rotation.z += w * .18 * pulse
+        break
+      case 'guia':
+        left.rotation.z += w * (-.25 - .78 * pulse - left.rotation.z)
+        left.rotation.y = w * .09
+        fist.rotation.z = w * (.25 + .78 * pulse)
+        fist.rotation.y *= 1 - w
+        group.rotation.z -= w * (.045 + .08 * pulse)
+        head.rotation.x -= w * (.04 + .23 * pulse)
+        group.rotation.y += w * (.18 * rockBeat - .17 * pulse)
+        right.rotation.z += w * (.31 * rockBeat + .42 * pulse)
+        gaze.position.y += w * 9 * pulse
+        leading.rotation.z += w * .22 * pulse
+        trailing.rotation.z -= w * .21 * pulse
+        break
+      case 'contato': {
+        // Ease from greeting to reading when the message field gains focus.
+        const dt = previousTime < 0 || time === 0 ? 1 : time - previousTime
+        attention += (Number(writing) - attention) * (1 - Math.exp(-dt * 10))
+        previousTime = time
+        const wave = (1 - attention) * (.6 + .4 * Math.max(pulse, 1 - progress))
+        const swing = Math.sin(time * 7.7) * wave
+        right.rotation.z += w * (.1 * wave + .25 * swing)
+        rock.rotation.z += w * (.46 * swing - .15 * wave - rock.rotation.z)
+        left.rotation.z += w * (-.1 - .21 * attention - left.rotation.z)
+        left.rotation.y = w * .12
+        fist.rotation.z = w * (.1 + .21 * attention)
+        head.rotation.x += w * attention * (.21 + .08 * rockBeat)
+        head.rotation.z += w * (.11 * wave - .17 * attention)
+        gaze.position.x += w * attention * 5 * rockBeat
+        break
+      }
+    }
+  }
+
+  function move(time: number, t: number, cue?: PerformancePose) {
+    const phase = cue?.phase ?? ease(.22, 1, t)
+    const m = step(time, cue?.leg ?? 'estudio', phase, cue?.lateral ?? -Math.sin(phase * Math.PI), cue?.jump ?? 0)
+    const { stride, reach, power, heading, speed, compression, tuck, glide, airborne } = m
+    const active = ease(.23, .48, t)
+    const rest = active * (1 - power) * (cue?.writing ? .26 : 1)
+    const bounce = Math.sin(time * 3.6) * rest
+    const rockStep = Math.sin(time * 1.8) * rest
+    const squash = .16 * compression + .035 * bounce - .06 * airborne
+    group.scale.set(1 + squash * .48, 1 - squash, 1 + squash * .42)
+    group.rotation.x += m.pitch
+    group.rotation.y += m.yaw
+    group.rotation.z += m.roll + rockStep * .06
+    group.position.y += m.hop + 13 * bounce
+    head.rotation.x += .15 * reach + .14 * compression + .085 * bounce
+    head.rotation.y += .21 * heading + .09 * rockStep
+    head.rotation.z += .10 * stride - .1 * rockStep
+    gaze.position.x += 6 * heading
+    gaze.position.y -= 6 * speed
+
+    // Opposite arm/leg pairs drive the run. The sole rolls onto its toe
+    // on impact, then comes forward as the other knee folds.
+    leading.rotation.x = -.61 * stride + .23 * tuck
+    trailing.rotation.x = .69 * stride + .3 * glide
+    leading.rotation.z += -.42 * reach - .38 * tuck + .22 * compression + .10 * rockStep
+    trailing.rotation.z += .38 * reach + .27 * tuck - .17 * compression - .11 * rockStep
+    front.rotation.x += -.47 * stride + .22 * compression
+    back.rotation.z = .5 * stride + .3 * glide + .14 * bounce
+    leading.flex(-39 * reach, 62 * Math.max(0, stride) + 79 * tuck, 62 * stride, -32 * power)
+    trailing.flex(27 * reach, 65 * Math.max(0, -stride) + 65 * tuck, -46 * stride, 26 * power)
+    left.rotation.x += .48 * stride
+    left.rotation.z += .64 * stride - .55 * glide - .32 * tuck - .12 * bounce
+    right.rotation.x = -.52 * stride
+    right.rotation.z += -.49 * stride - .33 * glide + .10 * bounce
+    fist.rotation.z += .4 * reach
+    rock.rotation.x = .38 * reach
+    left.flex(32 * tuck - 28 * glide, 44 * reach + 46 * tuck, 40 * stride, -18 * power)
+    right.flex(24 * reach - 44 * tuck, -37 * reach - 45 * tuck, -52 * stride, 22 * power)
+  }
+
+  function pose(time: number, t: number, x: number, y: number, rockstar: boolean, cue?: PerformancePose) {
     const beat = Math.sin(time * 1.8)
     const fly = Math.sin(ease(.18, .94, t) * Math.PI)
     const turn = Math.sin(ease(.19, .96, t) * 2 * Math.PI)
@@ -183,15 +386,17 @@ export function makeMascot() {
     shades.visible = rockstar
     right.rotation.z = (.06 * beat - .22 * fly)
     rock.rotation.z = rad * (6 * beat + 12 * Math.sin(time * 4) * landed)
-    left.rotation.z = .11 * beat + .13 * fly
-    fist.rotation.y = beat * .12
+    left.rotation.set(0, 0, .11 * beat + .13 * fly)
+    fist.rotation.set(0, beat * .12, 0)
     leading.rotation.z = -.055 * beat + .21 * fly
     front.rotation.x = .09 * beat + .12 * fly
     trailing.rotation.z = .058 * beat - .16 * fly
     back.rotation.y = .1 * beat
+    if (cue) perform(time, cue)
+    move(time, t, cue)
   }
   pose(0, 0, 0, 0, false)
-  return { group, pose }
+  return { group, pose, fist }
 }
 
 // The turntable has its own pivot so user-controlled rotation and the pose compose.
@@ -213,16 +418,17 @@ export function mountActor(canvas: HTMLCanvasElement) {
   if (!gl) return
   const renderer = new WebGLRenderer({ canvas, context: gl, alpha: true, antialias: false })
   // Give the waving glove and the shoe room to swing outside the drawing.
-  // Match the extra 10% on each edge to the canvas inset in style.css.
+  // Match the extra 20% on each edge to the canvas inset in style.css.
   renderer.setSize(504, 462, false)
   const scene = new Scene()
-  const camera = new OrthographicCamera(-432, 432, 396, -396, 1, 1800)
+  const camera = new OrthographicCamera(-504, 504, 462, -462, 1, 1800)
   camera.position.z = 900
   const key = new DirectionalLight(0xfffcf5, 2.55)
   key.position.set(-4, 6, 5)
   const rim = new DirectionalLight(0xffb7ac, 2.6)
   rim.position.set(4, 2, -3)
   const actor = makeMascot()
+  const updateProps = makeJourneyProps(actor.fist)
   scene.add(actor.group, key, rim, new AmbientLight(0xfffbf4, 1.64))
   const materials = new Set<Material>()
   const shapes = new Set<BufferGeometry>()
@@ -233,8 +439,9 @@ export function mountActor(canvas: HTMLCanvasElement) {
   })
   materials.forEach(pixelFinish)
   return {
-    draw(time: number, t: number, x: number, y: number, shades: boolean) {
-      actor.pose(time, t, x, y, shades)
+    draw(time: number, t: number, x: number, y: number, shades: boolean, cue?: PerformancePose) {
+      actor.pose(time, t, x, y, shades, cue)
+      updateProps(time, cue)
       renderer.render(scene, camera)
     },
     dispose() {

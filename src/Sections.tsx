@@ -98,7 +98,7 @@ function ContactGuide({ prepare, custom }: { prepare: (index: number) => void; c
   const [expanded, expand] = useState(true)
   const open = expanded ? active : -1
   return (
-    <section className="section guide" id="guia" aria-labelledby="guide-title">
+    <section className="section guide" id="guia" data-scene-step={open} aria-labelledby="guide-title">
       <div className="shell guide-layout">
         <div className="guide-title">
           <Label>Guia de contato</Label>
@@ -185,7 +185,7 @@ export function Footer({ secrets, notify }: { secrets: number; notify: (msg: str
   return (
     <footer aria-labelledby="contact-title">
       <ContactGuide prepare={prepare} custom={custom}/>
-      <div className="contact" id="contato">
+      <div className="contact" id="contato" data-scene-step={draft.subject}>
         <div className="shell contact-content">
           <motion.div {...fadeUp()}>
             <Label>Contato</Label>

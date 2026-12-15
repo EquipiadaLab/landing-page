@@ -2,6 +2,7 @@ import { useEffect, useRef, type RefObject } from 'react'
 import type { MotionValue } from 'framer-motion'
 import type { Gaze } from './Mascot'
 import type { mountActor } from './mascot3d'
+import { createJourney } from './journey'
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 function smooth(value: number) {
@@ -44,9 +45,12 @@ export function useFlight(
     if (!start || !target || !unit || !canvas || !hero || !studio || !strip) return
     let model: ReturnType<typeof mountActor>
     let disposed = false
-    let active = true
+    let journey: ReturnType<typeof createJourney> | undefined
+    let sx = 0, sy = 0, baseWidth = 1
+    let suspended = false
     let frame = 0
     let previous = 0
+    let lastScroll = 0
     let desired = 0
     let t = 0
     let dirty = true
@@ -59,9 +63,10 @@ export function useFlight(
     let stacked = false
 
     const queue = () => {
-      if (!frame && model && active && !document.hidden) frame = requestAnimationFrame(update)
+      if (!frame && model && !suspended && !document.hidden) frame = requestAnimationFrame(update)
     }
     const scroll = () => {
+      lastScroll = performance.now()
       const next = reduced ? 1 : clamp((window.scrollY - startAt) / span)
       if (!dirty && next === desired) return
       desired = next
@@ -72,27 +77,31 @@ export function useFlight(
       const b = target.getBoundingClientRect()
       const edge = strip.getBoundingClientRect()
       const top = studio.getBoundingClientRect().top + window.scrollY
-      const sx = a.left + a.width / 2
-      const sy = a.top + a.height / 2
+      sx = a.left + a.width / 2
+      sy = a.top + a.height / 2
       dx = b.left + b.width / 2 - sx
       dy = b.top + b.height / 2 - sy
       crossing = edge.top + edge.height / 2 - sy
-      scale = b.width / Math.max(1, start.offsetWidth)
+      baseWidth = Math.max(1, start.offsetWidth)
+      scale = b.width / baseWidth
       stacked = window.innerWidth <= 760
       // A small phone may have the whole illustration below the initial fold.
       startAt = Math.max(0, sy + window.scrollY - window.innerHeight * (stacked ? .6 : .75))
       span = Math.max(1, top - startAt - 74)
+      sy += window.scrollY
+      journey?.resize({ x: sx + dx, y: sy + dy, width: b.width }, startAt + span)
       dirty = true
       scroll()
     }
 
     const update = (now: number) => {
       frame = 0
-      if (!model || disposed || document.hidden || !active) return
+      if (!model || disposed || document.hidden || suspended) return
       // Time spent parked at the top must not advance the first moving frame.
       const dt = previous ? Math.min(.05, (now - previous) / 1000) : 1 / 60
       const moving = Math.abs(desired - t) > .00025
-      if (previous && !moving && !dirty && dt < 1 / 48) return queue()
+      const idle = now - lastScroll > 620 && !journey?.reacting(now)
+      if (previous && idle && !moving && !dirty && dt < 1 / 48) return queue()
       previous = now
       t = moving ? t + (desired - t) * (1 - Math.exp(-dt * 19)) : desired
       if (moving || dirty) {
@@ -122,9 +131,17 @@ export function useFlight(
         else previous = 0
         return
       }
-      const follow = smooth((t - .22) / .48)
-      const look = x.get() * (1 - follow) - .78 * follow
-      model.draw(reduced ? 0 : now * .001, t, look, y.get() * (1 - follow) - .45 * follow, Boolean(start.closest('.rockstar')))
+      const shades = Boolean(start.closest('.rockstar'))
+      if (journey && t === 1) {
+        const { spot, cue, x: lookX, y: lookY } = journey.sample(window.scrollY, now, dt)
+        const transform = 'translate3d(' + (spot.x - sx) + 'px,' + (spot.y - sy) + 'px,0) scale(' + spot.width / baseWidth + ')'
+        if (unit.style.transform !== transform) unit.style.transform = transform
+        if (spot.width > 1) model.draw(now * .001, 1, lookX, lookY, shades, cue)
+      } else {
+        const follow = smooth((t - .22) / .48)
+        const look = x.get() * (1 - follow) - .78 * follow
+        model.draw(reduced ? 0 : now * .001, t, look, y.get() * (1 - follow) - .45 * follow, shades)
+      }
       if (!reduced) queue()
     }
 
@@ -133,17 +150,19 @@ export function useFlight(
     resize.observe(studio)
     resize.observe(start)
     resize.observe(target)
-    const visible = new IntersectionObserver(() => {
-      active = target.getBoundingClientRect().bottom > -50 && hero.getBoundingClientRect().top < innerHeight
-      if (active) queue()
-    }, { rootMargin: '60px' })
-    visible.observe(hero)
-    visible.observe(target)
+    const app = start.closest('main')?.parentElement
+    const dialog = new MutationObserver(() => {
+      const paused = suspended
+      suspended = !!app?.querySelector('dialog')
+      if (paused && !suspended) queue()
+    })
+    if (app) dialog.observe(app, { childList: true })
     const onVisibility = () => { dirty = true; queue() }
     const cleanup = () => {
       disposed = true
       resize.disconnect()
-      visible.disconnect()
+      dialog.disconnect()
+      journey?.dispose()
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('resize', measure)
       window.removeEventListener('scroll', scroll)
@@ -165,6 +184,10 @@ export function useFlight(
       if (disposed) return
       model = mountActor(canvas!)
       if (!model) return cleanup()
+      if (!reduced) {
+        journey = createJourney()
+        for (const el of document.querySelectorAll('.section, .contact, .comparison, .prints, .model-stage, .letter, .timeline')) resize.observe(el)
+      }
       measure()
       t = desired
       // Compile the materials off the critical scroll path, before the wipe starts.

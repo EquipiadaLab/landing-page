@@ -115,7 +115,7 @@ export default function Workshop() {
   })
 
   return (
-    <section id="bastidores" className="section workshop" aria-labelledby="workshop-title">
+    <section id="bastidores" className="section workshop" data-scene-step={show3D ? -1 : position} aria-labelledby="workshop-title">
       <div className="shell workshop-layout">
         <motion.div className="workshop-copy" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .55 }}>
           <div className="kicker"><Burst/>Bastidores</div>

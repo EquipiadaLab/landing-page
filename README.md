@@ -8,7 +8,7 @@ Use Node.js 22.13 ou mais recente da série 22 e npm. Na pasta do projeto, execu
 
 | Comando | Resultado |
 | --- | --- |
-| `npm test` | Testa a física, a pontuação e partidas completas de Fuga do prazo |
+| `npm test` | Testa a trajetória e as manobras do mascote, a física, a pontuação e partidas completas de Fuga do prazo |
 | `npm run build` | Verifica os tipos e gera o site estático em `dist/` |
 | `npm run preview` | Serve o último build para revisão local |
 
@@ -95,7 +95,8 @@ As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versõe
 - Em História, role a página ou escolha um título para mudar o canal do monitor. Todos os textos ficam disponíveis durante a interação.
 - Gire os modelos interativos com o mouse, por toque ou pelas setas do teclado. A tecla Home restaura a posição. Sem WebGL, os modelos dão lugar a ilustrações em SVG.
 - O Laboratório abre um jogo da memória, um sequenciador de oito passos e uma experiência de arte generativa. O botão de som ativa os efeitos do site. O sequenciador tem reprodução própria.
-- O mascote reage à rolagem na abertura, dentro do console, em cima das capas, no desenho, na foto e no selo da carta. As pequenas aparições ficam em [src/art/Companion.tsx](src/art/Companion.tsx).
+- Depois do console, o mascote 3D acompanha a leitura até a carta. Ele salta entre capas, segue o comparador, comemora na linha do tempo e fotografa cada troca de perfil. Com movimento reduzido ou sem WebGL, a página usa as [aparições ilustradas](src/art/Companion.tsx).
+- Para ajustar o percurso, edite os [pontos de parada e as reações](src/art/journey.ts) ou as [curvas entre seções](src/art/journeyPath.ts). O [ritmo das passadas e das manobras](src/art/locomotion.ts) acompanha a velocidade da rolagem. Cada giro tem duração própria para o mascote conseguir terminar a manobra quando a leitura pausa.
 - Em Bastidores, mova a divisória para comparar o esboço e a arte final do mascote. Selecione **3D PSX** para ver o personagem de todos os ângulos.
 - Escolha o integrante pelas miniaturas e setas ou arraste o retrato para os lados. Com uma miniatura em foco, use as setas, Home ou End.
 - No Guia de contato, escolha um roteiro para preencher o rascunho. Se a mensagem já foi personalizada, o guia preserva o texto. O contato abre o aplicativo de e-mail pelo protocolo `mailto:`. O visitante revisa e envia por lá. O site não grava a mensagem.

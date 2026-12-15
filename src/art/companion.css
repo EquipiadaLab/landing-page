@@ -19,6 +19,14 @@
   filter: drop-shadow(2px 2px 0 var(--color-white)) drop-shadow(-2px -2px 0 var(--color-white));
 }
 .photographer svg { width: 100%; overflow: visible }
+/* The illustrated cameos stay available without WebGL or with reduced motion. */
+.journey-live :is(.scout, .photographer, .stamp-paper) { visibility: hidden }
+.journey-live .stamp { top: 4% }
+.journey-live .projects .section-header { margin-bottom: clamp(100px, 9.4vw, 142px) }
+.journey-live .gallery.folio-grid[data-works] { row-gap: clamp(100px, 9.4vw, 142px) }
+.journey-live .mascot-flight[data-phase="volume"] .mascot-3d {
+  filter: drop-shadow(4px 4px var(--color-white)) drop-shadow(-4px -4px var(--color-white)) drop-shadow(7px 10px #101010bc);
+}
 .rockstar :is(.scout, .photographer) .shades { opacity: 1; transform: none }
 .rockstar :is(.scout, .photographer) .eyes { opacity: 0 }
 @media (min-width: 761px) and (max-width: 1140px) {
@@ -27,4 +35,9 @@
 @media (max-width: 760px) {
   .scout { width: 107px }
   .photographer { width: 42%; left: -30% }
+  .journey-live .folio-grid [data-project] ~ [data-project] { margin-top: 102px }
+  .journey-live .comparison { margin-top: clamp(78px, 20vw, 108px) }
+  .journey-live .contact-content { gap: 62px }
+  .journey-live .timeline li { padding-left: 52px }
+  .journey-live .timeline li::before { left: 25px }
 }

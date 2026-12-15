@@ -17,7 +17,7 @@ export function CreativeProcess() {
   const [active, choose] = useState(0)
   const step = processSteps[active]
   return (
-    <section className="section process" id="processo" aria-labelledby="process-title">
+    <section className="section process" id="processo" data-scene-step={active} aria-labelledby="process-title">
       <div className="shell story-spread">
         <motion.div className="spread-title" {...reveal}>
           <div className="kicker"><Burst/>Processo criativo</div>
@@ -60,7 +60,7 @@ export function History() {
   })
 
   return (
-    <section id="historia" className="section history" aria-labelledby="history-title">
+    <section id="historia" className="section history" data-scene-step={chapter} aria-labelledby="history-title">
       <div className="shell story-spread">
         <motion.div className="spread-title" {...reveal}>
           <div className="kicker"><Burst/>Nossa história</div>

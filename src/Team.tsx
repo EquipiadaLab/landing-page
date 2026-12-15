@@ -115,7 +115,7 @@ export default function Team() {
   }
 
   return (
-    <section className="section people" id="equipe" aria-labelledby="team-title">
+    <section className="section people" id="equipe" data-scene-step={active} aria-labelledby="team-title">
       {anchors.map(id => <span key={id} id={id} className="profile-anchor" aria-hidden="true"/>)}
       <div className="shell">
         <div className="people-top">
