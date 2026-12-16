@@ -78,7 +78,10 @@ export function History() {
               </li>
             )}
           </ol>
-          <a className="story-link" href="#equipe">Conheça os quatro <ArrowDownRight size={19}/></a>
+          <div className="history-links">
+            <a className="pill" href="./linha-do-tempo.html">Ver linha do tempo <ArrowUpRight size={19}/></a>
+            <a className="story-link" href="#equipe">Conheça os quatro <ArrowDownRight size={19}/></a>
+          </div>
         </div>
       </div>
     </section>

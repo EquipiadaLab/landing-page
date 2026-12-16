@@ -4,6 +4,7 @@ import mark from '../../logos/sem-tipografia.svg'
 import { DURATION, FLOOR, PLAYER_X, advance, jump, newRun, score, type Run } from './physics'
 import { effect } from '../audio'
 import { readNumber, saveNumber } from '../storage'
+import { unlock } from '../achievements'
 
 type State = 'ready' | 'running' | 'paused' | 'lost' | 'win'
 const messages = {
@@ -118,6 +119,7 @@ export default function Runner({ sound }: { sound: boolean }) {
         id = requestAnimationFrame(loop)
       } else {
         setState(status)
+        if (status === 'win') unlock('sprint')
         if (sound) effect(status === 'lost' ? 'oops' : 'win')
         if (score(current) > best) {
           setBest(score(current))
@@ -136,6 +138,7 @@ export default function Runner({ sound }: { sound: boolean }) {
       <button className="stage play-action" aria-label={active ? 'Pular' : 'Iniciar ou continuar partida'} onClick={play}>
         <Stage run={frame}/>
         {state !== 'running' && <span className="game-overlay" role="status">
+          {state === 'win' && <span className="finish-flags" aria-hidden="true"/>}
           <b>{messages[state]}</b>
           {finished && <span>{score(frame)} pontos • {frame.stars} {frame.stars === 1 ? 'estrela' : 'estrelas'}</span>}
         </span>}

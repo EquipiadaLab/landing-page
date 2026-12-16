@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, Lock, Plus, Trophy, ArrowDownRight, Mail } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowUp, ArrowUpRight, ChevronDown, Copy, Plus, ArrowDownRight, Mail } from 'lucide-react'
+import { Achievements } from './achievements'
 import { Postage } from './art/Companion'
 import { chapters, email, contactIdeas } from './content'
 import { Brand, Burst } from './Brand'
@@ -56,40 +57,6 @@ export function Studio() {
         </div>
       </div>
     </section>
-  )
-}
-
-const secretsInfo = [
-  ['Fuga do prazo', 'Ignore o aviso ao lado do mascote.'],
-  ['Sem coração', 'Perca as três vidas na primeira tela.'],
-  ['Óculos escuros', 'Toque cinco vezes na marca do topo.'],
-]
-
-function Secrets({ secrets }: { secrets: number }) {
-  const [visible, show] = useState(false)
-  const count = secretsInfo.filter((_, i) => (1 << i) & secrets).length
-  return (
-    <div className="secrets" onKeyDown={e => { if (e.key === 'Escape') show(false) }} onBlur={e => {
-      if (!e.currentTarget.contains(e.relatedTarget)) show(false)
-    }}>
-      <button onClick={() => show(!visible)} aria-expanded={visible}>
-        <Trophy size={18}/> Segredos {count}/3 <ChevronDown size={17}/>
-      </button>
-      <AnimatePresence>
-        {visible && <motion.div className="secret-list" initial={{ opacity: 0, y: 10 }} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: 10}}>
-          <b>{count === 3 ? 'Coleção completa' : 'Pistas'}</b>
-          {secretsInfo.map(([title, hint], i) => {
-            const found = Boolean((1 << i) & secrets)
-            return (
-              <a key={title} href="#inicio" onClick={() => show(false)}>
-                {found ? <Check size={19}/> : <Lock size={17}/>}
-                <span>{found ? title : hint}</span>
-              </a>
-            )
-          })}
-        </motion.div>}
-      </AnimatePresence>
-    </div>
   )
 }
 
@@ -160,7 +127,7 @@ function Letter({ draft, change }: { draft: Draft; change: (value: Draft) => voi
   )
 }
 
-export function Footer({ secrets, notify }: { secrets: number; notify: (msg: string) => void }) {
+export function Footer({ playing, notify }: { playing: boolean; notify: (msg: string) => void }) {
   const [draft, change] = useState<Draft>({ subject: 0, body: '' })
   const custom = !!draft.body.trim() && !contactIdeas.some(idea => idea.draft === draft.body)
 
@@ -202,7 +169,7 @@ export function Footer({ secrets, notify }: { secrets: number; notify: (msg: str
       <div className="shell footer-bar">
         <Brand/>
         <small>© {new Date().getFullYear()} Equipiada Interactive</small>
-        <Secrets secrets={secrets}/>
+        <Achievements playing={playing}/>
         <a href="#inicio" className="circle" aria-label="Voltar ao topo"><ArrowUp size={20}/></a>
       </div>
     </footer>

@@ -6,6 +6,7 @@ export default defineConfig({
   base: './',
   build: {
     rollupOptions: {
+      input: ['index.html', 'linha-do-tempo.html'],
       output: {
         // Keep the geometry and math library cacheable separately from the WebGL renderer.
         manualChunks(id) {

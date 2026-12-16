@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useSpring } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Braces, Gamepad2, PenTool } from 'lucide-react'
+import { AnimatePresence, motion, useInView, useReducedMotion, useSpring } from 'framer-motion'
+import { ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Braces, Camera, Gamepad2, PenTool, UserRound } from 'lucide-react'
+import { unlock, useUnlocked } from './achievements'
 import { team, projects } from './content'
 import { projetos } from './projects'
 import { Burst } from './Brand'
@@ -26,7 +27,16 @@ function Picture({ index }: { index: number }) {
     : <Portrait index={index === 3 ? 1 : index === 1 ? 3 : index}/>
 }
 
-function Print({ index, step }: { index: number; step: (delta: number) => void }) {
+function GroupPhoto() {
+  return (
+    <div className="group-photo">
+      {team.map((_, index) => <span key={index}><Picture index={index}/></span>)}
+      <b>EQUIPIADA</b>
+    </div>
+  )
+}
+
+function Print({ index, group, step }: { index: number; group: boolean; step: (delta: number) => void }) {
   const reduce = useReducedMotion()
   const rotX = useSpring(0, spring)
   const rotY = useSpring(0, spring)
@@ -41,14 +51,17 @@ function Print({ index, step }: { index: number; step: (delta: number) => void }
   }
   function reset() { rotX.set(0); rotY.set(0) }
   return (
-    <div className="prints" aria-hidden="true" onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset}>
+    <div className="prints" role="img" aria-label={group
+      ? 'Pôster da Equipiada com ' + team.map(person => person.name).join(', ')
+      : 'Retrato de ' + team[index].name}
+      onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset}>
       <div className="print-shadow" style={{ rotate: index % 2 ? '-5deg' : '5deg' }}/>
       <AnimatePresence initial={false}>
-        <motion.div key={index} className="print-motion"
+        <motion.div key={group ? 'group' : index} className="print-motion"
           initial={{ opacity: 0, rotate: 6, x: 42 }}
           animate={{ opacity: 1, rotate: index % 2 ? 4 : -4, x: 0 }}
           exit={{ opacity: 0, rotate: -10, x: -48 }}
-          transition={{ duration: .32, ease: [.15, .68, .3, 1] }}
+          transition={{ duration: reduce ? 0 : .32, ease: [.15, .68, .3, 1] }}
           style={{ rotateX: rotX, rotateY: rotY }}
         >
           <motion.div className="photo-print" drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={.42}
@@ -56,14 +69,14 @@ function Print({ index, step }: { index: number; step: (delta: number) => void }
             onDragEnd={(_, info) => {
               if (Math.abs(info.offset.x) > 45) step(info.offset.x < 0 ? 1 : -1)
             }}>
-            <div className="print-image"><Picture index={index}/></div>
+            <div className="print-image">{group ? <GroupPhoto/> : <Picture index={index}/>}</div>
             <div className="print-footer">
-              <span>{team[index].name}</span>
+              <span>{group ? 'Foto de turma' : team[index].name}</span>
               <svg viewBox="0 0 94 24">
                 {Array.from({length: 30}, (_, i) => <rect key={i} x={3*i} y="0" height="24" width={1+(i % 3 === 0 || i % 7 === 1 ? 1 : 0)}/>)}
               </svg>
             </div>
-            <span className="print-stamp">
+            {!group && <span className="print-stamp">
               <svg viewBox="0 0 120 120">
                 <circle cx="60" cy="60" r="57" stroke="#101010" fill="#ff3838" strokeWidth="4"/>
                 <path id={tag+index} fill="none" d="M60 60m-40 0a40 40 0 1 1 80 0a40 40 0 1 1 -80 0"/>
@@ -73,7 +86,7 @@ function Print({ index, step }: { index: number; step: (delta: number) => void }
                 <circle cx="60" cy="60" r="33" fill="#101010"/>
                 <Icon x={41} y={41} width={38} height={38} color="#f8f7f2"/>
               </svg>
-            </span>
+            </span>}
           </motion.div>
         </motion.div>
       </AnimatePresence>
@@ -84,16 +97,40 @@ function Print({ index, step }: { index: number; step: (delta: number) => void }
 
 export default function Team() {
   const [active, select] = useState(() => Math.max(0, profileIndex()))
+  const frame = useRef<HTMLDivElement>(null)
+  const inView = useInView(frame, { amount: .2, margin: '-70px 0px 0px 0px' })
+  const seen = useRef(new Set<number>())
+  const collected = useUnlocked('squad')
+  const [photo, setPhoto] = useState<'portrait' | 'developing' | 'group'>('portrait')
   const tabs = useRef<HTMLDivElement>(null)
   const member = team[active]
   const following = (active + 1) % team.length
   const project = projects.find(p => p.id === member.project)
   const credits = projetos.filter(item => item.equipe?.includes(active))
 
+  // Count the initial portrait only when it actually comes into view.
+  useEffect(() => {
+    if (!inView || collected) return
+    seen.current.add(active)
+    if (seen.current.size === team.length && unlock('squad')) setPhoto('developing')
+  }, [active, inView, collected])
+
+  // Leave the last portrait visible before the collective print appears.
+  useEffect(() => {
+    if (photo !== 'developing') return
+    const timer = window.setTimeout(() => setPhoto('group'), 1400)
+    return () => window.clearTimeout(timer)
+  }, [photo])
+
+  function showMember(index: number) {
+    select(index)
+    setPhoto('portrait')
+  }
+
   useEffect(() => {
     const sync = () => {
       const i = profileIndex()
-      if (i >= 0) select(i)
+      if (i >= 0) showMember(i)
     }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
@@ -101,7 +138,7 @@ export default function Team() {
 
   function change(i: number) {
     const next = (i + team.length) % team.length
-    select(next)
+    showMember(next)
     history.replaceState(history.state, '', '#' + anchors[next])
     return next
   }
@@ -138,7 +175,16 @@ export default function Team() {
           </div>
         </div>
         <div id="profile" className="profile" role="tabpanel" aria-labelledby={'person-tab-'+active} tabIndex={0}>
-          <Print index={active} step={n => change(active + n)}/>
+          <div className="profile-photo" ref={frame}>
+            <Print index={active} group={photo === 'group'} step={n => change(active + n)}/>
+            {collected && (
+              <button type="button" className="group-toggle" onClick={() => setPhoto(photo === 'group' ? 'portrait' : 'group')}>
+                {photo === 'group'
+                  ? <><UserRound size={17} aria-hidden="true"/>Voltar ao retrato</>
+                  : <><Camera size={17} aria-hidden="true"/>Foto da equipe</>}
+              </button>
+            )}
+          </div>
           <div aria-live="polite" aria-atomic="true">
             <motion.div key={active} className="profile-copy"
               initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }}

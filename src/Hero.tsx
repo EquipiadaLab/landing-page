@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { Brand, Burst, Heart } from './Brand'
 import Mascot from './art/Mascot'
+import { CollectionButton } from './achievements'
 
 const nav = [
   ['inicio', 'Início'],
@@ -10,9 +11,11 @@ const nav = [
   ['projetos', 'Projetos'],
   ['processo', 'Processo'],
   ['bastidores', 'Bastidores'],
-  ['historia', 'História'],
+  ['historia', 'Linha do tempo'],
   ['equipe', 'Equipe'],
 ]
+
+const destination = (id: string) => id === 'historia' ? './linha-do-tempo.html' : '#' + id
 
 export function Sound({ sound, toggle }: { sound: boolean; toggle: () => void }) {
   const label = sound ? 'Desativar som' : 'Ativar som'
@@ -70,9 +73,10 @@ export function Header({ sound, onSound, onLogo }: HeaderProps) {
       <div className="site-header shell">
       <Brand onClick={() => { onLogo(); setOpen(false) }}/>
       <nav aria-label="Navegação principal" className="desktop-nav">
-        {nav.map(([id, label]) => <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>{label}</a>)}
+        {nav.map(([id, label]) => <a key={id} href={destination(id)} aria-current={active === id ? 'location' : undefined}>{label}</a>)}
       </nav>
       <div className="header-actions">
+        <CollectionButton compact/>
         <Sound sound={sound} toggle={onSound} />
         <a className="pill contact-link" aria-current={active === 'contato' ? 'location' : undefined} href="#contato" onClick={() => setOpen(false)}>Vamos conversar <ArrowUpRight size={19} strokeWidth={2.5}/></a>
         <button className="circle toggle-menu" ref={trigger} onClick={() => setOpen(!open)} aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-expanded={open}>
@@ -83,7 +87,7 @@ export function Header({ sound, onSound, onLogo }: HeaderProps) {
         {open && (
           <motion.nav className="mobile-nav" aria-label="Menu móvel" initial={{opacity: 0, y: -16}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -16}} transition={{duration: .2}}>
             {[...nav, ['contato', 'Contato']].map(([id, label]) =>
-              <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}<ArrowUpRight/></a>
+              <a key={id} href={destination(id)} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}<ArrowUpRight/></a>
             )}
           </motion.nav>
         )}

@@ -1,0 +1,176 @@
+.badge-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.badge-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  justify-self: start;
+  gap: 9px;
+  padding: 0 15px;
+  min-height: 42px;
+  border-radius: 30px;
+  border: 1px solid #ffffff50;
+  color: var(--color-white);
+  background: var(--color-black);
+  font: 690 13px/1 Montserrat, sans-serif;
+  transition: border-color .2s, background .2s;
+}
+.badge-trigger .badge-emblem, .badge-book-head .badge-emblem { width: 18px; height: 18px; color: var(--color-primary) }
+.badge-count { font-variant-numeric: tabular-nums; font-size: 12px }
+.badge-trigger:hover { background: var(--color-gray); border-color: var(--color-primary) }
+.badge-trigger:hover .badge-emblem { transform: rotate(-9deg) }
+.badge-trigger-compact { padding: 0 11px; gap: 7px }
+@media (max-width: 1200px) {
+  .badge-trigger-compact { padding: 0; width: 42px }
+  .badge-trigger-compact .badge-count { display: none }
+}
+@media (max-width: 720px) {
+  .badge-trigger .badge-label { display: none }
+  .footer-bar .badge-trigger .badge-label { display: inline }
+  .footer-bar .badge-trigger { grid-column: 1 / -1 }
+  .badge-trigger:not(.badge-trigger-compact) { padding: 0 11px }
+}
+
+html:has(.badge-book[open]) { overflow: hidden; scrollbar-gutter: stable }
+dialog.badge-book {
+  --inset: clamp(18px, 3vw, 34px);
+  --paper: var(--color-white);
+  --ink: var(--color-black);
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  margin: auto;
+  padding: 0;
+  width: min(92vw, 845px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: 21px;
+  box-shadow: 0 16px 55px #0007;
+  animation: badge-pop .27s cubic-bezier(.18,.82,.25,1);
+}
+@keyframes badge-pop { from { opacity: 0; transform: translateY(18px) scale(.98) } }
+dialog.badge-book::backdrop { background: #000c; backdrop-filter: blur(8px) }
+.badge-book-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 24px var(--inset) 22px;
+  border: 1px solid #ffffff36;
+  border-radius: 21px 21px 0 0;
+}
+.badge-book-head > div:first-child, .badge-book-head p { display: flex; align-items: center; gap: 11px }
+.badge-book-head h2 { margin-right: auto; font-size: clamp(33px, 5vw, 51px); line-height: 1.12 }
+.badge-book-head .circle { width: 40px; height: 40px }
+.badge-book-head p { font-size: 13px; margin-top: 14px; color: #d8d7d2 }
+.badge-book-head p strong { font-weight: 760; color: var(--paper) }
+.badge-meter { display: flex; gap: 5px; margin-top: 11px }
+.badge-meter span { flex: 1; height: 6px; background: #444; border-radius: 2px }
+.badge-meter .filled { background: var(--color-primary) }
+.badge-pages {
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 8px var(--inset) 14px;
+  list-style: none;
+  margin: 0;
+  column-gap: 5%;
+}
+.badge-pages li:nth-child(n + 3) { border-top: 1px solid #10101027 }
+.badge-pages a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 13px;
+  padding-block: 15px;
+  height: 100%;
+  color: #514f4b;
+  font: 530 12px/1.49 Montserrat, sans-serif;
+  text-wrap: pretty;
+  scroll-margin-top: 170px;
+}
+.badge-pages strong { display: block; color: var(--ink); font-weight: 775; font-size: 15px; line-height: 1.18; margin-bottom: 4px; letter-spacing: -.028em }
+.badge-pages a > svg { transition: transform .2s }
+.badge-pages a:is(:hover,:focus-visible) > svg { transform: translate(2px,-2px) }
+.badge-pages a:is(:hover,:focus-visible) :is(strong, .badge-emblem) { color: var(--color-primary-dark) }
+.badge-stamp {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #e6e5e0;
+  color: #777671;
+  border-radius: 13px;
+  box-shadow: 0 3px 0 #cac9c4;
+  transition: transform .22s;
+}
+.badge-pages a:is(:hover,:focus-visible) .badge-stamp { transform: rotate(-6deg) translateY(-2px) }
+.badge-stamp .badge-emblem { width: 24px; height: 24px }
+.badge-stamp svg:last-child {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  border-radius: 50%;
+  background: #52514d;
+  color: var(--color-white);
+  padding: 3px;
+}
+.earned .badge-stamp, .badge-notice .badge-stamp {
+  color: var(--color-black);
+  background: var(--color-primary);
+  box-shadow: 0 3px 0 var(--color-primary-dark);
+}
+.earned .badge-stamp svg:last-child, .badge-notice .badge-stamp svg:last-child { background: var(--color-black) }
+.badge-pages .earned:is(:hover,:focus-visible) .badge-emblem { color: var(--color-white) }
+@media (max-width: 740px) {
+  .badge-book-head { padding-block: 17px }
+  .badge-book-head p { gap: 8px; font-size: 12px; margin-top: 8px }
+  .badge-pages { grid-template-columns: 1fr }
+  .badge-pages li:nth-child(2) { border-top: 1px solid #10101027 }
+  .badge-pages a { scroll-margin-top: 140px }
+}
+@media (max-height: 470px) { .badge-book-head { position: static } }
+.badge-notice {
+  position: fixed;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  right: 22px;
+  z-index: 21;
+  display: flex;
+  color: var(--color-white);
+  background: var(--color-black);
+  border: 1px solid #ffffff56;
+  border-radius: 17px;
+  box-shadow: 0 12px 36px #0005;
+  max-width: calc(100vw - 32px);
+  animation: badge-pop .35s cubic-bezier(.17,.75,.22,1.2);
+}
+.badge-notice button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 13px 3px 15px 14px;
+  font: 730 10px/1.25 Montserrat, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .075em;
+  color: #ff726a;
+}
+.badge-notice strong { display: block; text-transform: none; color: var(--color-white); font-size: 16px; letter-spacing: -.02em; margin-top: 3px }
+.badge-notice button:last-child { flex: none; width: 40px; display: grid; place-items: center }
+.badge-notice button:last-child:hover { color: var(--color-primary) }
+@media (max-width: 720px) {
+  .badge-notice { right: 16px }
+  html:has(.toast) .badge-notice { bottom: 86px }
+}

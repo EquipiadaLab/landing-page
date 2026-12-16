@@ -8,11 +8,23 @@ Use Node.js 22.13 ou mais recente da série 22 e npm. Na pasta do projeto, execu
 
 | Comando | Resultado |
 | --- | --- |
-| `npm test` | Testa a trajetória e as manobras do mascote, a física, a pontuação e partidas completas de Fuga do prazo |
+| `npm test` | Testa o mascote, a física de Fuga do prazo, os capítulos e a persistência das conquistas |
 | `npm run build` | Verifica os tipos e gera o site estático em `dist/` |
 | `npm run preview` | Serve o último build para revisão local |
 
 Para publicar, envie o conteúdo de `dist/` a uma hospedagem estática. O site não depende de um servidor de aplicação.
+
+## Linha do tempo
+
+[linha-do-tempo.html](linha-do-tempo.html) é a segunda página do site. As duas páginas saem juntas no build. Pelo menu ou pela seção História, abra a TV e escolha uma época pelos marcadores, pelo seletor de canais, pelas setas do teclado ou deslizando sobre a tela. O último capítulo leva à equipe.
+
+Os títulos, períodos, legendas de fita, descrições acessíveis e textos estão em [chapters.ts](src/chronicle/chapters.ts). O início em torno de 2022 é aproximado, com base em cerca de quatro anos de amizade em 2026. As [cenas em pixel art](src/chronicle/Scenes.tsx) são ilustrações autorais. A ordem acompanha os quatro capítulos. Os links diretos terminam em `#escola`, `#caminhos`, `#hackathon` e `#estudio`.
+
+## Conquistas
+
+O troféu no cabeçalho das duas páginas e no rodapé da página principal abre a coleção. Cada pista leva à área onde é possível encontrar a surpresa. O [catálogo](src/achievements/catalog.ts) define os títulos, as pistas e os identificadores. Para incluir uma conquista, use o próximo bit livre e preserve os existentes para manter o progresso de quem já visitou o site.
+
+O agente do projeto está em [conquistas.toml](.codex/agents/conquistas.toml). Para usá-lo em outra tarefa, peça ao Codex “Use o agente conquistas para criar um easter egg de ficção científica no comparador do mascote e testar o desbloqueio”.
 
 ## Como cadastrar um projeto
 
@@ -103,12 +115,21 @@ As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versõe
 - A tecla Esc fecha uma experiência. A página respeita a preferência do sistema por movimento reduzido.
 
 <details>
-<summary>Guia dos segredos para a equipe</summary>
+<summary>Guia das conquistas e dos segredos para a equipe</summary>
 
-1. Clique no mascote para abrir Fuga do prazo. Desvie dos calendários por 30 segundos. Toque na pista ou use espaço ou seta para cima. Repita no ar para dar um salto duplo. A tecla P pausa e retoma.
-2. Clique nos três corações até perder todas as vidas.
-3. Clique cinco vezes seguidas na logo do topo para alternar o modo rockstar. A sequência ↑ ↑ ↓ ↓ ← → ← → B A também funciona.
+1. **Fuga do prazo** — Clique no mascote da abertura para iniciar o jogo.
+2. **Sem coração** — Clique nos três corações até perder todas as vidas.
+3. **Óculos escuros** — Clique cinco vezes seguidas na logo da página inicial para alternar o modo rockstar. A sequência ↑ ↑ ↓ ↓ ← → ← → B A também funciona.
+4. **Corrida contra o tempo** — Desvie dos calendários por 30 segundos em Fuga do prazo. Toque na pista ou use espaço ou seta para cima. Repita no ar para dar um salto duplo. A tecla P pausa e retoma.
+5. **Lembrança total** — Encontre os seis pares em Memória RAM para montar um mosaico.
+6. **De volta ao ritmo** — Toque Frequência a 88 bpm para ouvir o lado B de 1985.
+7. **A resposta é 42** — Toque três vezes no centro de Órbita ou dê três pulsos com Enter na figura.
+8. **Quarteto fantástico** — Veja os quatro perfis na mesma visita para revelar a foto de turma. O botão Foto da equipe permite rever o retrato coletivo.
+9. **Versão do diretor** — Visite os quatro capítulos da linha do tempo.
+10. **Seja gentil, rebobine** — Use Rebobinar para descobrir o que ficou gravado antes da primeira fita.
 
-O rodapé mostra as pistas e o progresso. As chaves `equipiada-secrets` e `equipiada-record` guardam somente os segredos encontrados e o recorde no navegador local.
+O botão vermelho da TV também esconde uma referência aos protetores de tela de DVD.
+
+As chaves `equipiada-secrets`, `equipiada-chapters` e `equipiada-record` guardam os desbloqueios, os capítulos visitados e o recorde no navegador local. Se o navegador impedir o armazenamento, o progresso vale enquanto a página estiver aberta.
 
 </details>

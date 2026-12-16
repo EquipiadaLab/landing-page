@@ -5,9 +5,9 @@ const redMark = 'data:image/svg+xml,' + encodeURIComponent(
     .replaceAll('<circle ', '<circle fill="#ff3838" '),
 )
 
-export function Brand({ onClick }: { onClick?: () => void }) {
+export function Brand({ onClick, href = '#inicio' }: { onClick?: () => void; href?: string }) {
   return (
-    <a className="brand" href="#inicio" onClick={onClick} aria-label="Equipiada Interactive, início">
+    <a className="brand" href={href} onClick={onClick} aria-label="Equipiada Interactive, início">
       <img width="46" height="46" src={redMark} alt="" />
       <span>EQUIPIADA<small>INTERACTIVE</small></span>
     </a>

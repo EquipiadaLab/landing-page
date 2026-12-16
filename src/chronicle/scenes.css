@@ -1,0 +1,13 @@
+@media (prefers-reduced-motion: no-preference) {
+  .memories-clouds { animation: memories-clouds 8s steps(8) infinite alternate }
+  .memories-birds { animation: memories-birds 7s steps(13) infinite alternate }
+  .memories-lights { animation: memories-lights 1.75s steps(1) infinite }
+  .memories-spark { animation: memories-lights 2.4s steps(4) infinite }
+  .memories-confetti { animation: memories-confetti 3.5s steps(13) infinite }
+  .memories-float { animation: memories-float 1.3s steps(3) infinite alternate }
+  @keyframes memories-lights { 50% { opacity: 0 } }
+  @keyframes memories-confetti { from { transform: translate(1px,-8px) } to { transform: translate(-3px,7px) } }
+  @keyframes memories-float { to { transform: translateY(-3px) } }
+  @keyframes memories-clouds { to { transform: translateX(8px) } }
+  @keyframes memories-birds { to { transform: translate(13px, -4px) } }
+}

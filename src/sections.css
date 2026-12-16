@@ -194,15 +194,6 @@
 .address .circle:hover { color: var(--color-white); background: var(--color-black) }
 .footer-bar { display: flex; align-items: center; justify-content: space-between; gap: 35px; padding-block: 38px }
 .footer-bar small:not(.brand small) { flex: 1; font-size: 13px; color: var(--text-muted) }
-.secrets { position: relative }
-.secrets button { display: flex; align-items: center; gap: 10px; padding-block: 10px; font-size: 14px; font-weight: 620 }
-.secrets button svg:first-child { color: var(--color-primary) }
-.secrets button[aria-expanded=false] svg:last-child { transform: rotate(180deg) }
-.secret-list { position: absolute; bottom: calc(100% + 10px); right: 0; width: min(82vw, 310px); border-radius: 15px; border: 1px solid #ffffff38; background: var(--color-gray); box-shadow: 0 10px 20px #0004; padding: 18px 20px; font-size: 13px; z-index: 3 }
-.secret-list b { display: block; font-size: 16px; margin: 0 0 10px }
-.secret-list a { display: flex; align-items: center; gap: 13px; border-top: 1px solid #ffffff27; padding: 10px 0 }
-.secret-list a:hover { color: #ff7373 }
-.secret-list svg { flex-shrink: 0; color: var(--color-primary) }
 @media (max-width: 1050px) {
   .section h2 { font-size: 6.8vw }
   .stamp { top: 6%; right: 6% }
@@ -239,7 +230,6 @@
   .footer-bar { display: grid; grid-template-columns: 1fr auto; gap: 23px }
   .footer-bar > a.circle { grid-area: 1/2 }
   .footer-bar > small { grid-area: 3/1/auto/span 2 }
-  .secret-list { left: 0; right: auto }
   .contact-content { grid-template-columns: 100%; gap: 38px; max-width: 520px }
   .contact h2 { font-size: min(16.5vw, 98px) }
   .address { gap: 11px; font-size: min(4.5vw, 22px) }

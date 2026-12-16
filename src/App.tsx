@@ -10,14 +10,13 @@ import { Heart } from './Brand'
 import GameDialog from './games/GameDialog'
 import type { Activity } from './content'
 import { enableAudio, effect } from './audio'
-import { readNumber, saveNumber } from './storage'
+import { unlock } from './achievements'
 
 export default function App() {
   const [game, setGame] = useState<Activity | null>(null)
   const [sound, setSound] = useState(false)
   const [toast, setToast] = useState('')
   const [lives, setLives] = useState(3)
-  const [secrets, setSecrets] = useState(() => readNumber('secrets'))
   const [shades, setShades] = useState(false)
   const logo = useRef({ clicks: 0, last: 0 })
 
@@ -39,8 +38,6 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [lives])
 
-  useEffect(() => { saveNumber('secrets', secrets) }, [secrets])
-
   function onSound() {
     if (!sound) {
       if (!enableAudio()) {
@@ -57,15 +54,12 @@ export default function App() {
     if (!lives) return
     if (sound) effect(lives === 1 ? 'win' : 'oops')
     setLives(lives - 1)
-    if (lives === 1) {
-      setToast('Óbito registrado com sucesso.')
-      setSecrets(value => value | 2)
-    }
+    if (lives === 1 && !unlock('hearts')) setToast('Óbito registrado com sucesso.')
   }
 
   const toggleShades = useCallback(() => {
     if (sound) effect('win')
-    setSecrets(value => value | 4)
+    unlock('shades')
     setShades(!shades)
     setToast('')
   }, [shades, sound])
@@ -85,8 +79,8 @@ export default function App() {
     if (game) return
     const code = '↑↑↓↓←→←→ba'
     let keys = ''
-    function unlock(e: KeyboardEvent) {
-      if (e.ctrlKey || e.altKey || e.metaKey) return
+    function checkCode(e: KeyboardEvent) {
+      if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return
       if (e.target instanceof HTMLElement && e.target.matches('input, textarea, [contenteditable]')) return
       const arrows: Record<string, string> = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }
       keys = (keys + (arrows[e.key] || e.key.toLowerCase())).slice(-code.length)
@@ -95,13 +89,13 @@ export default function App() {
         toggleShades()
       }
     }
-    window.addEventListener('keydown', unlock)
-    return () => window.removeEventListener('keydown', unlock)
+    window.addEventListener('keydown', checkCode)
+    return () => window.removeEventListener('keydown', checkCode)
   }, [game, toggleShades])
 
   function open(activity: Activity) {
     if (sound) effect('start')
-    if (activity === 'arcade') setSecrets(value => value | 1)
+    if (activity === 'arcade') unlock('arcade')
     setToast('')
     setGame(activity)
   }
@@ -120,7 +114,7 @@ export default function App() {
         <History/>
         <Team/>
       </main>
-      <Footer secrets={secrets} notify={setToast}/>
+      <Footer playing={game !== null} notify={setToast}/>
       {game && <GameDialog game={game} sound={sound} onSound={onSound} close={() => setGame(null)}/>}
       {lives === 0 && <div className="respawn" aria-hidden="true">
         {Array.from({length: 19}, (_, i) =>

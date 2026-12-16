@@ -123,8 +123,8 @@ svg, img { display: block }
   margin-top: 5px;
   letter-spacing: .54em;
 }
-.desktop-nav { display: flex; gap: clamp(16px, 1.9vw, 36px); align-items: center; white-space: nowrap }
-.desktop-nav a { font-size: 14px; font-weight: 610; position: relative; padding: 8px 0; letter-spacing: -.015em; transition: color .25s }
+.desktop-nav { display: flex; gap: clamp(13px, 1.37vw, 26px); align-items: center; white-space: nowrap }
+.desktop-nav a { font-size: clamp(13px, 1.02vw, 14px); font-weight: 610; position: relative; padding: 8px 0; letter-spacing: -.015em; transition: color .25s }
 .desktop-nav a::after {
   content: "";
   position: absolute;
@@ -138,7 +138,7 @@ svg, img { display: block }
 }
 .desktop-nav a[aria-current]::after, .desktop-nav a:hover::after { transform: scaleX(1) rotate(-3deg) }
 .desktop-nav:has(a:not([aria-current]):hover) a[aria-current]::after { transform: scaleX(0) }
-.header-actions { display: flex; align-items: center; gap: 14px }
+.header-actions { display: flex; align-items: center; gap: clamp(8px, .78vw, 14px) }
 .sound { gap: 2.4px }
 .sound span { width: 2px; border-radius: 2px; background: currentColor }
 .sound.on { color: var(--color-primary); border-color: currentColor }
@@ -324,23 +324,23 @@ h1 em svg { position: absolute; width: 104%; bottom: .02em; height: .22em; left:
   .hero-actions { margin-top: 2vw }
   .mascot { width: 56.5%; right: -2.7% }
 }
-@media (max-width: 1200px) {
+@media (max-width: 1280px) {
   .desktop-nav a:first-child { display: none }
   .desktop-nav a { font-size: 13px }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1160px) {
   :root { --page: 89vw }
   .brand img { width: 40px; height: 40px }
   .brand span { font-size: 22px }
   .brand small { font-size: 9px }
-  .desktop-nav { margin: 0; gap: 1.45vw }
+  .desktop-nav { margin: 0; gap: 1.25vw }
   .contact-link { padding-inline: 18px; font-size: 13px }
   .hero-grid { min-height: 515px }
   .hero-kicker { font-size: 10px }
   .hero-content p { max-width: 23.3em }
   .mascot { right: -4.5% }
 }
-@media (max-width: 960px) {
+@media (max-width: 1060px) {
   .desktop-nav { display: none }
   .toggle-menu { display: flex }
   .mobile-nav {
@@ -360,6 +360,8 @@ h1 em svg { position: absolute; width: 104%; bottom: .02em; height: .22em; left:
   .mobile-nav a + a { border-top: 1px solid #ffffff1f }
   .mobile-nav { max-height: calc(100dvh - 92px); overflow-y: auto }
   .mobile-nav [aria-current] { color: #ff6666 }
+}
+@media (max-width: 960px) {
   .hero-grid { min-height: auto; padding: 45px 0 64px }
   .hero-content p { font-size: 15px; max-width: 92% }
   .hero-actions { gap: 19px }
@@ -386,6 +388,7 @@ h1 em svg { position: absolute; width: 104%; bottom: .02em; height: .22em; left:
   .marquee span { font-size: 22px }
 }
 @media (max-width: 370px) {
+  .header-actions { gap: 6px }
   .brand { gap: 8px }
   .brand span { font-size: 19px }
   .brand small { font-size: 7.8px }
