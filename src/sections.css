@@ -44,6 +44,17 @@
 .handheld canvas { opacity: 0; transition: opacity .3s }
 .handheld canvas.loaded { opacity: 1 }
 .handheld-vector { animation: float 3.8s ease-in-out infinite }
+.studio-bolt {
+  position: absolute;
+  top: 24.35%;
+  left: -.65%;
+  width: max(44px, 15.6%);
+  min-height: 44px;
+  color: var(--color-primary);
+  transition: color .2s, transform .28s;
+}
+.studio-bolt svg { width: 100% }
+.studio-bolt:is(:hover, :focus-visible) { color: var(--color-white); transform: rotate(-9deg) scale(1.08) }
 
 /* Playable project posters */
 .projects { background: var(--color-white); color: var(--color-black); position: relative }
@@ -59,8 +70,7 @@
 .section-header p { width: min(37%, 435px); margin-bottom: 5px }
 .projects p { color: #41413e; font-weight: 530 }
 .gallery { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(18px, 2.1vw, 35px) }
-.project { text-align: left; width: 100%; display: block }
-.project:focus-visible, .contact :focus-visible { outline-color: var(--color-black) }
+.contact :focus-visible { outline-color: var(--color-black) }
 .poster {
   width: 100%;
   aspect-ratio: 1.18;
@@ -71,27 +81,8 @@
   position: relative;
 }
 .poster { background: #242422 }
-.memory .poster { background: var(--color-primary) }
-.orbit .poster { background: #111 }
-.orbit .poster::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(#fff4 1px, transparent 1px) repeat 0 0 / 20px 20px;
-}
 .poster svg { width: 100%; max-height: none; transition: transform .56s cubic-bezier(.24,.7,.26,1) }
 .poster > svg { position: absolute; inset: 0; margin: auto }
-.orbit .poster svg { transform: scale(1.02) rotate(-18deg) }
-.project:hover .poster > svg, .project:focus-visible .poster > svg { transform: scale(1.08) rotate(-5deg) }
-.orbit:hover .poster > svg, .orbit:focus-visible .poster > svg { transform: scale(1.16) rotate(30deg) }
-.record { transform-origin: 225px 180px }
-.project:hover .record { animation: spin 3s linear infinite }
-@keyframes spin { to { transform: rotate(360deg) } }
-.project-title { margin-top: 22px; display: flex; align-items: center; gap: 10px; justify-content: space-between }
-.project-title b { display:block; font-size: clamp(22px, 1.95vw, 32px); letter-spacing: -.055em; font-weight: 760; line-height: 1.2 }
-.project-title small { margin-top: 6px; display: block; font-weight: 540; font-size: clamp(13px, 1.05vw, 16px); letter-spacing: -.01em }
-.project-title .circle { border-color: #10101078; color: var(--color-black) }
-.project:hover .circle, .project:focus-visible .circle { transform: rotate(45deg); background: var(--color-primary); border-color: transparent }
 
 /* Contact guide */
 .guide { background: var(--color-gray); padding-block: clamp(70px, 6.5vw, 112px) }
@@ -141,8 +132,12 @@
   right: 6%;
   top: 7%;
   width: clamp(53px, 5.6vw, 78px);
-  pointer-events: none;
+  min-height: 44px;
+  transition: color .24s;
 }
+.stamp:is(:hover, :focus-visible) { color: var(--color-primary-dark) }
+/* The 3D mascot holds the envelope just above and to the left of the stamp. */
+.journey-live .stamp::before { content: ''; position: absolute; inset: -55% 0 25% -95% }
 .stamp-paper {
   display: block;
   padding: 3px;
@@ -192,6 +187,42 @@
 .address a:hover { color: var(--color-white) }
 .address .circle { color: var(--color-black); border-color: #10101091 }
 .address .circle:hover { color: var(--color-white); background: var(--color-black) }
+.channels { padding-block: clamp(44px, 5.3vw, 84px); border-bottom: 1px solid #ffffff38 }
+.channels h2 { font-size: clamp(38px, 4vw, 66px); line-height: 1.12; margin-bottom: clamp(22px, 2.5vw, 40px) }
+.channel-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+@media (max-width: 1020px) { .channel-list { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 650px) { .channel-list { grid-template-columns: 1fr; gap: 10px } }
+.channel-list a {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.2vw, 20px);
+  padding: clamp(15px, 1.6vw, 26px);
+  border-radius: 18px;
+  border: 1px solid #ffffff50;
+  font-size: clamp(18px, 1.58vw, 24px);
+  line-height: 1.25;
+  font-weight: 740;
+  letter-spacing: -.035em;
+  transition: border-color .24s, background .24s;
+}
+.channel-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--color-black);
+  background: var(--color-white);
+  transition: transform .3s, background .24s;
+}
+.channel-list small { display: block; font-size: 13px; font-weight: 520; letter-spacing: -.01em; margin-top: 4px; color: var(--text-muted) }
+.channel-list a > svg { margin-left: auto; flex: none; transition: transform .24s }
+.channel-list a[aria-disabled] { border-style: dashed; cursor: default }
+.channel-list a[aria-disabled] > svg { color: var(--text-muted) }
+.channel-list a[href]:is(:hover, :focus-visible) { border-color: var(--color-primary); background: var(--color-gray) }
+.channel-list a[href]:is(:hover, :focus-visible) .channel-icon { transform: rotate(-10deg); background: var(--color-primary) }
+.channel-list a[href]:is(:hover, :focus-visible) > svg { transform: translateY(-4px) }
 .footer-bar { display: flex; align-items: center; justify-content: space-between; gap: 35px; padding-block: 38px }
 .footer-bar small:not(.brand small) { flex: 1; font-size: 13px; color: var(--text-muted) }
 @media (max-width: 1050px) {
@@ -204,8 +235,6 @@
   .studio-copy { padding-right: 0 }
   .section p { font-size: 15px }
   .section-header p { width: 40% }
-  .project-title b { font-size: 21px }
-  .project-title .circle { width: 39px; height: 39px }
   .poster { border-radius: 15px }
 }
 @media (max-width: 760px) {
@@ -223,10 +252,6 @@
   .gallery { grid-template-columns: 1fr; gap: 36px }
   .poster { aspect-ratio: 1.55 }
   .poster > svg { height: 100%; width: auto; max-width: 100% }
-  .beat .poster { background: #242422 }
-  .project-title { margin-top: 14px }
-  .project-title b { font-size: 23px }
-  .project-title .circle { width: 44px; height: 44px }
   .footer-bar { display: grid; grid-template-columns: 1fr auto; gap: 23px }
   .footer-bar > a.circle { grid-area: 1/2 }
   .footer-bar > small { grid-area: 3/1/auto/span 2 }

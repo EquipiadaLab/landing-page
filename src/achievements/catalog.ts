@@ -21,19 +21,20 @@ export const awards = {
     earned: 'Você chegou ao fim da pista. Nenhum prazo foi prorrogado.',
   },
   memory: {
-    bit: 16, title: 'Lembrança total', target: 'laboratorio',
-    clue: 'Encontre os seis pares de Memória RAM para revelar uma imagem.',
+    bit: 16, title: 'Lembrança total', target: 'equipe',
+    clue: 'A memória da equipe está nas entrelinhas de uma foto. Encontre os seis pares.',
     earned: 'Você montou o mosaico escondido nas doze cartas.',
   },
-  beat: {
-    bit: 32, title: 'De volta ao ritmo', target: 'laboratorio',
-    clue: 'Em Frequência, toque a 88. A unidade de medida mudou.',
-    earned: 'Aos 88 bpm, você sintonizou a faixa perdida de 1985.',
+  // Bits 32 and 64 belonged to retired challenges. Keep them out of the save mask.
+  circuit: {
+    bit: 1024, title: 'Assistência técnica', target: 'estudio',
+    clue: 'O portátil está sem carga. Procure um raio por perto e ligue as três placas.',
+    earned: 'Três placas ligadas. O portátil voltou à vida.',
   },
-  orbit: {
-    bit: 64, title: 'A resposta é 42', target: 'laboratorio',
-    clue: 'Toque três vezes no centro de Órbita ou use Enter na figura.',
-    earned: 'Você encontrou a resposta. Agora só falta a pergunta.',
+  airmail: {
+    bit: 2048, title: 'Aviso de recebimento', target: 'contato',
+    clue: 'O canto da carta de contato esconde uma rota aérea. Faça as três entregas.',
+    earned: 'As três cartas chegaram ao destino por correio aéreo.',
   },
   squad: {
     bit: 128, title: 'Quarteto fantástico', target: 'equipe',

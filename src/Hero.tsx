@@ -86,7 +86,7 @@ export function Header({ sound, onSound, onLogo }: HeaderProps) {
       <AnimatePresence>
         {open && (
           <motion.nav className="mobile-nav" aria-label="Menu móvel" initial={{opacity: 0, y: -16}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -16}} transition={{duration: .2}}>
-            {[...nav, ['contato', 'Contato']].map(([id, label]) =>
+            {[...nav, ['contato', 'Contato'], ['redes', 'Redes e vitrines']].map(([id, label]) =>
               <a key={id} href={destination(id)} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}<ArrowUpRight/></a>
             )}
           </motion.nav>
@@ -99,7 +99,7 @@ export function Header({ sound, onSound, onLogo }: HeaderProps) {
 }
 
 const ribbon = [
-  ['Jogos', 'projeto-memory'], ['Experiências interativas', 'projetos'],
+  ['Jogos', 'projeto-hermes'], ['Experiências interativas', 'processo'],
   ['Game design', 'equipe-1'], ['Arte digital', 'equipe-3'],
   ['Tecnologia', 'equipe-2'], ['Animação', 'bastidores'], ['Som', 'equipe-4'],
 ]

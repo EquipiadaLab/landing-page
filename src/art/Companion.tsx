@@ -178,8 +178,8 @@ export function Photographer({ index }: { index: number }) {
   )
 }
 
-export function Postage({ writing, subject }: { writing: boolean; subject: number }) {
-  const stamp = useRef<HTMLSpanElement>(null)
+export function Postage({ writing, subject, onClick }: { writing: boolean; subject: number; onClick: () => void }) {
+  const stamp = useRef<HTMLButtonElement>(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: stamp, offset: ['start end', 'center .7'] })
   const arrival = useSpring(scrollYProgress, soft)
@@ -188,8 +188,8 @@ export function Postage({ writing, subject }: { writing: boolean; subject: numbe
   const x = useMotionValue(-1)
   const y = useMotionValue(.72)
   return (
-    <span className="stamp" aria-hidden="true" ref={stamp}>
-      <motion.span className="stamp-paper" style={reduced ? undefined : { rotate: turn, scale }}>
+    <button type="button" className="stamp" aria-label="Examinar o selo da carta" aria-haspopup="dialog" ref={stamp} onClick={onClick}>
+      <motion.span className="stamp-paper" aria-hidden="true" style={reduced ? undefined : { rotate: turn, scale }}>
         <svg viewBox="0 0 400 384">
           <motion.g animate={{ rotate: [-9, 8, 19][subject] }} transition={{ type: 'spring', stiffness: 240, damping: 14 }} style={{ transformOrigin: '200px 192px' }}>
             <g transform="translate(200 192)"><Head x={x} y={y}/></g>
@@ -200,9 +200,9 @@ export function Postage({ writing, subject }: { writing: boolean; subject: numbe
           </motion.g>
         </svg>
       </motion.span>
-      <svg className="postmark" viewBox="0 0 100 50" fill="none" stroke="#101010" strokeWidth="2">
+      <svg className="postmark" aria-hidden="true" viewBox="0 0 100 50" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M0 11Q21-1 42 11T88 12M0 19Q21 7 42 19T88 20M0 27Q21 15 42 27T88 28"/>
       </svg>
-    </span>
+    </button>
   )
 }

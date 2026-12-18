@@ -23,7 +23,7 @@
 .journey-live :is(.scout, .photographer, .stamp-paper) { visibility: hidden }
 .journey-live .stamp { top: 4% }
 .journey-live .projects .section-header { margin-bottom: clamp(100px, 9.4vw, 142px) }
-.journey-live .gallery.folio-grid[data-works] { row-gap: clamp(100px, 9.4vw, 142px) }
+.journey-live .gallery.folio-grid[data-works] { --work-spacing: clamp(100px, 9.4vw, 142px) }
 .journey-live .mascot-flight[data-phase="volume"] .mascot-3d {
   filter: drop-shadow(4px 4px var(--color-white)) drop-shadow(-4px -4px var(--color-white)) drop-shadow(7px 10px #101010bc);
 }

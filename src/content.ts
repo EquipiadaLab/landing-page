@@ -1,5 +1,16 @@
 export const email = 'equipiada00@gmail.com'
 
+// Troque '#' pelo endereço do perfil para ativar o link. Uma url vazia oculta o canal.
+export const redesEVitrines = [
+  { nome: 'GitHub', descricao: '@EquipiadaLab', url: 'https://github.com/EquipiadaLab' },
+  { nome: 'Instagram', descricao: 'Bastidores do estúdio', url: '#' },
+  { nome: 'LinkedIn', descricao: 'Novidades da equipe', url: '#' },
+  { nome: 'YouTube', descricao: 'Vídeos da Equipiada', url: '' },
+  { nome: 'itch.io', descricao: 'Jogos independentes', url: '#' },
+  { nome: 'Steam', descricao: 'Página do estúdio', url: '#' },
+  { nome: 'Portfólio', descricao: 'Projetos do estúdio', url: '#projetos' },
+]
+
 export const contactIdeas = [
   {
     label: 'Projeto', subject: 'Novo projeto', prompt: 'O que você quer criar e para quem? Já tem um prazo em mente?',
@@ -55,23 +66,23 @@ export const processSteps = [
   {
     name: 'Conceito',
     model: 'Cartucho da Equipiada',
-    title: 'O que a pessoa vai fazer?',
-    text: 'Começamos com um gesto. Em Órbita, a ideia era desenhar com o movimento do cursor. Antes das cores e dos efeitos, precisávamos descobrir como uma curva podia seguir a mão.',
-    link: 'projeto-orbit', action: 'Ver o estudo de Órbita',
+    title: 'Quem decide o próximo passo?',
+    text: 'No Pent.IA, queríamos que a pessoa acompanhasse cada decisão da IA. O xadrez nos deu uma linguagem para isso. Antes de avançar, você analisa o lance sugerido e decide se ele faz sentido.',
+    link: 'projeto-pent-ia', action: 'Conhecer o Pent.IA',
   },
   {
     name: 'Protótipo',
     model: 'Controle da Equipiada',
-    title: 'O primeiro teste',
-    text: 'Montamos uma versão pequena para testar a mecânica. Em Memória RAM, o tempo que duas cartas ficam abertas muda o que dá para memorizar. É uma decisão que pede algumas partidas.',
-    link: 'projeto-memory', action: 'Ver o teste de Memória RAM',
+    title: 'O que vale a pena testar primeiro?',
+    text: 'Começamos pela mecânica central. Em H.E.R.M.E.S., a nave dispara sozinha. Para testar se a pilotagem funciona, basta uma onda de inimigos e uma escolha entre fugir e arriscar uma manobra para coletar gemas.',
+    link: 'projeto-hermes', action: 'Conhecer H.E.R.M.E.S.',
   },
   {
     name: 'Refinamento',
     model: 'Fita cassete da Equipiada',
-    title: 'O ajuste de ritmo',
-    text: 'Com a interação funcionando, ajustamos o que se vê e o que se ouve. Em Frequência, a luz que percorre os oito passos da sequência acompanha a batida e mostra onde entra cada som.',
-    link: 'projeto-beat', action: 'Ver o ritmo de Frequência',
+    title: 'Quando um jogo termina?',
+    text: 'Para algumas pessoas, nos créditos finais. Para outras, na última conquista. No Game LoGG, separamos os jogos zerados dos platinados para que a biblioteca reflita como cada pessoa joga.',
+    link: 'projeto-game-logg', action: 'Conhecer o Game LoGG',
   },
 ]
 
@@ -81,8 +92,7 @@ interface Member {
   photo: string
   bio: string
   skills: string[]
-  project: Experiment
-  contribution: string
+  contribution?: string
   link?: string
 }
 
@@ -95,8 +105,7 @@ export const team: Member[] = [
     photo: '',
     bio: 'Meu trabalho começa com papel, caneta e alguém disposto a testar. Gosto de descobrir quantas regras dá para tirar de uma ideia antes que ela perca a graça.',
     skills: ['Mecânicas', 'Prototipagem', 'Testes'],
-    project: 'memory',
-    contribution: 'O tempo que duas cartas ficam abertas faz parte da dificuldade. Ajustei essa pausa para dar tempo de memorizar as figuras sem quebrar o ritmo da partida.',
+    contribution: 'Observo as primeiras partidas sem explicar as regras. A primeira dúvida de quem joga costuma mostrar onde o design precisa de atenção.',
   },
   {
     name: 'Player 02',
@@ -104,8 +113,7 @@ export const team: Member[] = [
     photo: '',
     bio: 'Escrevo o código por trás das interações. Gosto de transformar uma ideia desenhada no caderno em algo que responde bem ao mouse, ao toque e ao teclado.',
     skills: ['Desenvolvimento web', 'SVG', 'Animação'],
-    project: 'orbit',
-    contribution: 'Liguei a posição do cursor à inclinação e à largura de cada elipse. O desafio foi manter o desenho contínuo mesmo quando o gesto muda de direção.',
+    contribution: 'Monto protótipos que a equipe consegue testar e ajustar, do tempo de resposta de um botão ao movimento de um personagem.',
   },
   {
     name: 'Player 03',
@@ -113,8 +121,7 @@ export const team: Member[] = [
     photo: '',
     bio: 'Desenho personagens e penso em como eles se movem. Antes de escolher as cores, testo a silhueta. Se a pose funciona toda em preto, já tenho por onde começar.',
     skills: ['Ilustração', 'Identidade visual', 'Motion design'],
-    project: 'memory',
-    contribution: 'Trabalhei com formas fáceis de distinguir em tamanho pequeno. A caveira e o coração precisam ser reconhecidos mesmo quando aparecem por menos de um segundo.',
+    contribution: 'Experimento poses e expressões em esboços rápidos. Depois, ajusto o ritmo da animação para cada gesto ficar legível até em uma tela pequena.',
   },
   {
     name: 'Player 04',
@@ -122,16 +129,8 @@ export const team: Member[] = [
     photo: '',
     bio: 'Crio ritmos, timbres e pequenos sons de interface. Testo cada detalhe em repetição, porque um clique agradável na primeira vez precisa continuar assim na centésima.',
     skills: ['Composição', 'Síntese', 'Áudio interativo'],
-    project: 'beat',
-    contribution: 'Combinei bumbo, caixa, chimbal e baixo em oito passos. Cada faixa ocupa um espaço diferente para que os quatro sons continuem claros quando tocam juntos.',
+    contribution: 'Crio sons para orientar quem joga. Uma nota curta pode confirmar uma escolha, indicar um erro ou avisar que algo está por perto.',
   },
 ]
 
-export const projects = [
-  { id: 'memory', title: 'Memória RAM', category: 'Jogo de memória' },
-  { id: 'beat', title: 'Frequência', category: 'Sequenciador musical' },
-  { id: 'orbit', title: 'Órbita', category: 'Arte generativa' },
-] as const
-
-export type Experiment = typeof projects[number]['id']
-export type Activity = Experiment | 'arcade'
+export type Activity = 'memory' | 'arcade' | 'circuit' | 'airmail'

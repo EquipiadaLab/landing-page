@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEve
 import { AnimatePresence, motion, useInView, useReducedMotion, useSpring } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Braces, Camera, Gamepad2, PenTool, UserRound } from 'lucide-react'
 import { unlock, useUnlocked } from './achievements'
-import { team, projects } from './content'
+import { team } from './content'
 import { projetos } from './projects'
 import { Burst } from './Brand'
 import { Photographer } from './art/Companion'
@@ -36,7 +36,9 @@ function GroupPhoto() {
   )
 }
 
-function Print({ index, group, step }: { index: number; group: boolean; step: (delta: number) => void }) {
+function Print({ index, group, step, onMemory }: {
+  index: number; group: boolean; step: (delta: number) => void; onMemory: () => void
+}) {
   const reduce = useReducedMotion()
   const rotX = useSpring(0, spring)
   const rotY = useSpring(0, spring)
@@ -51,7 +53,7 @@ function Print({ index, group, step }: { index: number; group: boolean; step: (d
   }
   function reset() { rotX.set(0); rotY.set(0) }
   return (
-    <div className="prints" role="img" aria-label={group
+    <div className="prints" role="group" aria-label={group
       ? 'Pôster da Equipiada com ' + team.map(person => person.name).join(', ')
       : 'Retrato de ' + team[index].name}
       onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset}>
@@ -72,9 +74,12 @@ function Print({ index, group, step }: { index: number; group: boolean; step: (d
             <div className="print-image">{group ? <GroupPhoto/> : <Picture index={index}/>}</div>
             <div className="print-footer">
               <span>{group ? 'Foto de turma' : team[index].name}</span>
-              <svg viewBox="0 0 94 24">
-                {Array.from({length: 30}, (_, i) => <rect key={i} x={3*i} y="0" height="24" width={1+(i % 3 === 0 || i % 7 === 1 ? 1 : 0)}/>)}
-              </svg>
+              <button type="button" className="photo-barcode" aria-label="Examinar código de barras da foto"
+                aria-haspopup="dialog" onPointerDown={e => e.stopPropagation()} onClick={onMemory}>
+                <svg viewBox="0 0 94 24" aria-hidden="true">
+                  {Array.from({length: 30}, (_, i) => <rect key={i} x={3*i} y="0" height="24" width={1+(i % 3 === 0 || i % 7 === 1 ? 1 : 0)}/>)}
+                </svg>
+              </button>
             </div>
             {!group && <span className="print-stamp">
               <svg viewBox="0 0 120 120">
@@ -95,7 +100,7 @@ function Print({ index, group, step }: { index: number; group: boolean; step: (d
   )
 }
 
-export default function Team() {
+export default function Team({ onMemory }: { onMemory: () => void }) {
   const [active, select] = useState(() => Math.max(0, profileIndex()))
   const frame = useRef<HTMLDivElement>(null)
   const inView = useInView(frame, { amount: .2, margin: '-70px 0px 0px 0px' })
@@ -105,7 +110,6 @@ export default function Team() {
   const tabs = useRef<HTMLDivElement>(null)
   const member = team[active]
   const following = (active + 1) % team.length
-  const project = projects.find(p => p.id === member.project)
   const credits = projetos.filter(item => item.equipe?.includes(active))
 
   // Count the initial portrait only when it actually comes into view.
@@ -176,7 +180,7 @@ export default function Team() {
         </div>
         <div id="profile" className="profile" role="tabpanel" aria-labelledby={'person-tab-'+active} tabIndex={0}>
           <div className="profile-photo" ref={frame}>
-            <Print index={active} group={photo === 'group'} step={n => change(active + n)}/>
+            <Print index={active} group={photo === 'group'} step={n => change(active + n)} onMemory={onMemory}/>
             {collected && (
               <button type="button" className="group-toggle" onClick={() => setPhoto(photo === 'group' ? 'portrait' : 'group')}>
                 {photo === 'group'
@@ -197,8 +201,8 @@ export default function Team() {
               {credits.length ? <div className="contribution profile-projects">
                 <span>Participação em projetos</span>
                 {credits.map(item => <a key={item.id} href={'#projeto-'+item.id}>{item.titulo} <ArrowUpRight size={20}/></a>)}
-              </div> : project && <div className="contribution">
-                <a href={'#projeto-'+project.id} aria-label={'Ver notas de criação de ' + project.title}>Em {project.title} <ArrowUpRight size={20}/></a>
+              </div> : member.contribution && <div className="contribution">
+                <strong>Como trabalho</strong>
                 <p>{member.contribution}</p>
               </div>}
               {member.link && <a className="external" href={member.link} target="_blank" rel="noreferrer">Portfólio pessoal <ArrowUpRight size={16}/></a>}

@@ -1,0 +1,17 @@
+.airmail .stage { background: #e8e3d6; color: var(--color-white) }
+.airmail .propeller { transform-origin: 54px 4px; animation: propeller .13s ease-in-out infinite alternate }
+@keyframes propeller { to { transform: scaleY(.16) } }
+.airmail.stopped .propeller { animation-play-state: paused }
+.airmail .game-controls .pill { min-width: 164px }
+.airmail .pill[aria-disabled=true] { background: #525250; color: var(--color-white); cursor: default }
+.airmail .game-caption { min-height: 3.1em }
+.airmail .game-overlay { background: #101010bd }
+.airmail .game-overlay b { font-size: clamp(25px, 5.4vw, 52px) }
+@media (max-height: 780px) {
+  .console:has(.airmail) { padding-block: 18px }
+  .airmail .stage { max-width: 85dvh; margin-inline: auto }
+  .airmail .game-hud, .airmail .game-controls, .airmail p.game-caption { margin-top: 12px }
+}
+@media (max-width: 390px) {
+  .airmail .game-hud { font-size: 10px; letter-spacing: 0 }
+}

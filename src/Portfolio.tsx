@@ -1,74 +1,16 @@
 import { type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useSpring } from 'framer-motion'
-import { ArrowDownRight, ArrowUpRight, Plus } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Github, Plus } from 'lucide-react'
 import { Burst } from './Brand'
 import { ProjectScout } from './art/Companion'
 import { Spark } from './art/Print'
-import { ProjectArt } from './art/ProjectArt'
-import { projects as experiments, team, type Activity, type Experiment } from './content'
+import { team } from './content'
 import { projetos, type Projeto } from './projects'
 import mark from '../logos/sem-tipografia.svg'
 import './portfolio.css'
 
 interface PortfolioProps {
-  open: (activity: Activity) => void
   onMember: (index: number) => void
-}
-
-const notes = {
-  memory: {
-    title: 'Quanto tempo dura um erro?',
-    text: 'Quando as cartas são diferentes, elas ficam abertas por 850 milissegundos. Quem joga pode guardar as duas posições para a próxima rodada. Por isso, contamos as tentativas e deixamos o cronômetro de fora.',
-  },
-  beat: {
-    title: 'Como desenhar uma batida?',
-    text: 'Cada coluna da grade marca um instante. Os sons na mesma coluna tocam juntos e, na oitava, o ciclo recomeça. Dá para trocar uma única nota enquanto a música toca e ouvir o efeito na volta seguinte.',
-  },
-  orbit: {
-    title: 'Quantas curvas cabem num gesto?',
-    text: 'O desenho nasce de uma elipse repetida 64 vezes ao redor de um ponto. Arraste para os lados para mudar a inclinação das curvas. Suba e desça para abrir ou fechar os espaços entre elas.',
-  },
-} satisfies Record<Experiment, { title: string; text: string }>
-
-// Each diagram isolates the decision described in the accompanying note.
-function Diagram({ id }: { id: Experiment }) {
-  return (
-    <svg className="folio-diagram" viewBox="0 0 240 140" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3">
-      {id === 'memory' && (
-        <g strokeLinejoin="round">
-          <g transform="rotate(-9 72 58)">
-            <rect x="37" y="10" width="70" height="93" rx="10" fill="var(--color-white)"/>
-            <path d="M72 46C57 27 35 48 72 75C109 48 87 27 72 46Z" fill="var(--color-primary)"/>
-          </g>
-          <g transform="rotate(9 168 58)">
-            <rect x="133" y="10" width="70" height="93" rx="10" fill="var(--color-white)"/>
-            <path d="M149 54a19 19 0 1 1 38 0q0 11-9 15v8h-20v-8q-9-4-9-15Z"/>
-            <path d="M164 71v6m8-6v6"/><circle cx="161" cy="55" r="3" fill="currentColor"/><circle cx="175" cy="55" r="3" fill="currentColor"/>
-          </g>
-          <path d="M39 125H201M39 119v12m162-12v12" strokeWidth="2"/>
-          <path className="folio-timer" d="M39 125H201" stroke="var(--color-primary)" strokeWidth="5" pathLength="1"/>
-        </g>
-      )}
-      {id === 'beat' && (
-        <g transform="translate(10 16)">
-          {['10001000','00100010','01010101','10001101'].map((track, row) =>
-            [...track].map((step, column) => (
-              <rect key={row * 8 + column} x={28 * column} y={28 * row} width="21" height="21" rx="3"
-                strokeWidth="1.6" fill={step === '1' ? 'currentColor' : 'none'}/>
-            )))}
-          <rect className="folio-playhead" x="-2" y="-6" width="25" height="117" stroke="var(--color-primary)" rx="4"/>
-        </g>
-      )}
-      {id === 'orbit' && (
-        <g transform="translate(120 70)" strokeWidth=".85">
-          {Array.from({ length: 64 }, (_, i) =>
-            <ellipse key={i} cx="37" rx="24" ry="38" transform={`rotate(${i * 360 / 64})`} />
-          )}
-          <ellipse className="folio-ellipse" cx="37" rx="24" ry="38" stroke="var(--color-primary)" strokeWidth="4"/>
-        </g>
-      )}
-    </svg>
-  )
 }
 
 const tilt = { stiffness: 175, damping: 22 }
@@ -111,73 +53,6 @@ interface EntryProps {
   onMember: PortfolioProps['onMember']
 }
 
-interface PieceProps extends EntryProps {
-  project: typeof experiments[number]
-  open: PortfolioProps['open']
-}
-
-function Piece({ project: { id, title, category }, index, expanded, toggle, open, onMember }: PieceProps) {
-  const panel = useRef<HTMLDivElement>(null)
-  const titleRef = useRef<HTMLSpanElement>(null)
-  const note = notes[id]
-
-  // Measure after the previous note has collapsed, particularly in the mobile list.
-  useLayoutEffect(() => {
-    if (!expanded || !panel.current || !titleRef.current) return
-    const { bottom } = panel.current.getBoundingClientRect()
-    const { top } = titleRef.current.getBoundingClientRect()
-    if (top < 72 || top > window.innerHeight || bottom - top > window.innerHeight - 120) {
-      titleRef.current.scrollIntoView({ block: 'start' })
-    } else if (bottom > window.innerHeight - 24) {
-      panel.current.scrollIntoView({ block: 'nearest' })
-    }
-  }, [expanded])
-
-  return (
-    <>
-      <motion.div
-        className="folio-piece"
-        data-project={id}
-        initial={{ opacity: 0, y: 22 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: .08 }}
-        transition={{ duration: .5, delay: .07 * index, ease }}
-      >
-        <button className={'project ' + id} onClick={() => open(id)} aria-label={`Experimentar ${title}, ${category}`} aria-haspopup="dialog">
-          <Poster>
-            <ProjectArt id={id}/>
-            <span className="folio-invite" aria-hidden="true">Experimentar</span>
-          </Poster>
-          <span className="project-title" id={'projeto-' + id} ref={titleRef}>
-            <span><b>{title}</b><small>{category}</small></span>
-            <span className="circle"><ArrowUpRight strokeWidth={2.3}/></span>
-          </span>
-        </button>
-        <button className="folio-toggle" aria-expanded={expanded} aria-controls={'notas-' + id}
-          aria-label={'Notas de criação de ' + title} onClick={toggle}>
-          Notas de criação <Plus size={18} strokeWidth={2.3}/>
-        </button>
-      </motion.div>
-      <div className="folio-notes" ref={panel} id={'notas-' + id} role="region" aria-label={'Notas de criação de ' + title} hidden={!expanded}>
-        {expanded && (
-          <motion.div className="folio-spread" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .34, ease }}>
-            <Diagram id={id}/>
-            <div className="folio-text">
-              <h3>{note.title}</h3>
-              <p>{note.text}</p>
-            </div>
-            <div className="folio-credits">
-              {team.map((member, i) => member.project === id && (
-                <Credit key={i} index={i} onMember={onMember}/>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </div>
-    </>
-  )
-}
-
 function Cover({ work, index }: { work: Projeto; index: number }) {
   const [failed, setFailed] = useState(false)
   if (work.capa && !failed) {
@@ -216,7 +91,7 @@ function Cover({ work, index }: { work: Projeto; index: number }) {
 }
 
 function Work({ work, index, expanded, toggle, onMember }: EntryProps & { work: Projeto }) {
-  const { id, titulo, categoria, resumo, status, plataformas, bastidores, link, botao, equipe } = work
+  const { id, titulo, categoria, resumo, status, plataformas, bastidores, repositorios, link, botao, equipe } = work
   const credits = [...new Set(equipe)].filter(i => team[i])
   const details = bastidores ? (credits.length ? 'Bastidores e equipe' : 'Bastidores') : 'Equipe'
   const article = useRef<HTMLElement>(null)
@@ -235,16 +110,28 @@ function Work({ work, index, expanded, toggle, onMember }: EntryProps & { work: 
       transition={{ duration: .48, delay: .06 * (index % 3), ease }}>
       <Poster><Cover work={work} index={index}/></Poster>
       <div className="work-copy">
-        <div className="work-meta">{categoria}{status && <strong>{status}</strong>}</div>
-        <h3 id={'titulo-' + id}>{titulo}</h3>
-        <p>{resumo}</p>
-        {!!plataformas?.length && <span className="work-platforms">{plataformas.join('  /  ')}</span>}
-        {link && <a className="pill work-link" href={link} rel="noreferrer" target="_blank"
-          aria-label={`${botao || 'Ver projeto'} · ${titulo} (abre em outra aba)`}>
-          {botao || 'Ver projeto'} <ArrowUpRight size={19} aria-hidden="true"/>
-        </a>}
+        <div className="work-summary">
+          <div className="work-meta">{categoria}{status && <strong>{status}</strong>}</div>
+          <h3 id={'titulo-' + id}>{titulo}</h3>
+          <p>{resumo}</p>
+          {!!plataformas?.length && <span className="work-platforms">{plataformas.join('  /  ')}</span>}
+        </div>
+        {(link || !!repositorios?.length) && (
+          <div className="work-actions">
+            {link && <a className="pill work-link" href={link} rel="noreferrer" target="_blank"
+              aria-label={`${botao || 'Ver projeto'} · ${titulo} (abre em outra aba)`}>
+              {botao || 'Ver projeto'} <ArrowUpRight size={18} aria-hidden="true"/>
+            </a>}
+            {repositorios?.map(({ rotulo, url }) => (
+              <a key={url} className="pill work-link" href={url} rel="noreferrer" target="_blank"
+                aria-label={`${rotulo} · ${titulo}${repositorios.length > 1 ? ' no GitHub' : ''} (abre em outra aba)`}>
+                <Github size={18} aria-hidden="true"/>{rotulo}<ArrowUpRight size={17} aria-hidden="true"/>
+              </a>
+            ))}
+          </div>
+        )}
         {(bastidores || !!credits.length) && (
-          <>
+          <div className="work-details">
             <button className="folio-toggle" aria-expanded={expanded} aria-controls={'notas-' + id}
               onClick={toggle} aria-label={details + ' de ' + titulo}>
               {details} <Plus size={18} strokeWidth={2.3}/>
@@ -259,42 +146,30 @@ function Work({ work, index, expanded, toggle, onMember }: EntryProps & { work: 
                 </motion.div>
               )}
             </div>
-          </>
+          </div>
         )}
       </div>
     </motion.article>
   )
 }
 
-const hasWorks = projetos.length > 0
-
-function currentView() {
-  const hash = location.hash
-  const demo = experiments.find(p => '#projeto-' + p.id === hash)
-  const work = projetos.find(p => '#projeto-' + p.id === hash)
-  return {
-    lab: !hasWorks || hash === '#laboratorio' || Boolean(demo),
-    selected: demo?.id ?? work?.id,
-  }
+function selectedFromHash() {
+  return projetos.find(work => '#projeto-' + work.id === location.hash)?.id
 }
 
-export default function Portfolio({ open, onMember }: PortfolioProps) {
-  const [{ lab, selected }, setView] = useState(currentView)
+export default function Portfolio({ onMember }: PortfolioProps) {
+  const [selected, setSelected] = useState(selectedFromHash)
 
-  function show(nextLab: boolean, id?: string) {
-    const hash = id ? '#projeto-' + id : nextLab ? '#laboratorio' : '#projetos'
-    history.replaceState(history.state, '', hash)
-    setView({ lab: nextLab, selected: id })
-  }
-
-  function entry(id: string, index: number): EntryProps {
-    return { index, expanded: id === selected, toggle: () => show(lab, id === selected ? undefined : id), onMember }
+  function toggle(id: string) {
+    const next = id === selected ? undefined : id
+    history.replaceState(history.state, '', next ? '#projeto-' + next : '#projetos')
+    setSelected(next)
   }
 
   useEffect(() => {
     function readLink() {
-      const view = currentView()
-      if (view.selected || location.hash === '#laboratorio' || location.hash === '#projetos') setView(view)
+      const id = selectedFromHash()
+      if (id || location.hash === '#projetos') setSelected(id)
     }
     window.addEventListener('hashchange', readLink)
     return () => window.removeEventListener('hashchange', readLink)
@@ -302,28 +177,24 @@ export default function Portfolio({ open, onMember }: PortfolioProps) {
 
   return (
     <section className="section projects" id="projetos" aria-labelledby="projects-title">
-      <span id="laboratorio" aria-hidden="true"/>
       <div className="shell">
         <motion.div className="section-header" initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }} transition={{ duration: .55, ease }}>
           <div>
-            {hasWorks ? (
-              <div className="folio-switch" role="group" aria-label="Coleção de projetos">
-                <button aria-pressed={!lab} onClick={() => show(false)}>Portfólio</button>
-                <button aria-pressed={lab} onClick={() => show(true)}>Laboratório</button>
-              </div>
-            ) : <div className="kicker"><Burst/>Laboratório</div>}
+            <div className="kicker"><Burst/>Portfólio</div>
             <h2 id="projects-title">Nossos projetos<em>.</em></h2>
           </div>
-          <p aria-live="polite">{lab
-            ? 'Teste os três experimentos do estúdio no navegador e conheça as decisões de arte, som e design por trás de cada um.'
-            : 'Conheça os jogos e as experiências interativas que desenvolvemos na Equipiada.'}</p>
+          <p>
+            Explore o código e os bastidores dos jogos, aplicativos e ferramentas que criamos.
+            <a className="story-link" href="#redes">Redes e vitrines <ArrowDownRight size={18} aria-hidden="true"/></a>
+          </p>
         </motion.div>
-        <div key={lab ? 'lab' : 'work'} className="gallery folio-grid" data-works={lab ? undefined : projetos.length}>
+        <div className="gallery folio-grid" data-works={projetos.length}>
           <ProjectScout/>
-          {lab
-            ? experiments.map((project, i) => <Piece key={project.id} project={project} open={open} {...entry(project.id, i)}/>)
-            : projetos.map((work, i) => <Work key={work.id} work={work} {...entry(work.id, i)}/>)}
+          {projetos.map((work, index) => (
+            <Work key={work.id} work={work} index={index} expanded={work.id === selected}
+              toggle={() => toggle(work.id)} onMember={onMember}/>
+          ))}
         </div>
       </div>
     </section>

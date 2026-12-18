@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="#101010">
+  <defs>
+    <pattern id="dots" width="10" height="10" patternTransform="rotate(-23)" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="2" fill="#ff3838"/>
+    </pattern>
+    <path id="star" d="M0-28Q3-4 22 0Q3 4 0 28Q-3 4-22 0Q-3-4 0-28Z"/>
+    <g id="case" stroke="#101010" stroke-width="7" stroke-linejoin="round">
+      <path d="M-139 0 -90-44H139V-5L89 35H-139Z" fill="#b51e2b"/>
+      <path d="M-139 0 -90-44H139L89 0Z" fill="#f8f7f2"/>
+      <rect x="-139" width="232" height="35" rx="5" fill="currentColor"/>
+      <path d="M-114 2V32M46 2V32M-80 17H18M-83 8V26" fill="none" stroke-width="5"/>
+      <path d="M-62 11H7V24H-62ZM60 10H64V25H60ZM68 10H75V25H68ZM78 10H80V25H78Z" stroke="none"/>
+    </g>
+  </defs>
+  <path fill="#f8f7f2" d="M0 0H640V360H0Z"/>
+  <path fill="url(#dots)" d="M0 0H311Q93 18 98 173T246 360H0ZM640 360H405Q531 351 571 243T502 0H640Z"/>
+  <circle cx="310" cy="185" r="139" fill="#ff3838"/>
+  <path d="M342 100C355-24 523 1 525 80C527 141 443 126 472 73C506 12 632 117 653 28" fill="none" stroke="#101010" stroke-width="9"/>
+  <g transform="translate(322 264) rotate(6)">
+    <ellipse cy="32" rx="165" ry="16"/>
+    <use href="#case" color="#ff3838"/>
+    <use href="#case" transform="translate(-10 -43) rotate(-4)" color="#f8f7f2"/>
+  </g>
+  <g transform="translate(311 139) rotate(-13)" stroke="#101010" stroke-width="8" stroke-linejoin="round">
+    <path d="M-117-25V-47Q-109-69-67-65L-52-45M117-25V-47Q109-69 67-65L52-45"/>
+    <rect x="-14" y="-67" width="28" height="31" rx="6"/>
+    <path d="M-73-45H73Q120-45 136 34L140 70Q141 103 107 100L57 59H-57L-107 100Q-141 103-140 70L-136 34Q-120-45-73-45Z"/>
+    <path d="M-72-50H72C119-50 130-12 140 52C145 88 115 98 94 76L62 45H-62L-94 76C-115 98-145 88-140 52C-130-12-119-50-72-50Z" fill="#ff3838"/>
+    <path d="M-133 48Q-126 81-99 60L-72 28H72L99 60Q126 81 133 48Q133 103 94 72L63 40H-63L-94 72Q-133 103-133 48Z" stroke="none" fill="#b51e2b"/>
+    <path d="M-88-28H-68V-10H-50V10H-68V28H-88V10H-106V-10H-88Z" stroke-width="4"/>
+    <g stroke-width="5" fill="#f8f7f2">
+      <circle cx="78" cy="-21" r="10"/>
+      <circle cx="56" r="10"/>
+      <circle cx="78" cy="21" r="10"/>
+      <circle cx="100" r="10"/>
+    </g>
+    <path d="M-27 11H-10M10 11H27" stroke-linecap="round"/>
+    <path d="M-86-37H43" stroke="#f8f7f2" stroke-linecap="round" stroke-width="5"/>
+  </g>
+  <use href="#star" transform="translate(540 209) rotate(10)"/>
+  <use href="#star" transform="translate(507 244) scale(.5)"/>
+  <use href="#star" transform="translate(113 263) scale(.8)" fill="#ff3838"/>
+  <path d="m173 92-13-31m-5 50-36-15m28 40-24 5" fill="none" stroke="#101010" stroke-linecap="round" stroke-width="8"/>
+</svg>

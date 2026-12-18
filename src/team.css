@@ -84,7 +84,22 @@
 .print-image svg { transform: scale(1.01) }
 .print-footer { height: 15%; display: flex; justify-content: space-between; align-items: center; padding: 2% 2% 0; font: 400 6.3cqw/1 var(--pen) }
 .print-footer span { max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.print-footer svg { width: 23% }
+.photo-barcode { position: relative; width: 23%; min-width: 44px; min-height: 44px }
+.photo-barcode svg { width: 100% }
+.photo-barcode:focus-visible { outline-color: var(--color-primary-dark); outline-offset: 0 }
+.photo-barcode:is(:hover, :focus-visible)::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2px;
+  background: var(--color-primary);
+  animation: scan-photo .6s ease-in-out both;
+}
+@keyframes scan-photo {
+  from { translate: 0 -2.4cqw; opacity: 0 }
+  40%, 75% { opacity: 1 }
+  to { translate: 0 2.4cqw; opacity: 0 }
+}
 .print-stamp { width: 31%; position: absolute; bottom: 10%; right: -11%; padding: .8%; border-radius: 50%; background: var(--color-white); transform: rotate(16deg); box-shadow: 3px 4px 8px #0005; transition: transform .45s; pointer-events: none }
 .print-stamp > svg { width: 100% }
 .photo-print:hover .print-stamp { transform: rotate(-16deg) }

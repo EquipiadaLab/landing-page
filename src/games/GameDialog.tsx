@@ -1,11 +1,20 @@
 import { useLayoutEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
-import { projects, type Activity } from '../content'
+import type { Activity } from '../content'
 import { Sound } from '../Hero'
 import Runner from './Runner.tsx'
-import { Memory, Beat, Orbit } from './Experiments'
+import { Memory } from './Memory'
+import Circuit from './Circuit'
+import Airmail from './Airmail'
 import './games.css'
+
+const activities = {
+  arcade: { title: 'Fuga do prazo', Game: Runner },
+  memory: { title: 'Memória RAM', Game: Memory },
+  circuit: { title: 'Curto-circuito', Game: Circuit },
+  airmail: { title: 'Correio aéreo', Game: Airmail },
+}
 
 interface GameProps {
   game: Activity
@@ -16,12 +25,12 @@ interface GameProps {
 
 export default function GameDialog({ game, sound, onSound, close }: GameProps) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const title = game === 'arcade' ? 'Fuga do prazo' : projects.find(p => p.id === game)?.title
+  const { title, Game } = activities[game]
 
   useLayoutEffect(() => {
     const el = dialog.current!
     el.showModal()
-    el.querySelector<HTMLButtonElement>('.game-controls .play-action')?.focus()
+    el.querySelector<HTMLButtonElement>('.game-controls .play-action, [data-wire]')?.focus({ preventScroll: true })
     return () => el.close()
   }, [])
 
@@ -32,13 +41,10 @@ export default function GameDialog({ game, sound, onSound, close }: GameProps) {
       <motion.div className="console" initial={{ y: 15, scale: .95, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={{duration: .25}}>
         <div className="console-top">
           <h2 id="activity-title">{title}<em>.</em></h2>
-          {(game === 'arcade' || game === 'memory') && <Sound sound={sound} toggle={onSound}/>}
+          <Sound sound={sound} toggle={onSound}/>
           <button className="circle" aria-label="Fechar" onClick={close}><X size={20}/></button>
         </div>
-        {game === 'arcade' && <Runner sound={sound}/>}
-        {game === 'memory' && <Memory sound={sound}/>}
-        {game === 'beat' && <Beat/>}
-        {game === 'orbit' && <Orbit/>}
+        <Game sound={sound}/>
       </motion.div>
     </dialog>
   )

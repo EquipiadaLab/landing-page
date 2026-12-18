@@ -67,7 +67,7 @@ function Collection({ timeline }: { timeline: boolean }) {
         <p id="badge-caption">
           <Emblem id="trophy"/>
           <strong>{total}/{ids.length}</strong>
-          {total === ids.length ? 'Coleção completa!' : 'Cada pista leva ao seu desafio.'}
+          {total === ids.length ? 'Coleção completa!' : 'Siga as pistas para descobrir os segredos do site.'}
         </p>
         <div className="badge-meter" aria-hidden="true">
           {ids.map((id, i) => <span key={id} className={i < total ? 'filled' : ''}/>)}
@@ -83,7 +83,7 @@ function Collection({ timeline }: { timeline: boolean }) {
                 <Stamp id={id} locked={!done}/>
                 <span>
                   <span className="badge-sr">{done ? 'Desbloqueada. ' : 'Bloqueada. '}</span>
-                  <strong>{!done && id === 'orbit' ? 'Guia de bolso' : title}</strong>
+                  <strong>{title}</strong>
                   {done ? earned : clue}
                 </span>
                 <ArrowUpRight size={17} aria-hidden="true"/>

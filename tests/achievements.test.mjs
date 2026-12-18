@@ -21,6 +21,20 @@ test('each award has its own bit, destination and clue', () => {
   }
 })
 
+test('old saves ignore retired challenges without moving the memory, team and timeline awards', () => {
+  const legacy = 16 | 32 | 64 | 128 | 256 | 512
+  const progress = readProgress(legacy)
+  assert.equal(readProgress(32 | 64), 0)
+  assert.equal(count(progress), 4)
+  for (const id of ['memory', 'squad', 'timeline', 'rewind']) assert.ok(has(progress, id))
+  assert.equal(awards.memory.target, 'equipe')
+  const fullLegacy = readProgress(1023)
+  assert.equal(count(fullLegacy), 8)
+  assert.ok(!has(fullLegacy, 'circuit'))
+  assert.ok(!has(fullLegacy, 'airmail'))
+  assert.equal(count(fullLegacy | awards.circuit.bit | awards.airmail.bit), ids.length)
+})
+
 // Each entry page loads its own module but shares this origin's storage.
 function mockBrowser(t, initial) {
   const values = new Map([['equipiada-secrets', String(initial)]])
@@ -44,10 +58,10 @@ test('unlock notices queue once in order and clear when opening the collection',
   const page = await import('../src/achievements/store.ts?queue')
   assert.equal(page.unlock('arcade'), false)
   assert.equal(page.nextNotice(), undefined)
-  assert.equal(page.unlock('orbit'), true)
-  assert.equal(page.unlock('orbit'), false)
+  assert.equal(page.unlock('memory'), true)
+  assert.equal(page.unlock('memory'), false)
   assert.equal(page.unlock('squad'), true)
-  assert.equal(page.nextNotice(), 'orbit')
+  assert.equal(page.nextNotice(), 'memory')
   page.dismiss()
   assert.equal(page.nextNotice(), 'squad')
   page.showCollection(true)
@@ -61,9 +75,9 @@ test('the two pages merge discoveries and refresh on history traversal without r
   const home = await import('../src/achievements/store.ts?home')
   const timeline = await import('../src/achievements/store.ts?timeline')
   const unsubscribe = home.subscribe(() => {})
-  assert.ok(home.unlock('beat'))
+  assert.ok(home.unlock('memory'))
   assert.ok(timeline.unlock('rewind'))
-  assert.ok(has(timeline.getProgress(), 'beat'))
+  assert.ok(has(timeline.getProgress(), 'memory'))
   window.dispatchEvent(new Event('pageshow'))
   assert.ok(has(home.getProgress(), 'rewind'))
   home.dismiss()

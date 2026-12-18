@@ -1,0 +1,52 @@
+.circuit-frame {
+  width: min(100%, max(254px, 47dvh), 420px);
+  margin-inline: auto;
+  border: 2px solid #101010;
+  border-radius: 19px;
+  box-shadow: inset 0 2px 0 #74736f, 0 5px 0 #0b0b0b;
+  padding: clamp(14px, 2.7dvh, 22px);
+  --screw: radial-gradient(circle, #101010 17%, #9a9993 18% 36%, #101010 38% 50%, transparent 53%);
+  background:
+    var(--screw) top 4px left 4px / 11px 11px no-repeat,
+    var(--screw) top 4px right 4px / 11px 11px no-repeat,
+    var(--screw) bottom 4px left 4px / 11px 11px no-repeat,
+    var(--screw) bottom 4px right 4px / 11px 11px no-repeat,
+    #454542;
+}
+.circuit-grid {
+  display: grid;
+  border-radius: 7px;
+  outline: 3px solid #0d0d0d;
+  background: #101010;
+  isolation: isolate;
+}
+.circuit-cell {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  width: 100%;
+  color: #888681;
+  background: #2b2b29;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #101010, inset 0 3px #ffffff14;
+  transition: color .18s, background-color .18s;
+}
+.circuit-cell.live { color: #ff4848; background: #401e1f }
+span.circuit-cell { background: #1d1d1c; box-shadow: inset 0 0 0 2px #101010 }
+.circuit-cell .wire { width: 100%; transition: transform .22s cubic-bezier(.24,.75,.26,1.2) }
+.circuit-cell.live .wire { filter: drop-shadow(0 0 4px #ff383855) }
+.circuit-grid button:focus-visible { outline-color: var(--color-white); outline-offset: -4px; z-index: 1 }
+@media (hover: hover) {
+  .circuit-grid button:enabled:hover { background: #575650 }
+}
+.powered-up .circuit-cell { color: var(--color-white); background: #731925; cursor: default }
+.powered-up .wire { filter: drop-shadow(0 0 5px #ff3838) }
+.circuit-game .game-controls { min-height: 48px }
+.circuit-game .game-controls b { display: flex; align-items: center; gap: 7px }
+@media (max-width: 400px) {
+  .circuit-game .game-controls .pill { padding-inline: 12px; font-size: 13px; gap: 6px }
+}
+@media (max-height: 750px) {
+  .circuit-game .game-hud { margin-top: 14px }
+  .circuit-game .game-controls, .circuit-game p.game-caption { margin-top: 12px }
+}

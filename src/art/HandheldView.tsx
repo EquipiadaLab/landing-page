@@ -125,7 +125,6 @@ export default function HandheldView({ phase, next }: { phase: number; next: () 
         <Spark x={78} y={342} size={58} angle={-10}/>
         <Spark x={53} y={313} size={24}/>
         <Spark x={418} y={93} size={44} angle={12} color="#ff3838"/>
-        <path fill="#ff3838" d="M35 172L90 199L53 157L108 189L66 122L19 164L63 163Z"/>
         <path d="M96 77l23 23m0-23L96 100M55 235l17 17m0-17l-17 17M458 193l24 24m0-24l-24 24" stroke="#f8f7f2" strokeWidth="7"/>
       </svg>
       {!loaded && <HandheldFallback scene={scenes[phase]} progress={progress}/>}

@@ -11,6 +11,7 @@ import GameDialog from './games/GameDialog'
 import type { Activity } from './content'
 import { enableAudio, effect } from './audio'
 import { unlock } from './achievements'
+import { showCollection } from './achievements/store'
 
 export default function App() {
   const [game, setGame] = useState<Activity | null>(null)
@@ -21,9 +22,24 @@ export default function App() {
   const logo = useRef({ clicks: 0, last: 0 })
 
   useEffect(() => {
-    // The destination may not have existed yet when the browser first read the fragment.
-    if (!location.hash || window.scrollY > 0) return
-    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+    // Preserve bookmarks from when the three secrets shared a gallery.
+    function followBookmark(event?: HashChangeEvent) {
+      if (!location.hash) return
+      if (['#laboratorio', '#projeto-beat', '#projeto-orbit'].includes(location.hash)) {
+        history.replaceState(history.state, '', location.pathname + location.search)
+        showCollection(true)
+        return
+      }
+      const memoryBookmark = location.hash === '#projeto-memory'
+      if (memoryBookmark) history.replaceState(history.state, '', '#equipe')
+      // Let native anchor navigation handle subsequent clicks and smooth scrolling.
+      if (memoryBookmark || (!event && window.scrollY === 0)) {
+        document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: event ? 'auto' : 'instant' })
+      }
+    }
+    followBookmark()
+    window.addEventListener('hashchange', followBookmark)
+    return () => window.removeEventListener('hashchange', followBookmark)
   }, [])
 
   useEffect(() => {
@@ -107,14 +123,14 @@ export default function App() {
       }}>
         <Header sound={sound} onLogo={onLogo} onSound={onSound}/>
         <Hero lives={lives} onHeart={onHeart} onPlay={() => open('arcade')}/>
-        <Studio/>
-        <Projects open={open} onMember={goToMember}/>
+        <Studio onCircuit={() => open('circuit')}/>
+        <Projects onMember={goToMember}/>
         <CreativeProcess/>
         <Workshop/>
         <History/>
-        <Team/>
+        <Team onMemory={() => open('memory')}/>
       </main>
-      <Footer playing={game !== null} notify={setToast}/>
+      <Footer playing={game !== null} notify={setToast} onPostage={() => open('airmail')}/>
       {game && <GameDialog game={game} sound={sound} onSound={onSound} close={() => setGame(null)}/>}
       {lives === 0 && <div className="respawn" aria-hidden="true">
         {Array.from({length: 19}, (_, i) =>

@@ -1,41 +1,9 @@
 .projects .section-header { margin-bottom: clamp(74px, 5.6vw, 94px) }
-#laboratorio { position: absolute; top: 0 }
-.folio-switch { display: flex; margin-bottom: 20px; gap: 6px }
-.folio-switch button {
-  padding: 0 19px;
-  min-height: 44px;
-  border-radius: 30px;
-  border: 1px solid #1010105e;
-  font-size: 14px;
-  font-weight: 720;
-  letter-spacing: -.025em;
-  transition: background .24s, color .24s, border-color .24s;
-}
-.folio-switch button:hover { border-color: currentColor }
-.folio-switch button[aria-pressed=true] { background: var(--color-black); color: var(--color-white) }
+.projects .story-link { display: flex; width: fit-content; padding: 10px 0 0; color: var(--color-black); font-size: 14px; font-weight: 720 }
+.projects .story-link svg { color: var(--color-primary-dark) }
+.projects .story-link:hover { color: var(--color-primary-dark) }
 .gallery.folio-grid { position: relative; row-gap: 0 }
 .projects :focus-visible { outline-color: var(--color-black) }
-.folio-piece { min-width: 0 }
-.folio-piece .project { border-radius: 20px 20px 0 0 }
-.folio-piece .project-title { scroll-margin-top: min(40vh, calc(min(23.4vw, 372px) + 42px)) }
-.folio-invite {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translate(-50%, 12px);
-  opacity: 0;
-  padding: 8px 18px;
-  color: var(--color-black);
-  background: var(--color-white);
-  border: 2px solid currentColor;
-  border-radius: 99px;
-  font-size: 13px;
-  font-weight: 720;
-  transition: transform .3s, opacity .25s;
-}
-@media (hover: hover) and (pointer: fine) {
-  .project:is(:hover, :focus-visible) .folio-invite { transform: translate(-50%, 0); opacity: 1 }
-}
 .folio-toggle {
   display: flex;
   align-items: center;
@@ -54,31 +22,6 @@
 .folio-toggle svg { transition: transform .3s }
 .folio-toggle:is([aria-expanded=true], :hover, :focus-visible) { color: var(--color-primary-dark); border-color: currentColor }
 .folio-toggle[aria-expanded=true] svg { transform: rotate(45deg) }
-.folio-notes { grid-column: 1 / -1; grid-row: 2; min-width: 0; scroll-margin-bottom: 24px }
-.folio-spread {
-  display: grid;
-  grid-template-columns: 21% minmax(0, 1fr) minmax(155px, 21%);
-  align-items: center;
-  gap: clamp(22px, 3.3vw, 52px);
-  border-block: 1px dashed #10101068;
-  margin-top: 12px;
-  padding: 32px 0;
-}
-.folio-text h3 {
-  font: 760 clamp(21px, 1.75vw, 28px)/1.18 Montserrat, sans-serif;
-  letter-spacing: -.045em;
-  text-transform: none;
-  margin-bottom: 10px;
-}
-.folio-spread .folio-text p { font-size: clamp(14px, 1.09vw, 17px); line-height: 1.63 }
-.folio-diagram { width: 100%; max-width: 240px; justify-self: center }
-.folio-timer { stroke-dasharray: 1; animation: folio-timer .85s ease-out both }
-@keyframes folio-timer { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
-.folio-playhead { animation: folio-steps 1.875s steps(7, end) .15s both }
-@keyframes folio-steps { to { transform: translateX(196px) } }
-.folio-ellipse { animation: folio-turn 1.45s ease-out both }
-@keyframes folio-turn { from { transform: rotate(-360deg) } }
-.folio-credits { padding-left: clamp(16px, 2vw, 30px); border-left: 1px solid #10101035 }
 .folio-credits button {
   display: flex;
   align-items: center;
@@ -107,7 +50,7 @@
 .folio-credits button:hover svg { transform: translate(2px, 2px) }
 
 /* Os trabalhos usam capas panorâmicas e uma ficha própria por projeto. */
-.gallery.folio-grid[data-works] { row-gap: 68px; align-items: start }
+.gallery.folio-grid[data-works] { --work-spacing: 68px; align-items: start }
 .gallery.folio-grid[data-works="1"] { grid-template-columns: 1fr }
 .gallery.folio-grid[data-works="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 .folio-work {
@@ -118,6 +61,7 @@
   scroll-margin-block: 74px 24px;
 }
 .folio-work .poster { aspect-ratio: 16 / 9 }
+.folio-work .poster::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--color-black); border-radius: inherit }
 .folio-work .poster > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .work-copy { overflow-wrap: anywhere }
 .work-meta {
@@ -143,7 +87,16 @@
 .work-copy h3 { font-size: clamp(32px, 3.1vw, 52px); line-height: 1.12; letter-spacing: -.02em }
 .work-copy p { font-size: clamp(15px, 1.1vw, 17px); line-height: 1.6; margin-top: 12px }
 .work-platforms { display: block; margin-top: 14px; font-size: 13px; font-weight: 680; white-space: pre-wrap }
-.work-copy .work-link { max-width: 100%; padding-block: 9px; margin-top: 20px; background: var(--color-black); color: var(--color-white); white-space: normal }
+.work-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px }
+.work-copy .work-link {
+  max-width: 100%;
+  padding: 9px clamp(14px, 1.35vw, 21px);
+  gap: 9px;
+  min-height: 44px;
+  background: var(--color-black);
+  color: var(--color-white);
+  white-space: normal;
+}
 .work-copy .work-link svg { flex-shrink: 0 }
 .work-copy .work-link:hover { color: var(--color-black); background: var(--color-primary) }
 .work-notes p { margin-top: 0; white-space: pre-line }
@@ -151,6 +104,20 @@
 .work-notes .folio-credits button { border-top: 1px solid #10101035; padding-block: 12px }
 .work-notes p + .folio-credits { margin-top: 18px }
 @media (min-width: 761px) {
+  /* Alinha capa, resumo, links e notas por linha, inclusive com as notas abertas. */
+  @supports (grid-template-rows: subgrid) {
+    [data-works]:not([data-works="1"]) .folio-work {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      align-self: stretch;
+      align-items: start;
+    }
+    [data-works]:not([data-works="1"]) .work-copy { display: contents }
+    [data-works]:not([data-works="1"]) .work-summary { margin-top: 20px }
+    .work-details { grid-row: 4 }
+  }
+  .folio-work:nth-of-type(n+4) { margin-top: var(--work-spacing) }
   [data-works="1"] .folio-work {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: clamp(28px, 4.2vw, 68px);
@@ -160,16 +127,11 @@
 }
 @media (min-width: 761px) and (max-width: 1020px) {
   .gallery.folio-grid[data-works]:not([data-works="1"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .folio-work:nth-of-type(3) { margin-top: var(--work-spacing) }
 }
 @media (max-width: 760px) {
   .projects .section-header { margin-bottom: 62px }
-  .folio-switch button { padding-inline: 15px; font-size: 13px }
   .folio-work { gap: 16px }
-  .folio-piece .project-title { scroll-margin-top: min(max(12px, 100svh - 625px), calc(57vw + 26px)) }
   .gallery.folio-grid { display: block }
   .folio-grid [data-project] ~ [data-project] { margin-top: 60px }
-  .folio-spread { grid-template-columns: 1fr; gap: 21px; margin-top: 0; padding-block: 20px }
-  .folio-diagram { max-width: 166px }
-  .folio-credits { padding: 0; border-left: 0 }
-  .folio-credits button { border-top: 1px solid #10101035; padding-block: 12px }
 }

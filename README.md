@@ -8,7 +8,7 @@ Use Node.js 22.13 ou mais recente da série 22 e npm. Na pasta do projeto, execu
 
 | Comando | Resultado |
 | --- | --- |
-| `npm test` | Testa o mascote, a física de Fuga do prazo, os capítulos e a persistência das conquistas |
+| `npm test` | Testa o portfólio, o mascote, os circuitos, a física dos jogos, os capítulos e a persistência das conquistas |
 | `npm run build` | Verifica os tipos e gera o site estático em `dist/` |
 | `npm run preview` | Serve o último build para revisão local |
 
@@ -22,13 +22,15 @@ Os títulos, períodos, legendas de fita, descrições acessíveis e textos est�
 
 ## Conquistas
 
-O troféu no cabeçalho das duas páginas e no rodapé da página principal abre a coleção. Cada pista leva à área onde é possível encontrar a surpresa. O [catálogo](src/achievements/catalog.ts) define os títulos, as pistas e os identificadores. Para incluir uma conquista, use o próximo bit livre e preserve os existentes para manter o progresso de quem já visitou o site.
+O troféu no cabeçalho das duas páginas e no rodapé da página principal abre a coleção. Cada pista leva à área onde é possível encontrar a surpresa. O [catálogo](src/achievements/catalog.ts) define os títulos, as pistas e os identificadores. Para incluir uma conquista, use a próxima potência de dois acima do maior identificador. Preserve os existentes e mantenha os valores 32 e 64 reservados para evitar que visitas antigas desbloqueiem desafios novos.
 
 O agente do projeto está em [conquistas.toml](.codex/agents/conquistas.toml). Para usá-lo em outra tarefa, peça ao Codex “Use o agente conquistas para criar um easter egg de ficção científica no comparador do mascote e testar o desbloqueio”.
 
 ## Como cadastrar um projeto
 
-Edite somente a lista `projetos` em [src/projects.ts](src/projects.ts). Enquanto ela estiver vazia, a página mostra os três experimentos do Laboratório. O primeiro cadastro abre a aba Portfólio por padrão e mantém o Laboratório na aba ao lado.
+Edite a lista `projetos` em [src/projects.ts](src/projects.ts). O portfólio reúne Pent.IA, Game LoGG e H.E.R.M.E.S. As experiências escondidas na página ficam ligadas às pistas das conquistas.
+
+As três capas são ilustrações provisórias. Para trocar uma delas, salve a imagem 16∶9 em [public/projetos](public/projetos) e atualize o campo `capa` da ficha correspondente. Por exemplo, ao adicionar `hermes.webp`, mude o caminho para `./projetos/hermes.webp`. Mantenha o `id` para preservar os links compartilhados.
 
 Para ver o resultado antes de cadastrar, rode `npm run dev` e abra `/confere-portfolio.html` no endereço local do Vite. Para testar quatro trabalhos, abra `/confere-portfolio.html?varios`. Os exemplos existem só nessa prévia. O arquivo fica fora da versão publicada.
 
@@ -38,7 +40,7 @@ Para ver o resultado antes de cadastrar, rode `npm run dev` e abra `/confere-por
 
 | Campo obrigatório | Como preencher |
 | --- | --- |
-| `id` | Identificador único em letras minúsculas, números e hífens. O endereço fica `#projeto-nome-do-projeto`. Reserve `memory`, `beat` e `orbit` para o laboratório. |
+| `id` | Identificador único em letras minúsculas, números e hífens. O endereço fica `#projeto-nome-do-projeto`. Reserve `memory`, `beat` e `orbit` para os links antigos dos segredos. |
 | `titulo` | Nome do trabalho como deve aparecer no portfólio. |
 | `categoria` | Tipo de experiência, como jogo de plataforma ou instalação interativa. |
 | `resumo` | Uma ou duas frases sobre o que o público faz, onde e com qual objetivo. |
@@ -59,8 +61,13 @@ Um cadastro mínimo tem este formato.
 - **Capa** — Coloque uma imagem horizontal 16∶9 em [public/projetos](public/projetos), por exemplo `capa.webp`. Use `capa: './projetos/capa.webp'`. Sem imagem, o site desenha um cartucho com as iniciais do título.
 - **Andamento** — `status` aceita `Em desenvolvimento`, `Protótipo`, `Em breve`, `Disponível` ou `Lançado`. Em `plataformas`, use uma lista como `['PC', 'Web']`.
 - **Destino** — `link` recebe a URL completa da loja, página, vídeo ou demonstração. Use `botao` para personalizar o texto, como `Jogar no itch.io`. Sem link, o botão fica oculto.
+- **Código** — `repositorios` aceita uma lista de objetos com `rotulo` e `url`. O Game LoGG usa dois botões na mesma ficha, um para o app e outro para a API.
 - **Bastidores** — Em `bastidores`, conte uma decisão de criação e seu efeito no projeto.
 - **Créditos** — Use `equipe: [0, 2]` para o primeiro e o terceiro integrantes de `team` em [src/content.ts](src/content.ts). A numeração começa em zero. O projeto passa a apontar para esses perfis, e cada perfil lista automaticamente os trabalhos creditados no lugar da contribuição de exemplo.
+
+## Redes e vitrines
+
+Em `redesEVitrines`, no arquivo [src/content.ts](src/content.ts), substitua o `#` de Instagram, LinkedIn, itch.io e Steam pela URL completa do perfil ou da loja. O relógio indica que o cartão está visível e aguarda o endereço. Ao preencher a URL, o relógio vira uma seta e o link abre em outra aba. Uma `url` vazia oculta o cartão. Preserve `#projetos` para o atalho interno do portfólio.
 
 ## Personalização
 
@@ -69,8 +76,7 @@ Edite [src/content.ts](src/content.ts) para personalizar a apresentação da equ
 | Seção | Conteúdo editável |
 | --- | --- |
 | O estúdio | `chapters` reúne as três áreas de criação |
-| Laboratório | `projects` contém os títulos e as categorias dos experimentos |
-| Processo | `processSteps` relaciona cada etapa a uma experiência e ao respectivo objeto |
+| Processo | `processSteps` relaciona cada etapa a um projeto e ao respectivo objeto |
 | História | `historyChapters` conta sobre a escola, a escolha da profissão e o hackathon de 2026 |
 | Equipe | `team` guarda as quatro fichas individuais |
 | Guia e contato | `contactIdeas` guarda os assuntos e roteiros. `email` define o destinatário |
@@ -86,27 +92,23 @@ Coloque as fotos em [public/equipe](public/equipe). Uma imagem quadrada com o ro
   photo: './equipe/nome.webp',
   bio: 'Uma breve apresentação em primeira pessoa.',
   skills: ['Especialidade 1', 'Especialidade 2'],
-  project: 'memory',
-  contribution: 'Uma decisão de criação que tomei neste projeto e por quê.',
+  contribution: 'Uma prática que faz parte do meu trabalho no estúdio.',
   link: 'https://example.com/'
 }
 ```
 
 Deixe `photo` vazio para usar o avatar vetorial. O campo `link` é opcional. Se usado, o link do portfólio aparece abaixo da contribuição.
 
-O campo `project` conecta o perfil às notas do Laboratório e inclui a pessoa nos créditos do experimento. Use `memory` para Memória RAM, `beat` para Frequência ou `orbit` para Órbita. Os textos das notas e os diagramas ficam em [src/Portfolio.tsx](src/Portfolio.tsx).
-
-Cada perfil tem um endereço direto de acordo com sua posição na lista, de `#equipe-1` a `#equipe-4`. Para compartilhar as notas de criação, use `#projeto-memory`, `#projeto-beat` ou `#projeto-orbit` no fim da URL.
+Cada perfil tem um endereço direto de acordo com sua posição na lista, de `#equipe-1` a `#equipe-4`. O texto opcional de `contribution` aparece em “Como trabalho” até que a pessoa tenha créditos no portfólio.
 
 As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versões originais da logo estão em [logos](logos). O [desenho do mascote](src/art/Mascot.tsx) e o [modelo 3D](src/art/mascot3d.ts) usam o mesmo enquadramento. A [transição](src/art/useFlight.ts) acompanha a rolagem até o [portátil](src/art/handheld.ts) em O estúdio. O [acabamento PSX](src/art/psx.ts) é compartilhado pelos modelos.
 
 ## Interações
 
 - Em O estúdio, escolha uma área ou clique no console 3D para avançar.
-- Em Processo, escolha entre conceito, protótipo e refinamento. Cada um tem um objeto 3D e um link para a nota de criação correspondente.
+- Em Processo, escolha entre conceito, protótipo e refinamento. Cada etapa tem um objeto 3D e um link para os bastidores do projeto correspondente.
 - Em História, role a página ou escolha um título para mudar o canal do monitor. Todos os textos ficam disponíveis durante a interação.
 - Gire os modelos interativos com o mouse, por toque ou pelas setas do teclado. A tecla Home restaura a posição. Sem WebGL, os modelos dão lugar a ilustrações em SVG.
-- O Laboratório abre um jogo da memória, um sequenciador de oito passos e uma experiência de arte generativa. O botão de som ativa os efeitos do site. O sequenciador tem reprodução própria.
 - Depois do console, o mascote 3D acompanha a leitura até a carta. Ele salta entre capas, segue o comparador, comemora na linha do tempo e fotografa cada troca de perfil. Com movimento reduzido ou sem WebGL, a página usa as [aparições ilustradas](src/art/Companion.tsx).
 - Para ajustar o percurso, edite os [pontos de parada e as reações](src/art/journey.ts) ou as [curvas entre seções](src/art/journeyPath.ts). O [ritmo das passadas e das manobras](src/art/locomotion.ts) acompanha a velocidade da rolagem. Cada giro tem duração própria para o mascote conseguir terminar a manobra quando a leitura pausa.
 - Em Bastidores, mova a divisória para comparar o esboço e a arte final do mascote. Selecione **3D PSX** para ver o personagem de todos os ângulos.
@@ -121,15 +123,15 @@ As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versõe
 2. **Sem coração** — Clique nos três corações até perder todas as vidas.
 3. **Óculos escuros** — Clique cinco vezes seguidas na logo da página inicial para alternar o modo rockstar. A sequência ↑ ↑ ↓ ↓ ← → ← → B A também funciona.
 4. **Corrida contra o tempo** — Desvie dos calendários por 30 segundos em Fuga do prazo. Toque na pista ou use espaço ou seta para cima. Repita no ar para dar um salto duplo. A tecla P pausa e retoma.
-5. **Lembrança total** — Encontre os seis pares em Memória RAM para montar um mosaico.
-6. **De volta ao ritmo** — Toque Frequência a 88 bpm para ouvir o lado B de 1985.
-7. **A resposta é 42** — Toque três vezes no centro de Órbita ou dê três pulsos com Enter na figura.
+5. **Lembrança total** — Na seção Equipe, clique no código de barras de qualquer foto ou use Tab e Enter. Encontre os seis pares em [Memória RAM](src/games/Memory.tsx) para montar um mosaico.
+6. **Assistência técnica** — Em O estúdio, toque no raio à esquerda do portátil para abrir [Curto-circuito](src/games/Circuit.tsx). Gire as peças das três placas até alimentar todos os pontos. Use o mouse, o toque ou as setas e Enter. Reiniciar recupera a disposição inicial da placa atual.
+7. **Aviso de recebimento** — Em Contato, toque no selo no canto superior direito da carta para abrir [Correio aéreo](src/games/Airmail.tsx). Solte as cartas pelo botão, pelo cenário ou pela barra de espaço. Acerte as três caixas em movimento ou paradas. Um erro permite repetir a rota. O recorde é o menor número de envios.
 8. **Quarteto fantástico** — Veja os quatro perfis na mesma visita para revelar a foto de turma. O botão Foto da equipe permite rever o retrato coletivo.
 9. **Versão do diretor** — Visite os quatro capítulos da linha do tempo.
 10. **Seja gentil, rebobine** — Use Rebobinar para descobrir o que ficou gravado antes da primeira fita.
 
 O botão vermelho da TV também esconde uma referência aos protetores de tela de DVD.
 
-As chaves `equipiada-secrets`, `equipiada-chapters` e `equipiada-record` guardam os desbloqueios, os capítulos visitados e o recorde no navegador local. Se o navegador impedir o armazenamento, o progresso vale enquanto a página estiver aberta.
+O navegador guarda as conquistas em `equipiada-secrets`, os capítulos visitados em `equipiada-chapters` e os recordes de Fuga do prazo e Correio aéreo em `equipiada-record` e `equipiada-airmail-best`. Os jogos continuam disponíveis se o navegador impedir o armazenamento.
 
 </details>
