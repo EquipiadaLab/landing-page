@@ -93,6 +93,7 @@ export default function Workshop() {
   const reduced = useReducedMotion()
   const [position, setPosition] = useState(50)
   const [show3D, setShow3D] = useState(false)
+  const [neutral, setNeutral] = useState(false)
   const [animate, setAnimate] = useState(false)
   const { scrollYProgress } = useScroll({ target: area, offset: ['start end', 'center center'] })
   const preview = useSpring(scrollYProgress, { stiffness: 160, damping: 25, skipInitialAnimation: true })
@@ -120,7 +121,7 @@ export default function Workshop() {
         <motion.div className="workshop-copy" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .55 }}>
           <div className="kicker"><Burst/>Bastidores</div>
           <h2 id="workshop-title">Da marca ao<br/><em>mascote.</em></h2>
-          <p>O sorriso veio da nossa marca. Para dar impulso ao salto, inclinamos o rosto e trouxemos a sola do tênis para o primeiro plano. A ideia era sentir o movimento até com a animação em pausa.</p>
+          <p>O sorriso veio da nossa marca. No desenho, a sola do tênis em primeiro plano dá impulso ao salto. Em 3D, começamos com os braços abertos em T. A partir daí, articulamos cada movimento, dos ombros aos cadarços.</p>
         </motion.div>
         <div className="workshop-views" role="group" aria-label="Versão do mascote">
           {views.map(({ name, value }) => (
@@ -136,7 +137,8 @@ export default function Workshop() {
         </div>
         <figure className="comparison" ref={area}>
           {show3D ? <motion.div className="comparison-area inspect" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <ModelStage scene="mascot" index={0} label="Mascote da Equipiada"/>
+            <ModelStage scene="mascot" index={Number(neutral)} label={neutral ? 'Mascote em T-pose' : 'Mascote da Equipiada'}/>
+            <button className="pose-control" type="button" aria-pressed={neutral} onClick={() => setNeutral(value => !value)}>T-pose</button>
           </motion.div> :
           <div className={animate ? 'comparison-area shifting' : 'comparison-area'} style={{ '--cut': position + '%' } as CSSProperties}>
             <Layers x={gazeX} y={gazeY}/>
@@ -149,7 +151,7 @@ export default function Workshop() {
             />
             <span className="comparison-grip" aria-hidden="true"><ChevronsLeftRight strokeWidth={2.35}/></span>
           </div>}
-          <figcaption>{show3D ? 'O mesmo salto, agora em polígonos.' : 'Arraste a barra para comparar as versões.'}</figcaption>
+          <figcaption>{show3D ? neutral ? 'Pose de referência para a animação.' : 'O mesmo salto, agora em polígonos.' : 'Arraste a barra para comparar as versões.'}</figcaption>
         </figure>
       </div>
     </section>

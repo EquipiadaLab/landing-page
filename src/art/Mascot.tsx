@@ -1,9 +1,10 @@
-import { motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion'
+import { motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'framer-motion'
 import { useEffect, useRef } from 'react'
 import { FrontShoe, BackShoe } from './Sneakers'
 import { RockGlove, Fist } from './Gloves'
 import { Backdrop } from './Print'
 import { useFlight } from './useFlight'
+import { mascotRaster } from './psx'
 
 export type Gaze = { x: MotionValue<number>; y: MotionValue<number> }
 
@@ -54,96 +55,74 @@ function Limb({ d, highlight }: { d:string; highlight:string }) {
   )
 }
 
-const spring = { damping: 18, stiffness: 135 }
+const spring = { damping: 22, stiffness: 170 }
 export default function Mascot({ onPlay }: { onPlay: () => void }) {
   const box = useRef<HTMLButtonElement>(null)
   const reduced = useReducedMotion()
   const visible = useInView(box)
-  const px = useMotionValue(0)
-  const py = useMotionValue(0)
-  const flightPose = useMotionValue<number | null>(null)
-  const x = useSpring(px, spring)
-  const y = useSpring(py, spring)
-  const { scrollY } = useScroll()
-  const departure = useTransform(scrollY, [0, 540], [0, 1])
-  const fallback = useSpring(departure, { stiffness: 155, damping: 25 })
-  const progress = useTransform(() => reduced ? 0 : flightPose.get() ?? fallback.get())
-  const lookDown = useTransform(() => reduced ? 0 : y.get() + progress.get() * 1.45)
-  const { flight, surface } = useFlight(box, { x, y: lookDown }, flightPose, Boolean(reduced))
+  const x = useSpring(0, spring)
+  const y = useSpring(0, spring)
+  const hover = useSpring(0, { damping: 13, stiffness: 85 })
+  const { flight, surface, poster } = useFlight(box, { x, y }, hover, Boolean(reduced))
 
   useEffect(() => {
     if (reduced || !visible) return
     function move(event: PointerEvent) {
-      if (event.pointerType === 'touch') return
       const bounds = box.current!.getBoundingClientRect()
-      const dx = event.clientX - (bounds.left + bounds.width * .45)
-      const dy = event.clientY - (bounds.top + bounds.height * .32)
-      const radius = Math.max(Math.hypot(dx, dy), bounds.width * .29)
-      px.set(dx / radius)
-      py.set(dy / radius)
+      const dx = event.clientX - (bounds.left + bounds.width * .44)
+      const dy = event.clientY - (bounds.top + bounds.height * .38)
+      const radius = Math.max(Math.hypot(dx, dy), bounds.width * .27)
+      x.set(dx / radius)
+      y.set(dy / radius)
     }
-    function reset() { px.set(0); py.set(0) }
+    function reset() { x.set(0); y.set(0); hover.set(0) }
     window.addEventListener('pointermove', move)
     document.addEventListener('pointerleave', reset)
+    window.addEventListener('blur', reset)
     return () => {
       window.removeEventListener('pointermove', move)
       document.removeEventListener('pointerleave', reset)
+      window.removeEventListener('blur', reset)
+      reset()
     }
-  }, [reduced, visible, px, py])
+  }, [reduced, visible, x, y, hover])
 
   return (
-    <motion.button
+    <button
       className={visible ? 'mascot' : 'mascot idle'} ref={box} onClick={onPlay}
+      onPointerEnter={() => hover.set(1)} onPointerLeave={() => hover.set(0)}
+      onFocus={() => hover.set(1)} onBlur={() => hover.set(0)}
       aria-label="Mascote da Equipiada, abrir jogo secreto"
-      initial={{ opacity: 0, scale: .88, rotate: 4 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
-      whileTap={{ scale: .94 }} transition={{ type: 'spring', stiffness: 130, damping: 15 }}
     >
+      <svg viewBox="0 0 720 660" aria-hidden="true"><Backdrop/></svg>
       <span className="mascot-flight" ref={flight}>
-        <MascotDrawing gaze={{ x, y: lookDown }} departure={progress}/>
         <canvas className="mascot-3d" ref={surface} aria-hidden="true"/>
+        <canvas className="mascot-3d poster-frame" ref={poster} {...mascotRaster} aria-hidden="true"/>
       </span>
-    </motion.button>
+      <svg className="scribble" aria-hidden="true" viewBox="0 0 720 660">
+        <path d="M512 604Q446 615 433 540M420 563L433 537L456 553" stroke="#f8f7f2" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+        <text x="522" y="614" transform="rotate(-8 522 614)" fill="#f8f7f2" fontSize="25">não clique.</text>
+      </svg>
+    </button>
   )
 }
 
-export function MascotDrawing({ gaze, departure }: { gaze?: Gaze; departure?: MotionValue<number> }) {
+// Only the workshop compares the original ink drawing to the pencil study.
+export function MascotDrawing({ gaze }: { gaze?: Gaze }) {
   const center = useMotionValue(0)
   const { x, y } = gaze ?? { x: center, y: center }
-  const progress = departure ?? center
-  const shift = useTransform(() => x.get() * 7 - progress.get() * 24)
-  const lift = useTransform(() => y.get() * 6 + progress.get() * 52)
-  const twist = useTransform(() => x.get() * 3 + progress.get() * 21)
-  const wave = useTransform(progress, [0, .21, .41, .63, 1], [0, 12, -10, 11, -4])
-  const ink = useTransform(progress, [0, .46], [1, 0])
-
   return (
-      <svg viewBox="0 0 720 660" aria-hidden="true">
-        <g className="mascot-background"><Backdrop/></g>
-        <g className={departure ? 'mascot-float' : undefined}>
-          <motion.g style={departure ? { x: shift, y: lift } : undefined}>
-            <g className="rear-kick">
-              <Limb d="M394 333Q418 510 526 435" highlight="M418 378Q431 428 461 432"/>
-              <BackShoe/>
-            </g>
-            <g className="front-kick">
-              <Limb d="M318 342Q206 387 267 469" highlight="M250 436Q230 394 286 365"/>
-              <FrontShoe/>
-            </g>
-            <Limb d="M226 227Q143 192 127 327" highlight="M123 285Q140 212 192 217"/>
-            <g className="swing"><g transform="translate(-9 -21)"><Fist/></g></g>
-            <Limb d="M459 294Q565 346 559 227" highlight="M476 316Q568 348 571 265"/>
-            <motion.g style={{ rotate: wave, transformOrigin: '555px 239px' }}>
-              <g className="wave"><RockGlove/></g>
-            </motion.g>
-            <motion.g style={departure ? { rotate: twist, transformOrigin: '346px 249px' } : undefined}>
-              <Face x={x} y={y}/>
-            </motion.g>
-          </motion.g>
-        </g>
-        {departure && <motion.g className="scribble" style={{ opacity: ink }}>
-          <path d="M512 604Q428 619 427 537M414 557L427 534L447 553" stroke="#f8f7f2" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-          <text x="522" y="614" transform="rotate(-8 522 614)" fill="#f8f7f2" fontSize="25">não clique.</text>
-        </motion.g>}
-      </svg>
+    <svg viewBox="0 0 720 660" aria-hidden="true">
+      <Backdrop/>
+      <Limb d="M394 333Q418 510 526 435" highlight="M418 378Q431 428 461 432"/>
+      <BackShoe/>
+      <Limb d="M318 342Q206 387 267 469" highlight="M250 436Q230 394 286 365"/>
+      <FrontShoe/>
+      <Limb d="M226 227Q143 192 127 327" highlight="M123 285Q140 212 192 217"/>
+      <g transform="translate(-9 -21)"><Fist/></g>
+      <Limb d="M459 294Q565 346 559 227" highlight="M476 316Q568 348 571 265"/>
+      <RockGlove/>
+      <Face x={x} y={y}/>
+    </svg>
   )
 }

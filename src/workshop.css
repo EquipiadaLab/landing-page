@@ -51,7 +51,21 @@
   background-image: radial-gradient(#ffffff1a 1px, transparent 1px);
   background-size: 16px 16px;
 }
-.inspect { border-radius: 18px; overflow: hidden }
+.inspect { border-radius: 18px; overflow: clip }
+.pose-control {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  border-radius: 40px;
+  border: 1px solid #ffffff4a;
+  min-height: 40px;
+  padding-inline: 17px;
+  background: var(--color-gray);
+  font-weight: 700;
+  font-size: 13px;
+}
+.inspect:has(.turntable:disabled) .pose-control { display: none }
+.pose-control[aria-pressed=true], .pose-control:hover { background: var(--color-white); color: var(--color-black) }
 .inspect .stage-mascot { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0 }
 .stage-mascot .model-frame { height: 100% }
 .stage-mascot .stage-print::after { inset: 10% 15%; rotate: -6deg }

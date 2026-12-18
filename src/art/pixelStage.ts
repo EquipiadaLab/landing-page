@@ -1,4 +1,4 @@
-import { pixelFinish } from './psx'
+import { mascotRaster, pixelFinish } from './psx'
 import {
   AmbientLight, Box3, DirectionalLight, Group, Mesh, OrthographicCamera,
   Scene, Texture, Vector3, WebGLRenderer, type Material, type BufferGeometry,
@@ -132,7 +132,7 @@ export async function createStage(canvas: HTMLCanvasElement, kind: SceneName, re
     camera.right = camera.top * aspect
     camera.left = -camera.right
     camera.updateProjectionMatrix()
-    const resolution = Math.min(w, desk || mascot ? 432 : 354)
+    const resolution = Math.min(w, mascot ? mascotRaster.width : desk ? 432 : 354)
     renderer.setSize(Math.round(resolution), Math.round(resolution / aspect), false)
     draw()
   }

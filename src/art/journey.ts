@@ -1,5 +1,5 @@
 import type { Act, PerformancePose } from './mascot3d'
-import { clamp, inspectionBlend, locate, mix, smooth, traverse, type Spot, type Stop } from './journeyPath'
+import { advance, clamp, glide, inspectionBlend, locate, mix, smooth, travelSpeed, traverse, type Spot, type Stop } from './journeyPath.ts'
 
 type Side = -1 | 1
 type Box = { left: number; top: number; width: number; height: number }
@@ -40,21 +40,23 @@ export function createJourney() {
   let board: Box
   const history = element('#historia')
   let direction = 1
-  let project = '', previousProject = ''
-  let projectX = 0, projectRow = -1
-  let hopFrom = 0, hopStart = -Infinity, previousX = 0
+  let project = ''
+  let slide: { id: string; row: Stop; from: number; to: number; start: number; duration: number } | undefined
+  let previous: Spot | undefined
   let lastAct: Act | undefined
   let lastAction = -Infinity
   let origin = -Infinity
   let pin: Stop | undefined
   let cursor = 0
-  let initial = true
+  let studioEnd = 0
+  let moving = false
+  let reentry = -Infinity
 
   // All geometry reads happen on layout changes, never in the scroll loop.
   function measure(landing: Spot, landedAt: number) {
     viewport = root.clientWidth
     height = window.innerHeight
-    margin = Math.min(110, box(element('.studio-grid')).left)
+    margin = box(element('.studio-grid')).left
     compact = window.innerWidth <= 760
     const maxScroll = Math.max(0, root.scrollHeight - height)
     const center = (b: Box) => b.top + b.height * .5
@@ -118,9 +120,16 @@ export function createJourney() {
           at: Math.min(maxScroll, b.top - height * .33), before: hold, after: 0 })
       }
     }
+    studioEnd = locate(stops, first).start
     if (pin) pin = stops.find(s => s.act === pin?.act && s.timeline === pin?.timeline
       && (!s.posters || s.posters.some(p => p.id === project)))
-    projectRow = -1
+    if (slide) {
+      const id = slide.id
+      const row = stops.find(s => s.posters?.some(p => p.id === id))
+      const target = row?.posters?.find(p => p.id === id)
+      if (row && target && target.center === slide.to) slide.row = row
+      else slide = undefined
+    }
   }
 
   function react(act: Act, sign = 1) {
@@ -132,11 +141,27 @@ export function createJourney() {
       && s.y - origin > 64 && s.y - origin < height + 16)
   }
 
+  function coverX(row: Stop, cursor: number, now: number) {
+    if (slide?.row === row) return mix(slide.from, slide.to, glide((now - slide.start) / slide.duration))
+    const covers = row.posters!
+    const scan = glide((cursor - row.at + row.before) / (row.before + row.after))
+    return mix(covers[0].center, covers[covers.length - 1].center, scan)
+  }
+
   function visitCard(e: Event) {
     const card = (e.target as HTMLElement).closest<HTMLElement>('[data-project]')
     if (!card || card.dataset.project === project) return
     project = card.dataset.project!
     react('projetos')
+    const row = stops.find(s => s.posters?.some(p => p.id === project))
+    if (!row || row.posters!.length < 2) return
+    const to = row.posters!.find(p => p.id === project)!.center
+    const from = coverX(row, cursor, lastAction)
+    const distance = to - from
+    direction = Math.sign(distance) || 1
+    // A longer move takes longer, even if the pointer skips the middle card.
+    slide = { id: project, row, from, to, start: lastAction,
+      duration: Math.max(320, 1250 * Math.abs(distance) / travelSpeed(row.width)) }
   }
   // A stationary pointer can enter a new cover merely by scrolling.
   // Only deliberate movement, taps and keyboard focus override the route.
@@ -174,13 +199,7 @@ export function createJourney() {
   }, opts)
   root.classList.add('journey-live')
 
-  function sample(scroll: number, now: number, dt: number) {
-    const snap = initial || Math.abs(scroll - cursor) > height * .8
-    const ease = snap ? 1 : 1 - Math.exp(-dt * 16)
-    const follow = pin ? 1 - smooth((Math.abs(scroll - origin) - 24) / 135) : 0
-    if (!follow) pin = undefined
-    cursor = mix(cursor, mix(scroll, pin?.at ?? scroll, follow), ease)
-    initial = false
+  function poseAt(cursor: number, now: number) {
     const { from, to, phase, start, finish } = locate(stops, cursor)
     const current = phase < .5 ? from : to
     const weight = 1 - smooth(Math.min(phase, 1 - phase) * 2)
@@ -189,45 +208,32 @@ export function createJourney() {
     const reaction = lastAct === act ? clamp(1 - elapsed / 750) : 0
     const pulse = Math.sin(Math.PI * (1 - reaction ** 2))
     let progress = clamp(.5 + (cursor - current.at) / (height * .65))
-    chapter = mix(chapter, Number(history.dataset.sceneStep), ease)
-    if (workshop.dataset.sceneStep !== '-1') divider = mix(divider, Number(workshop.dataset.sceneStep) / 100, ease)
-    inspect = mix(inspect, Number(workshop.dataset.sceneStep === '-1'), ease)
     const writing = document.activeElement === draft
     let lookX = -1, lookY = -.4, sign = direction
     let jump = 0
 
     function target(s: Stop): Stop {
       let { x, y, width } = s
+      const local = clamp(.5 + (cursor - s.at) / (height * .65))
       switch (s.act) {
-        case 'estudio': return s
+        case 'estudio': return { ...s }
         case 'projetos': {
-          const posters = s.posters!
-          const auto = Math.round(clamp(.5 + (cursor - s.at) / Math.min(315, height * .38)) * (posters.length - 1))
-          const chosen = posters.find(p => p.id === project) ?? posters[auto]
+          x = coverX(s, cursor, now)
           if (current === s) {
-            if (projectRow !== s.at || snap) {
-              projectX = chosen.center
-              hopStart = -Infinity
-            } else if (chosen.id !== previousProject) {
-              hopFrom = projectX
-              hopStart = now
-              reactProject(now, chosen.center - projectX)
-            }
-            previousProject = chosen.id
-            projectRow = s.at
-            const leap = clamp((now - hopStart) / 480)
-            jump = Math.sin(leap * Math.PI)
-            projectX = mix(hopFrom, chosen.center, smooth(leap))
-            x = projectX
-            lookX = clamp((chosen.center - projectX) / 65, -1, 1)
+            lookX = 0
             lookY = .85
-            y -= jump * 15
-          } else x = chosen.center
+            if (slide?.row === s) {
+              const leap = clamp((now - slide.start) / slide.duration)
+              jump = Math.sin(leap * Math.PI)
+              y -= jump * 8
+              lookX = clamp((slide.to - x) / 95, -1, 1)
+            }
+          }
           break
         }
         case 'processo':
-          x -= width * .085 * Math.sin(progress * Math.PI)
-          y += width * (.1 * Math.cos(progress * Math.PI) - .09 * pulse)
+          x -= width * .085 * Math.sin(local * Math.PI)
+          y += width * (.1 * Math.cos(local * Math.PI) - .09 * pulse)
           break
         case 'bastidores': {
           const slide = clamp(divider, .09, .91)
@@ -238,20 +244,22 @@ export function createJourney() {
           }
           break
         }
-        case 'historia':
+        case 'historia': {
+          const page = clamp(chapter / Math.max(1, chapterOffsets.length - 1))
           if (current === s) {
             lookX = 1
-            progress = clamp(chapter / 2)
-            if (s.timeline) y += timelineOffset(progress)
-            else y -= width * (.24 * progress + .13 * pulse)
+            progress = page
           }
+          if (s.timeline) y += timelineOffset(page)
+          else y -= width * (.24 * page + .13 * pulse)
           break
+        }
         case 'equipe':
           if (current === s) { lookX = 1; lookY = -.24 }
-          y += width * ((progress - .5) * .34 - pulse * .11)
+          y += width * ((local - .5) * .34 - pulse * .11)
           break
         case 'guia':
-          y -= width * (.16 * pulse + .1 * Math.sin(progress * Math.PI))
+          y -= width * (.16 * pulse + .1 * Math.sin(local * Math.PI))
           break
         case 'contato':
           if (current === s) { lookY = writing ? 1 : .4; lookX = writing ? -.82 : -.25 }
@@ -264,40 +272,74 @@ export function createJourney() {
     const b = from === to ? a : target(to)
     const cross = boundaries.get(to.act) ?? to.y
     const line = height * .54
-    const crossingPhase = clamp((cross - start - line) / Math.max(1, finish - start), .39, .61)
+    const crossingPhase = (cross - start - line) / Math.max(1, finish - start)
     const spot = traverse(a, b, phase, viewport, margin, cross, cursor + line, crossingPhase, compact)
-    if (inspect > .001) spot.width *= 1 - inspect * inspectionBlend(board.top - scroll, board.height, height)
-    const lateral = snap ? 0 : (spot.x - previousX) / Math.max(1, dt * 840)
-    previousX = spot.x
     const travel = Math.sin(Math.PI * phase)
     const cue: PerformancePose = {
       act, weight: current.act === 'estudio' ? 0 : weight,
       leg: to.act === 'estudio' ? 'projetos' : to.act,
-      progress, reaction, direction: sign, travel, writing, lateral, jump,
+      progress, reaction, direction: sign, travel, writing, lateral: 0, jump,
       phase: from === to && to.act === 'contato' ? 1 : phase,
     }
     const gaze = current.act === 'estudio' ? 0 : weight
     return { spot, cue, x: mix(-.78, lookX, gaze), y: mix(-.45, lookY, gaze) }
   }
 
-  function reactProject(now: number, dx: number) {
-    lastAct = 'projetos'
-    lastAction = now
-    direction = Math.sign(dx) || 1
+  function sample(scroll: number, now: number, dt: number) {
+    // A fast fling or anchor link can skip several sections. Rejoin the
+    // reader only once the old position has completely left the screen.
+    const outside = previous && (previous.y + previous.width * .6 < scroll || previous.y - previous.width * .6 > scroll + height)
+    const reset = !previous || (outside && Math.abs(scroll - cursor) > height * .32)
+    if (reset && previous) reentry = now
+    const ease = reset ? 1 : 1 - Math.exp(-dt * 10)
+    const follow = pin ? 1 - smooth((Math.abs(scroll - origin) - 24) / 135) : 0
+    if (!follow) pin = undefined
+    const goal = mix(scroll, pin?.at ?? scroll, follow)
+    const chapterStep = compact && !reset ? dt * travelSpeed(62) / chapterGap : Infinity
+    chapter += clamp((Number(history.dataset.sceneStep) - chapter) * ease, -chapterStep, chapterStep)
+    if (workshop.dataset.sceneStep !== '-1') {
+      const delta = Number(workshop.dataset.sceneStep) / 100 - divider
+      const limit = reset ? 1 : dt * travelSpeed(Math.min(129, board.width * .29)) / Math.max(1, board.width)
+      divider += clamp(delta * ease, -limit, limit)
+    }
+    inspect = mix(inspect, Number(workshop.dataset.sceneStep === '-1'), ease)
+    if (reset || Math.abs(goal - cursor) < .01) cursor = goal
+    else {
+      const step = clamp((goal - cursor) * ease, -dt * 1800, dt * 1800)
+      cursor = advance(cursor, cursor + step, dt, at => poseAt(at, now).spot, previous)
+    }
+    const frame = poseAt(cursor, now)
+    const { spot, cue } = frame
+    if (previous && !reset) cue.lateral = clamp((spot.x - previous.x) / Math.max(1, dt * travelSpeed(spot.width)), -1, 1)
+    previous = { ...spot }
+    if (slide && Math.abs(slide.row.y - scroll - height * .5) > height + slide.row.width) slide = undefined
+    if (now - reentry >= 260 || spot.y - spot.width * .6 > scroll + height) reentry = -Infinity
+    spot.width *= smooth((now - reentry) / 260)
+    if (inspect > .001) spot.width *= 1 - inspect * inspectionBlend(board.top - scroll, board.height, height)
+    moving = !atStudio() && (Math.abs(cursor - goal) > 1 || reentry > -Infinity || !!(slide && now < slide.start + slide.duration))
+    return frame
+  }
+  // Let the return trip finish at the same speed as the outbound leg before
+  // the hero takes over the camera again, including on a keyboard jump home.
+  function atStudio() {
+    return !previous || (cursor <= studioEnd && reentry === -Infinity)
   }
   function timelineOffset(progress: number) {
-    const i = progress * 2
+    if (!chapterOffsets.length) return 0
+    const i = progress * (chapterOffsets.length - 1)
     return mix(chapterOffsets[Math.floor(i)], chapterOffsets[Math.ceil(i)], i % 1)
   }
-  let chapterOffsets = [0, 0, 0]
+  let chapterOffsets: number[] = []
+  let chapterGap = 1
   function resize(landing: Spot, landedAt: number) {
     measure(landing, landedAt)
     const items = document.querySelectorAll<HTMLElement>('.timeline li')
     chapterOffsets = Array.from(items, li => li.offsetTop - items[0].offsetTop)
+    chapterGap = Math.max(1, ...chapterOffsets.map((y, i) => y - (chapterOffsets[i - 1] ?? 0)))
   }
   return {
-    resize, sample,
-    reacting: (now: number) => now - lastAction < 800,
+    resize, sample, atStudio,
+    reacting: (now: number) => moving || now - lastAction < 800,
     dispose() {
       changes.disconnect()
       events.abort()

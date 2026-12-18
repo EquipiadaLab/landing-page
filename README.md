@@ -18,7 +18,7 @@ Para publicar, envie o conteúdo de `dist/` a uma hospedagem estática. O site n
 
 [linha-do-tempo.html](linha-do-tempo.html) é a segunda página do site. As duas páginas saem juntas no build. Pelo menu ou pela seção História, abra a TV e escolha uma época pelos marcadores, pelo seletor de canais, pelas setas do teclado ou deslizando sobre a tela. O último capítulo leva à equipe.
 
-Os títulos, períodos, legendas de fita, descrições acessíveis e textos estão em [chapters.ts](src/chronicle/chapters.ts). O início em torno de 2022 é aproximado, com base em cerca de quatro anos de amizade em 2026. As [cenas em pixel art](src/chronicle/Scenes.tsx) são ilustrações autorais. A ordem acompanha os quatro capítulos. Os links diretos terminam em `#escola`, `#caminhos`, `#hackathon` e `#estudio`.
+Os títulos, períodos, legendas de fita, descrições acessíveis e textos estão em [chapters.ts](src/chronicle/chapters.ts). Cada entrada de `story` é um parágrafo. Procure **Provisório** nos comentários para substituir as cenas inventadas por lembranças reais antes de publicar. O início em torno de 2022 é aproximado, com base em cerca de quatro anos de amizade em 2026. As [cenas em pixel art](src/chronicle/Scenes.tsx) são ilustrações autorais. A ordem acompanha os quatro capítulos. Os links diretos terminam em `#escola`, `#caminhos`, `#hackathon` e `#estudio`.
 
 ## Conquistas
 
@@ -101,17 +101,17 @@ Deixe `photo` vazio para usar o avatar vetorial. O campo `link` é opcional. Se 
 
 Cada perfil tem um endereço direto de acordo com sua posição na lista, de `#equipe-1` a `#equipe-4`. O texto opcional de `contribution` aparece em “Como trabalho” até que a pessoa tenha créditos no portfólio.
 
-As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versões originais da logo estão em [logos](logos). O [desenho do mascote](src/art/Mascot.tsx) e o [modelo 3D](src/art/mascot3d.ts) usam o mesmo enquadramento. A [transição](src/art/useFlight.ts) acompanha a rolagem até o [portátil](src/art/handheld.ts) em O estúdio. O [acabamento PSX](src/art/psx.ts) é compartilhado pelos modelos.
+As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versões originais da logo estão em [logos](logos). O [modelo 3D](src/art/mascot3d.ts) tem [articulações em T-pose](src/art/mascotRig.ts) e [rosto com olhar independente](src/art/mascotHead.ts). Na abertura, o olhar, a inclinação do rosto e o gesto da mão respondem ao cursor. A [câmera](src/art/useFlight.ts) se afasta durante a rolagem até o [portátil](src/art/handheld.ts) em O estúdio. O [acabamento PSX](src/art/psx.ts) é compartilhado pelos modelos.
 
 ## Interações
 
 - Em O estúdio, escolha uma área ou clique no console 3D para avançar.
 - Em Processo, escolha entre conceito, protótipo e refinamento. Cada etapa tem um objeto 3D e um link para os bastidores do projeto correspondente.
 - Em História, role a página ou escolha um título para mudar o canal do monitor. Todos os textos ficam disponíveis durante a interação.
-- Gire os modelos interativos com o mouse, por toque ou pelas setas do teclado. A tecla Home restaura a posição. Sem WebGL, os modelos dão lugar a ilustrações em SVG.
+- Gire os modelos interativos com o mouse, por toque ou pelas setas do teclado. A tecla Home restaura a posição. Sem WebGL, a abertura exibe um [quadro estático do modelo](src/art/poster.ts) e as outras cenas usam ilustrações em SVG.
 - Depois do console, o mascote 3D acompanha a leitura até a carta. Ele salta entre capas, segue o comparador, comemora na linha do tempo e fotografa cada troca de perfil. Com movimento reduzido ou sem WebGL, a página usa as [aparições ilustradas](src/art/Companion.tsx).
 - Para ajustar o percurso, edite os [pontos de parada e as reações](src/art/journey.ts) ou as [curvas entre seções](src/art/journeyPath.ts). O [ritmo das passadas e das manobras](src/art/locomotion.ts) acompanha a velocidade da rolagem. Cada giro tem duração própria para o mascote conseguir terminar a manobra quando a leitura pausa.
-- Em Bastidores, mova a divisória para comparar o esboço e a arte final do mascote. Selecione **3D PSX** para ver o personagem de todos os ângulos.
+- Em Bastidores, mova a divisória para comparar o esboço e a arte final do mascote. Selecione **3D PSX** para ver o personagem de todos os ângulos e **T-pose** para alternar entre o salto e a pose de referência.
 - Escolha o integrante pelas miniaturas e setas ou arraste o retrato para os lados. Com uma miniatura em foco, use as setas, Home ou End.
 - No Guia de contato, escolha um roteiro para preencher o rascunho. Se a mensagem já foi personalizada, o guia preserva o texto. O contato abre o aplicativo de e-mail pelo protocolo `mailto:`. O visitante revisa e envia por lá. O site não grava a mensagem.
 - A tecla Esc fecha uma experiência. A página respeita a preferência do sistema por movimento reduzido.

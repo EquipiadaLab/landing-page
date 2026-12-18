@@ -139,12 +139,12 @@ function buildShoe(front: boolean) {
   }
 
   // Ankle collar and a striped sock, narrowing where the leg enters.
-  const ankleX = front ? 139.48 : 154.5
-  const ankleY = front ? 169 : 139
+  const ankleX = 150
+  const ankleY = 161
   let previous: Ring = []
   for (const [h, radius, shade] of [[103, 42, ink], [119, 44, red], [126, 41, ink],
     [129, 34, ink], [145, 31, chalk], [157, 29, red], [165, 28, chalk], [171, 24, chalk]]) {
-    const y = front ? h : 103 + (h - 103) * .898
+    const y = h
     const x = 157 + (ankleX - 157) * (h - 103) / 68
     const row: Ring = Array.from({ length: 12 }, (_, i) => {
       const a = i * Math.PI / 6
@@ -184,10 +184,8 @@ function buildShoe(front: boolean) {
   geometry.translate(-ankleX, -ankleY, 0)
   geometry.computeVertexNormals()
   const shoe = new Mesh(geometry, new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .85 }))
-  // The two SVG poses share one last. The leading foot exposes its sole and
-  // the trailing foot is mirrored, foreshortened and pitched slightly down.
-  if (!front) shoe.scale.set(-.8, .69, .71)
-  shoe.rotation.set(front ? -.767 : .089, 0, -(front ? 24 : 32) * Math.PI / 180, 'ZXY')
+  // Mirror the last, keeping the same ankle height and sole on both sides.
+  shoe.scale.set(front ? .73 : -.73, .73, .73)
   const pivot = new Group()
   pivot.add(shoe)
   return pivot

@@ -91,7 +91,7 @@ export default function Chronicle() {
                     </svg>
                   </em>
                 </h1>
-                <p>{item.story}</p>
+                {item.story.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
               </motion.div>
             </div>
           </div>
