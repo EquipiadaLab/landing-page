@@ -251,9 +251,8 @@ function school() {
     scene.box(x + 15, 62, 2, 27, 'k')
     scene.stamp(x + 12, 52, ['...kk...', '.kkkkkk.', 'kkkkkkkk', '.kwwwwk.', '.kwwwwk.', '.kwwwwk.', '.kallak.', '..kkkk..', '..kkkk..', '...kk...'])
   }
-  for (const [i, x] of [39, 66, 94, 121].entries()) {
-    student(scene, x, [81, 76, 74, 81][i], i)
-  }
+  for (const [i, x] of [39, 66, 94, 121].entries()) student(scene, x, [76, 71, 73, 75][i], i)
+  for (const [i, x] of [25, 52, 80, 108, 135].entries()) student(scene, x, [88, 91, 87, 90, 88][i], [1, 2, 3, 0, 2][i])
   return [...sunset(), scene]
 }
 
@@ -352,7 +351,8 @@ function city() {
     scene.box(x, 59, 2, 2, 'v')
     lights.box(x, 51, 2, 2, 'a')
   }
-  for (const [i, x] of [26, 50, 109, 133].entries()) student(scene, x, [79, 82, 81, 78][i], i)
+  for (const [i, x] of [32, 54, 105, 128].entries()) student(scene, x, [74, 77, 76, 73][i], i)
+  for (const [i, x] of [21, 43, 65, 116, 139].entries()) student(scene, x, [92, 88, 91, 90, 88][i], [2, 3, 0, 1, 2][i])
   return [scene, lights]
 }
 

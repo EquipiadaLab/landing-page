@@ -6,26 +6,40 @@
 .people-top, .people-tabs, .people-tabs button, .people-controls { display: flex; align-items: center }
 .people-top { justify-content: space-between; border-bottom: 1px solid #ffffff38; gap: 18px }
 .people-top h2.kicker { margin-bottom: 0; font: 740 13px/1.1 Montserrat, sans-serif; letter-spacing: .12em; white-space: nowrap }
-.people-tabs { gap: clamp(20px, 3.4vw, 58px) }
+.people-tabs {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 920px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.people-tabs::-webkit-scrollbar { display: none }
 .people-tabs button {
   position: relative;
-  gap: 12px;
-  padding: 0 0 22px;
-  margin-top: 22px;
-  font-size: 14px;
+  flex: 1 0 70px;
+  flex-direction: column;
+  scroll-snap-align: center;
+  min-width: 0;
+  gap: 8px;
+  padding: 14px 2px 18px;
+  font-size: 13px;
   font-weight: 670;
   letter-spacing: -.03em;
   color: var(--text-muted);
 }
-.people-tabs button > :nth-child(2) { max-width: 9vw; overflow-wrap: anywhere }
+.people-tabs button:focus-visible { outline-offset: -3px }
+.people-tabs button > :nth-child(2) { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .people-thumb { width: 44px; height: 44px; flex-shrink: 0; overflow: hidden; border-radius: 50%; background: var(--color-primary); filter: grayscale(1); transition: transform .26s, filter .26s }
 .people-thumb > *, .print-image > * { width: 100%; height: 100%; object-fit: cover }
 .people-thumb > svg { transform: scale(1.12) }
 .people-tabs button[aria-selected=true], .people-tabs button:hover { color: var(--color-white) }
 .people-tabs button:is([aria-selected=true],:hover) .people-thumb { filter: none; transform: rotate(-6deg) }
 .people-tabs button:hover .people-thumb { transform: translateY(-4px) rotate(-6deg) }
-.tab-line { position: absolute; height: 4px; bottom: -2px; left: 0; right: 0; background: var(--color-primary) }
-.people-controls { gap: 9px }
+.tab-line { position: absolute; height: 4px; bottom: 0; left: 8%; right: 8%; background: var(--color-primary) }
+.people-controls { gap: 9px; flex: none }
 .people-controls span { font-variant-numeric: tabular-nums; font-weight: 650; font-size: 13px; margin-right: 12px }
 .profile {
   display: grid;
@@ -126,7 +140,7 @@
 .group-photo {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: minmax(0, 1fr);
   background: var(--color-black);
   padding: 1.3cqw;
@@ -139,9 +153,6 @@
   animation: develop .35s ease-out backwards;
 }
 .group-photo span:nth-child(even) { background: var(--color-white) }
-.group-photo span:nth-child(2) { animation-delay: .09s }
-.group-photo span:nth-child(3) { order: 1; animation-delay: .27s }
-.group-photo span:nth-child(4) { animation-delay: .18s }
 .group-photo span > * { width: 100%; height: 100%; object-fit: cover }
 .group-photo span::after {
   content: "";
@@ -152,17 +163,17 @@
 .group-photo b {
   position: absolute;
   z-index: 1;
-  top: 49%;
+  top: 66%;
   left: 50%;
   translate: -50% -50%;
   rotate: -6deg;
   padding: .1em .4em;
   color: var(--color-white);
   background: var(--color-black);
-  font: 400 7cqw/1 'Lilita One', sans-serif;
+  font: 400 4.8cqw/1 'Lilita One', sans-serif;
   letter-spacing: .015em;
   box-shadow: 1cqw 1cqw 0 var(--color-primary);
-  animation: poster-title .32s .44s cubic-bezier(.24, 1.7, .5, 1) backwards;
+  animation: poster-title .32s .63s cubic-bezier(.24, 1.7, .5, 1) backwards;
 }
 @keyframes develop { from { opacity: .08; scale: .84 } }
 @keyframes poster-title { from { opacity: 0; scale: 1.7; rotate: 8deg } }
@@ -185,8 +196,13 @@
 .contribution { margin-top: 28px; border-top: 1px solid #fff3; padding-top: 22px }
 .profile-copy a { font-weight: 720; display: inline-flex; align-items: center; gap: 8px; transition: color .24s }
 .profile-copy a svg { transition: transform .24s; color: var(--color-primary) }
-.profile-copy a:hover { color: #ff6969 }
-.profile-copy a:hover svg { transform: translate(2px,-2px) }
+.profile-copy a[href]:is(:hover, :focus-visible) { color: #ff6969 }
+.profile-copy a[href]:is(:hover, :focus-visible) svg:last-child { transform: translate(2px,-2px) }
+.profile-socials { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2vw, 28px); margin: -14px 0 12px }
+.profile-socials a { min-height: 44px; gap: 6px; font-size: 13px }
+.profile-socials a svg:first-child { color: inherit }
+.profile-socials a[aria-disabled] { color: var(--text-muted); cursor: default }
+.profile-socials a[aria-disabled] svg:last-child { color: inherit; opacity: .8 }
 .contribution p { font-size: clamp(14px, 1.09vw, 17px); margin-top: 8px; max-width: 52ch }
 .profile-projects { display: grid; gap: 10px; justify-items: start }
 .profile-projects span { color: var(--text-muted); font-size: 14px }
@@ -194,27 +210,23 @@
 .profile-projects svg { flex: none }
 .external { margin-top: 22px; font-size: 14px }
 @media (max-width: 1140px) {
-  .people-tabs { gap: 22px }
-  .people-tabs button { font-size: 13px; gap: 8px }
+  .people-tabs button { font-size: 12px; flex-basis: 64px }
   .people-thumb { width: 38px; height: 38px }
-  .people-controls span { display: none }
   .profile { grid-template-columns: 44% 50% }
   .profile-photo { width: 84% }
 }
-@media (max-width: 930px) {
-  .people-tabs button > :nth-child(2) { display: none }
-  .people-thumb { width: 52px; height: 52px }
-  .people-tabs button { padding-bottom: 14px; margin-top: 14px }
-  .people-controls span { display: block }
+@media (max-width: 1020px) {
+  .people-top { flex-wrap: wrap; row-gap: 0; border: 0 }
+  .people-tabs { order: 1; flex-basis: 100%; border-bottom: 1px solid #fff3 }
+  .people-tabs button { flex-basis: 73px; padding-bottom: 14px }
+  .people-thumb { width: 44px; height: 44px }
   .profile-copy ul { gap: 6px 10px }
   .profile-copy li { font-size: 12px }
   .profile-copy li + li::before { margin-right: 10px }
+  .profile-socials a { gap: 4px; font-size: 12px }
 }
 @media (max-width: 760px) {
-  .people-top { flex-wrap: wrap; row-gap: 0; border: 0 }
-  .people-tabs { order: 1; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; border-bottom: 1px solid #fff3 }
-  .people-tabs button { display: grid; justify-items: center; gap: 7px; font-size: 12px }
-  .people-tabs button > :nth-child(2) { display: block; max-width: 20vw; white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+  .people-tabs button { flex-basis: clamp(72px, 20vw, 86px); gap: 7px }
   .people-thumb { width: 40px; height: 40px }
   .people-top h2.kicker { font-size: 11px }
   .people-controls { gap: 8px }
@@ -230,4 +242,8 @@
   .following-profile span { color: var(--text-muted); margin-right: auto; white-space: nowrap }
   .following-profile b { text-align: right; overflow-wrap: anywhere }
   .following-profile svg { flex-shrink: 0; color: var(--color-primary) }
+}
+@media (max-width: 360px) {
+  .profile-socials { column-gap: 10px }
+  .profile-socials a svg:first-child { width: 16px }
 }

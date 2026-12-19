@@ -34,19 +34,19 @@ export const memories: Chapter[] = [
   {
     id: 'escola', period: '2022 – 2023', label: 'A escola', tape: '2º ano',
     heading: 'Tudo começou', accent: 'na escola.',
-    intro: 'Nós quatro nos conhecemos no segundo ano do ensino médio. A primeira fase que criamos juntos coube no verso de uma prova.',
+    intro: 'Nós nos conhecemos no segundo ano do ensino médio. A primeira fase que criamos juntos coube no verso de uma prova.',
     channel: 'school',
-    scene: 'Quatro amigos com mochilas em frente à escola no fim da tarde.',
+    scene: 'Uma turma de amigos com mochilas em frente à escola no fim da tarde.',
     moments: [
       {
         date: '2022 · Segundo ano',
         title: 'A mesa do fundo',
         story: [
-          'No começo, a gente só se conhecia de vista. Dois de nós sentavam perto da janela, um chegava sempre em cima do sinal e o outro tinha uma extensão na mochila. Foi por causa de uma tomada que os quatro acabaram na mesma mesa, no fundo da sala de informática.',
+          'No começo, a gente só se conhecia de vista. Tinha gente que sentava perto da janela, gente que chegava em cima do sinal e alguém que sempre carregava uma extensão na mochila. Foi por causa de uma tomada que a turma acabou na mesma mesa, no fundo da sala de informática.',
           'O trabalho daquele dia ficou pronto cedo. Sobrou tempo para uma discussão sobre qual era a fase mais difícil de um jogo que todos conheciam. No intervalo seguinte, a gente ainda estava discutindo. Quando percebemos, já guardávamos lugar uns para os outros na cantina.',
         ],
         photos: [
-          { src: '', caption: 'Nós quatro depois da aula', illustration: 'school' },
+          { src: '', caption: 'A turma depois da aula', illustration: 'school' },
           { src: '', caption: 'A mesa do fundo' },
           { src: '', caption: 'Hora do intervalo' },
         ],
@@ -69,16 +69,16 @@ export const memories: Chapter[] = [
   {
     id: 'caminhos', period: '2024 – 2025', label: 'A profissão', tape: 'Novos rumos',
     heading: 'Caminhos', accent: 'cruzados.',
-    intro: 'A turma se dividiu entre faculdades e trabalho. Ninguém seguiu sozinho e, por caminhos diferentes, os quatro escolheram a mesma profissão.',
+    intro: 'A turma se dividiu entre faculdades e trabalho. Ninguém seguiu sozinho e, por caminhos diferentes, todos escolheram a mesma profissão.',
     channel: 'city',
     scene: 'Caminhos pela cidade entre a faculdade e o trabalho.',
     moments: [
       {
         date: '2024 · Depois da escola',
-        title: 'Quatro horários',
+        title: 'Horários cruzados',
         story: [
-          'Em fevereiro, alguém mandou uma foto do horário das aulas no grupo. Vieram mais três imagens, incluindo uma escala de trabalho. Pela primeira vez em dois anos, era difícil encontrar uma tarde livre em comum.',
-          'Mesmo assim, a gente continuou se encontrando em pequenos grupos. Alguns foram juntos para a faculdade, outros passaram a dividir o trajeto até o trabalho. Sempre tinha alguém por perto para revisar um código, emprestar o carregador ou esperar o ônibus junto. Aos poucos, os assuntos das aulas e do expediente foram ficando parecidos. Nós quatro tínhamos escolhido desenvolver software.',
+          'Em fevereiro, alguém mandou uma foto do horário das aulas no grupo. Vieram fotos de outras turmas e até uma escala de trabalho. Pela primeira vez em dois anos, era difícil encontrar uma tarde livre em comum.',
+          'Mesmo assim, a gente continuou se encontrando em pequenos grupos. Alguns foram juntos para a faculdade, outros passaram a dividir o trajeto até o trabalho. Sempre tinha alguém por perto para revisar um código, emprestar o carregador ou esperar o ônibus junto. Aos poucos, os assuntos das aulas e do expediente foram ficando parecidos. Todos nós tínhamos escolhido desenvolver software.',
         ],
         photos: [
           { src: '', caption: 'O reencontro de sábado', illustration: 'city' },
@@ -117,7 +117,7 @@ export const memories: Chapter[] = [
         ],
         photos: [
           { src: '', caption: 'Nossa bancada na BBTS', illustration: 'workbench' },
-          { src: '', caption: 'Os quatro crachás' },
+          { src: '', caption: 'Nossos crachás' },
           { src: '', caption: 'Esboço do Pent.IA' },
         ],
       },
@@ -139,7 +139,7 @@ export const memories: Chapter[] = [
   {
     id: 'estudio', period: 'Hoje', label: 'O estúdio', tape: 'Equipiada',
     heading: 'Somos a', accent: 'Equipiada.',
-    intro: 'Depois da vitória, decidimos dar continuidade ao grupo. Hoje criamos jogos, aplicativos e experiências interativas como um estúdio independente.',
+    intro: 'Depois da vitória, decidimos dar continuidade ao grupo. Hoje somos nove pessoas criando jogos, aplicativos e experiências interativas em um estúdio independente.',
     channel: 'studio',
     scene: 'O mascote da Equipiada e os instrumentos de criação do estúdio.',
     moments: [
@@ -147,8 +147,8 @@ export const memories: Chapter[] = [
         date: '2026 · Depois da vitória',
         title: 'A primeira reunião',
         story: [
-          'Na semana seguinte ao hackathon, nos encontramos com os mesmos quatro computadores e uma mesa bem menor. Dessa vez, ninguém tinha trazido um desafio pronto. Cada um escreveu em um papel o que gostaria de fazer com o grupo se pudesse reservar uma noite por semana.',
-          'Dois papéis falavam de jogos. Um propunha guardar em um só lugar tudo o que a gente já tinha jogado. O último dizia “terminar alguma das coisas que a gente começa”. Foi nessa noite que decidimos levar a Equipiada adiante como estúdio. Saímos com um calendário, uma pasta compartilhada e a chave da sala que tínhamos esquecido de devolver.',
+          'Na semana seguinte ao hackathon, nos encontramos com os mesmos computadores e uma mesa bem menor. Dessa vez, ninguém tinha trazido um desafio pronto. Cada um escreveu em um papel o que gostaria de fazer com o grupo se pudesse reservar uma noite por semana.',
+          'Vários papéis falavam de jogos. Um propunha guardar em um só lugar tudo o que a gente já tinha jogado. O último dizia “terminar alguma das coisas que a gente começa”. Foi nessa noite que decidimos levar a Equipiada adiante como estúdio. Saímos com um calendário, uma pasta compartilhada e a chave da sala que tínhamos esquecido de devolver.',
         ],
         photos: [
           { src: '', caption: 'A primeira noite de estúdio', illustration: 'studio' },
@@ -160,13 +160,13 @@ export const memories: Chapter[] = [
         date: 'Hoje · Equipiada Interactive',
         title: 'De mão em mão',
         story: [
-          'Na última rodada de testes de H.E.R.M.E.S., passamos o teclado de mão em mão. Um de nós atravessou o primeiro setor quase sem sair do canto da tela. Os outros três puxaram as cadeiras para ver como ele tinha feito. Por alguns minutos, estávamos de volta àquela mesa da escola.',
-          'Essa curiosidade também guia o que criamos fora dos jogos. No Game LoGG, por exemplo, passamos uma noite comparando as notas que cada um daria à trilha sonora de um mesmo título. Cerca de quatro anos depois de nos conhecermos, ainda guardamos lugar para os quatro. E a borracha continua na gaveta.',
+          'Na última rodada de testes de H.E.R.M.E.S., passamos o teclado de mão em mão. Um de nós atravessou o primeiro setor quase sem sair do canto da tela. O resto da equipe puxou as cadeiras para ver como ele tinha feito. Por alguns minutos, estávamos de volta àquela mesa da escola.',
+          'Essa curiosidade também guia o que criamos fora dos jogos. No Game LoGG, por exemplo, passamos uma noite comparando as notas que cada um daria à trilha sonora de um mesmo título. Cerca de quatro anos depois de nos conhecermos, a mesa da Equipiada tem nove lugares. E a borracha continua na gaveta.',
         ],
         photos: [
           { src: '', caption: 'Teste de voo da nave de Lara', illustration: 'flight' },
           { src: '', caption: 'Nosso Game LoGG' },
-          { src: '', caption: 'Os quatro, hoje' },
+          { src: '', caption: 'Nós nove, hoje' },
         ],
       },
     ],

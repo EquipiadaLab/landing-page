@@ -2,16 +2,41 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { projetos } from '../src/projects.ts'
-import { processSteps, redesEVitrines } from '../src/content.ts'
+import { processSteps, redesEVitrines, team } from '../src/content.ts'
 import { memories } from '../src/chronicle/chapters.ts'
 
-test('process steps point to real project cards and secrets stay outside the portfolio', () => {
+test('process steps have descriptions, optional links point to projects and secrets stay outside the portfolio', () => {
   const ids = new Set(projetos.map(p => 'projeto-' + p.id))
   assert.equal(ids.size, projetos.length)
-  for (const step of processSteps) assert.ok(ids.has(step.link), step.link)
+  for (const step of processSteps) {
+    assert.ok(step.title.trim() && step.text.trim())
+    if (step.link !== undefined) assert.ok(ids.has(step.link), step.link)
+  }
   for (const old of ['laboratorio', 'projeto-memory', 'projeto-beat', 'projeto-orbit']) {
     assert.ok(!ids.has(old))
     assert.ok(!redesEVitrines.some(channel => channel.url === '#' + old))
+  }
+})
+
+test('all nine team profiles have bios, skills and valid local portraits or placeholders', () => {
+  assert.equal(team.length, 9)
+  for (const { name, role, bio, skills, photo } of team) {
+    assert.ok(name.trim() && role.trim() && bio.trim())
+    assert.ok(skills.length && skills.every(skill => skill.trim()), name)
+    if (photo.startsWith('./')) assert.ok(existsSync(new URL('../public/' + photo, import.meta.url)), photo)
+  }
+  for (const { equipe } of projetos) {
+    for (const index of equipe ?? []) assert.ok(team[index], 'Invalid member index ' + index)
+  }
+})
+
+test('each member can independently show, hide or link their social profiles', () => {
+  assert.equal(new Set(team.map(member => member.socials)).size, team.length)
+  for (const { name, socials } of team) {
+    for (const network of ['github', 'linkedin', 'instagram']) {
+      const url = socials[network].trim()
+      if (url && url !== '#') assert.equal(new URL(url).protocol, 'https:', name + ' · ' + network)
+    }
   }
 })
 

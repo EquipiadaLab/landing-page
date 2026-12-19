@@ -54,7 +54,7 @@ export const historyChapters = [
   },
   {
     title: 'Caminhos que se cruzam',
-    text: 'Depois da escola, alguns de nós foram para a faculdade juntos. Outros passaram a trabalhar lado a lado. Ninguém ficou sozinho. E os quatro acabaram escolhendo a mesma profissão.',
+    text: 'Depois da escola, alguns de nós foram para a faculdade juntos. Outros passaram a trabalhar lado a lado. Ninguém ficou sozinho. E acabamos escolhendo a mesma profissão.',
   },
   {
     title: 'A vitória no hackathon',
@@ -87,6 +87,7 @@ interface Member {
   name: string
   role: string
   photo: string
+  socials: { github: string; linkedin: string; instagram: string }
   bio: string
   skills: string[]
   contribution?: string
@@ -95,11 +96,13 @@ interface Member {
 
 // Perfis de exemplo. Substitua os textos e indique a foto em ./equipe/nome.webp.
 // Deixe photo vazio para usar o retrato vetorial. link aceita uma URL de portfólio.
+// Em socials, troque '#' pela URL completa de cada perfil ou use '' para ocultar a rede.
 export const team: Member[] = [
   {
     name: 'Rober',
     role: 'Game design',
     photo: './equipe/rober.webp',
+    socials: { github: '#', linkedin: '#', instagram: '#' },
     bio: 'Sou o faz tudo do estúdio. Gosto de pensar em como cada detalhe da experiência vai afetar quem joga. Cada decisão de design é uma oportunidade de criar algo divertido e memorável.',
     skills: ['Desenvolvedor', 'Ilustrador', 'Designer'],
     contribution: 'Crio protótipos, desenho personagens e defino a identidade visual. Também escrevo o código que faz a experiência funcionar, do movimento de um botão ao comportamento de um inimigo.',
@@ -108,6 +111,7 @@ export const team: Member[] = [
     name: 'Player 02',
     role: 'Programação',
     photo: '',
+    socials: { github: '#', linkedin: '#', instagram: '#' },
     bio: 'Escrevo o código por trás das interações. Gosto de transformar uma ideia desenhada no caderno em algo que responde bem ao mouse, ao toque e ao teclado.',
     skills: ['Desenvolvimento web', 'SVG', 'Animação'],
     contribution: 'Monto protótipos que a equipe consegue testar e ajustar, do tempo de resposta de um botão ao movimento de um personagem.',
@@ -116,6 +120,7 @@ export const team: Member[] = [
     name: 'Player 03',
     role: 'Arte e animação',
     photo: '',
+    socials: { github: '#', linkedin: '#', instagram: '#' },
     bio: 'Desenho personagens e penso em como eles se movem. Antes de escolher as cores, testo a silhueta. Se a pose funciona toda em preto, já tenho por onde começar.',
     skills: ['Ilustração', 'Identidade visual', 'Motion design'],
     contribution: 'Experimento poses e expressões em esboços rápidos. Depois, ajusto o ritmo da animação para cada gesto ficar legível até em uma tela pequena.',
@@ -124,9 +129,55 @@ export const team: Member[] = [
     name: 'Player 04',
     role: 'Design de som',
     photo: '',
+    socials: { github: '#', linkedin: '#', instagram: '#' },
     bio: 'Crio ritmos, timbres e pequenos sons de interface. Testo cada detalhe em repetição, porque um clique agradável na primeira vez precisa continuar assim na centésima.',
     skills: ['Composição', 'Síntese', 'Áudio interativo'],
     contribution: 'Crio sons para orientar quem joga. Uma nota curta pode confirmar uma escolha, indicar um erro ou avisar que algo está por perto.',
+  },
+  {
+    name: 'Player 05',
+    role: 'Cibersegurança',
+    photo: '',
+    socials: { github: '#', linkedin: '#', instagram: '#' },
+    bio: 'Cuido da segurança das aplicações. Gosto de acompanhar o caminho de um dado desde o formulário até o banco e entender quem precisa ter acesso a ele.',
+    skills: ['Segurança web', 'Privacidade', 'Revisão de código'],
+    contribution: 'Reviso as permissões de cada funcionalidade com quem a desenvolveu. Depois, criamos testes para garantir que os dados de cada pessoa fiquem protegidos.',
+  },
+  {
+    name: 'Player 06',
+    role: 'Design de interfaces',
+    photo: '',
+    socials: { github: '#', linkedin: '#', instagram: '#' },
+    bio: 'Desenho as telas e os caminhos entre elas. Presto atenção nos momentos em que alguém para, volta ou procura uma pista para saber o que fazer.',
+    skills: ['UI/UX', 'Acessibilidade', 'Prototipagem'],
+    contribution: 'Monto uma versão navegável da interface e observo como as pessoas usam o teclado, o mouse e a tela de toque. Essas sessões orientam a próxima rodada de ajustes.',
+  },
+  {
+    name: 'Player 07',
+    role: 'Desenvolvimento de software',
+    photo: '',
+    socials: { github: '#', linkedin: '#', instagram: '#' },
+    bio: 'Trabalho com os serviços que conectam nossos aplicativos. Gosto de pensar em como manter o progresso de uma pessoa quando ela muda de aparelho ou perde a conexão.',
+    skills: ['APIs', 'Banco de dados', 'Integrações'],
+    contribution: 'Começo pela informação que a tela precisa mostrar. A partir daí, defino como guardar os dados e como a aplicação deve responder quando alguma coisa falha.',
+  },
+  {
+    name: 'Player 08',
+    role: 'Arte 3D',
+    photo: '',
+    socials: { github: '#', linkedin: '#', instagram: '#' },
+    bio: 'Modelo personagens, objetos e cenários. Gosto do desafio de dar personalidade a uma forma simples com poucos polígonos, uma boa silhueta e uma textura pequena.',
+    skills: ['Modelagem', 'Texturização', 'Iluminação'],
+    contribution: 'Testo os modelos na câmera que vai aparecer no jogo. Assim dá para decidir quais detalhes merecem mais geometria e quais funcionam melhor na textura.',
+  },
+  {
+    name: 'Player 09',
+    role: 'Produção e testes',
+    photo: '',
+    socials: { github: '#', linkedin: '#', instagram: '#' },
+    bio: 'Organizo as entregas e acompanho as sessões de teste. Minha parte favorita é descobrir o que acontece quando alguém experimenta uma sequência que ninguém da equipe previu.',
+    skills: ['Produção', 'QA', 'Testes de usabilidade'],
+    contribution: 'Registro as condições de cada teste e os passos para reproduzir um problema. Com a equipe, defino o que precisa ser corrigido e volto à mesma cena na próxima versão.',
   },
 ]
 

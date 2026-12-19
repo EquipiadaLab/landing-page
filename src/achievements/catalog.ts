@@ -37,8 +37,8 @@ export const awards = {
     earned: 'As três cartas chegaram ao destino por correio aéreo.',
   },
   squad: {
-    bit: 128, title: 'Quarteto fantástico', target: 'equipe',
-    clue: 'Passe pelos quatro perfis da equipe para reunir o elenco.',
+    bit: 128, title: 'A Sociedade dos Nove', target: 'equipe',
+    clue: 'Conheça os nove integrantes na mesma visita para revelar a foto da equipe.',
     earned: 'Você liberou a foto coletiva na seção da equipe.',
   },
   timeline: {

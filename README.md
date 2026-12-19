@@ -26,7 +26,7 @@ Edite [chapters.ts](src/chronicle/chapters.ts). Os anos escolares são aproximad
 - Cada momento tem três molduras. A primeira é maior. Coloque os arquivos em [public/historia](public/historia) e preencha a entrada correspondente em `photos`. Use `caption` para a legenda e `alt` para descrever a imagem.
 
 ```ts
-{ src: './historia/escola.webp', caption: 'Depois da aula', alt: 'Os quatro amigos com as mochilas na saída da escola' }
+{ src: './historia/escola.webp', caption: 'Depois da aula', alt: 'A turma com as mochilas na saída da escola' }
 ```
 
 Com `src` vazio ou arquivo indisponível, a moldura mostra a [ilustração em pixel art](src/chronicle/Scenes.tsx) de `illustration` ou o ícone de câmera. A miniatura preenche a moldura e a ampliação mostra a foto inteira. O álbum reúne todas as fotos da fita, na ordem de leitura. Use as setas ou deslize para avançar e pressione Esc para fechar.
@@ -82,14 +82,14 @@ Em `redesEVitrines`, no arquivo [src/content.ts](src/content.ts), substitua o `#
 
 ## Personalização
 
-Edite [src/content.ts](src/content.ts) para personalizar a apresentação da equipe. Os nomes, as funções, as biografias e as contribuições individuais continuam como exemplos.
+Edite [src/content.ts](src/content.ts) para personalizar a apresentação da equipe. A primeira ficha é a do Rober. Os perfis de Player 02 a Player 09 são exemplos editáveis.
 
 | Seção | Conteúdo editável |
 | --- | --- |
 | O estúdio | `chapters` reúne as três áreas de criação |
 | Processo | `processSteps` relaciona cada etapa a um projeto e ao respectivo objeto |
 | História | `historyChapters` conta sobre a escola, a escolha da profissão e o hackathon de 2026 |
-| Equipe | `team` guarda as quatro fichas individuais |
+| Equipe | `team` guarda as nove fichas individuais |
 | Guia e contato | `contactIdeas` guarda os assuntos e roteiros. `email` define o destinatário |
 
 As três etapas do processo e os três capítulos da história têm cenas correspondentes. Ao mudar a quantidade de etapas, ajuste também os modelos e a seleção de cenas em [src/Story.tsx](src/Story.tsx) e [src/art](src/art).
@@ -101,6 +101,7 @@ Coloque as fotos em [public/equipe](public/equipe). Uma imagem quadrada com o ro
   name: 'Nome da pessoa',
   role: 'Área de atuação',
   photo: './equipe/nome.webp',
+  socials: { github: '#', linkedin: '#', instagram: '#' },
   bio: 'Uma breve apresentação em primeira pessoa.',
   skills: ['Especialidade 1', 'Especialidade 2'],
   contribution: 'Uma prática que faz parte do meu trabalho no estúdio.',
@@ -110,7 +111,9 @@ Coloque as fotos em [public/equipe](public/equipe). Uma imagem quadrada com o ro
 
 Deixe `photo` vazio para usar o avatar vetorial. O campo `link` é opcional. Se usado, o link do portfólio aparece abaixo da contribuição.
 
-Cada perfil tem um endereço direto de acordo com sua posição na lista, de `#equipe-1` a `#equipe-4`. O texto opcional de `contribution` aparece em “Como trabalho” até que a pessoa tenha créditos no portfólio.
+Em `team`, edite `socials` na ficha de cada integrante. Substitua cada `#` pela URL completa do perfil para ativar o link em uma nova aba. O `#` mostra a rede com um relógio e `''` oculta a rede só para essa pessoa.
+
+Cada perfil tem um endereço direto de acordo com sua posição na lista, de `#equipe-1` a `#equipe-9`. O texto opcional de `contribution` aparece em “Como trabalho” até que a pessoa tenha créditos no portfólio.
 
 As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versões originais da logo estão em [logos](logos). O [modelo 3D](src/art/mascot3d.ts) tem [articulações em T-pose](src/art/mascotRig.ts) e [rosto com olhar independente](src/art/mascotHead.ts). Na abertura, o olhar, a inclinação do rosto e o gesto da mão respondem ao cursor. A [câmera](src/art/useFlight.ts) se afasta durante a rolagem até o [portátil](src/art/handheld.ts) em O estúdio. O [acabamento PSX](src/art/psx.ts) é compartilhado pelos modelos.
 
@@ -137,7 +140,7 @@ As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versõe
 5. **Lembrança total** — Na seção Equipe, clique no código de barras de qualquer foto ou use Tab e Enter. Encontre os seis pares em [Memória RAM](src/games/Memory.tsx) para montar um mosaico.
 6. **Assistência técnica** — Em O estúdio, toque no raio à esquerda do portátil para abrir [Curto-circuito](src/games/Circuit.tsx). Gire as peças das três placas até alimentar todos os pontos. Use o mouse, o toque ou as setas e Enter. Reiniciar recupera a disposição inicial da placa atual.
 7. **Aviso de recebimento** — Em Contato, toque no selo no canto superior direito da carta para abrir [Correio aéreo](src/games/Airmail.tsx). Solte as cartas pelo botão, pelo cenário ou pela barra de espaço. Acerte as três caixas em movimento ou paradas. Um erro permite repetir a rota. O recorde é o menor número de envios.
-8. **Quarteto fantástico** — Veja os quatro perfis na mesma visita para revelar a foto de turma. O botão Foto da equipe permite rever o retrato coletivo.
+8. **A Sociedade dos Nove** — Veja os nove perfis na mesma visita para revelar a foto de turma. O botão Foto da equipe permite rever o retrato coletivo.
 9. **Versão do diretor** — Visite os quatro capítulos da linha do tempo.
 10. **Seja gentil, rebobine** — Use Rebobinar para descobrir o que ficou gravado antes da primeira fita.
 

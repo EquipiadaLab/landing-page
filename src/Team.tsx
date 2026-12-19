@@ -1,6 +1,9 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { AnimatePresence, motion, useInView, useReducedMotion, useSpring } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Braces, Camera, Gamepad2, PenTool, UserRound } from 'lucide-react'
+import {
+  ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Box, Braces, Camera, ClipboardCheck, Clock3,
+  Gamepad2, Github, Instagram, Linkedin, PanelsTopLeft, PenTool, Server, ShieldCheck, UserRound,
+} from 'lucide-react'
 import { unlock, useUnlocked } from './achievements'
 import { team } from './content'
 import { projetos } from './projects'
@@ -10,7 +13,13 @@ import Portrait from './art/Portrait'
 import './team.css'
 
 const anchors = team.map((_, i) => 'equipe-' + (i + 1))
-const icons = [Gamepad2, Braces, PenTool, AudioLines]
+const icons = [Gamepad2, Braces, PenTool, AudioLines, ShieldCheck, PanelsTopLeft, Server, Box, ClipboardCheck]
+const networks = [
+  { key: 'github', label: 'GitHub', Icon: Github },
+  { key: 'linkedin', label: 'LinkedIn', Icon: Linkedin },
+  { key: 'instagram', label: 'Instagram', Icon: Instagram },
+] as const
+const number = (n: number) => String(n).padStart(2, '0')
 const spring = { stiffness: 175, damping: 20 }
 const profileIndex = () => anchors.indexOf(location.hash.slice(1))
 
@@ -19,18 +28,44 @@ export function goToMember(index: number) {
   else location.hash = anchors[index]
 }
 
+function MemberSocials({ member }: { member: typeof team[number] }) {
+  const visible = networks.filter(({ key }) => member.socials[key].trim())
+  if (!visible.length) return null
+
+  return (
+    <nav className="profile-socials" aria-label={`Redes de ${member.name}`}>
+      {visible.map(({ key, label, Icon }) => {
+        const url = member.socials[key].trim()
+        const pending = url === '#'
+        const Indicator = pending ? Clock3 : ArrowUpRight
+        return (
+          <a key={key} href={pending ? undefined : url}
+            role={pending ? 'link' : undefined} aria-disabled={pending || undefined}
+            title={pending ? 'Link em breve' : undefined}
+            aria-label={`${label} de ${member.name} (${pending ? 'em breve' : 'abre em outra aba'})`}
+            target={pending ? undefined : '_blank'} rel={pending ? undefined : 'noopener noreferrer'}>
+            <Icon size={18} aria-hidden="true"/>{label}<Indicator size={pending ? 13 : 16} aria-hidden="true"/>
+          </a>
+        )
+      })}
+    </nav>
+  )
+}
+
 function Picture({ index }: { index: number }) {
   const { photo } = team[index]
   const [failed, setFailed] = useState(false)
   return photo && !failed
     ? <img src={photo} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)}/>
-    : <Portrait index={index === 3 ? 1 : index === 1 ? 3 : index}/>
+    : <Portrait index={index}/>
 }
 
 function GroupPhoto() {
   return (
     <div className="group-photo">
-      {team.map((_, index) => <span key={index}><Picture index={index}/></span>)}
+      {team.map((_, index) => (
+        <span key={index} style={{ animationDelay: index * .06 + 's' }}><Picture index={index}/></span>
+      ))}
       <b>EQUIPIADA</b>
     </div>
   )
@@ -108,9 +143,23 @@ export default function Team({ onMemory }: { onMemory: () => void }) {
   const collected = useUnlocked('squad')
   const [photo, setPhoto] = useState<'portrait' | 'developing' | 'group'>('portrait')
   const tabs = useRef<HTMLDivElement>(null)
+  const reduce = useReducedMotion()
   const member = team[active]
   const following = (active + 1) % team.length
   const credits = projetos.filter(item => item.equipe?.includes(active))
+
+  // Swipes, arrows and deep links should move only the row of thumbnails.
+  useEffect(() => {
+    const row = tabs.current!
+    const tab = row.querySelector<HTMLButtonElement>('[aria-selected="true"]')!
+    function center() {
+      if (row.scrollWidth <= row.clientWidth) return
+      row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: reduce ? 'instant' : 'smooth' })
+    }
+    center()
+    window.addEventListener('resize', center)
+    return () => window.removeEventListener('resize', center)
+  }, [active, reduce])
 
   // Count the initial portrait only when it actually comes into view.
   useEffect(() => {
@@ -161,19 +210,19 @@ export default function Team({ onMemory }: { onMemory: () => void }) {
       <div className="shell">
         <div className="people-top">
           <h2 className="kicker" id="team-title"><Burst/>A equipe</h2>
-          <div className="people-tabs" role="tablist" aria-label="Integrantes" ref={tabs} onKeyDown={keys}>
+          <motion.div layoutScroll className="people-tabs" role="tablist" aria-label="Integrantes" ref={tabs} onKeyDown={keys}>
             {team.map((person, i) => (
               <button key={i} role="tab" id={'person-tab-'+i} aria-selected={i === active}
                 tabIndex={i === active ? 0 : -1} aria-controls="profile" onClick={() => change(i)}
-                aria-label={person.name + ', ' + person.role}>
+                aria-label={person.name + ', ' + person.role} title={person.name + ' · ' + person.role}>
                 <span className="people-thumb"><Picture index={i}/></span>
                 <span>{person.name}</span>
                 {i === active && <motion.span className="tab-line" layoutId="member-line" transition={{ type: 'spring', damping: 28, stiffness: 340 }}/>}
               </button>
             ))}
-          </div>
+          </motion.div>
           <div className="people-controls">
-            <span aria-hidden="true">0{active + 1} / 0{team.length}</span>
+            <span aria-hidden="true">{number(active + 1)} / {number(team.length)}</span>
             <button className="circle" aria-label="Integrante anterior" onClick={() => change(active - 1)}><ArrowLeft size={20}/></button>
             <button className="circle" aria-label="Próximo integrante" onClick={() => change(active + 1)}><ArrowRight size={20}/></button>
           </div>
@@ -196,6 +245,7 @@ export default function Team({ onMemory }: { onMemory: () => void }) {
             >
               <div className="discipline">{member.role}</div>
               <h3 className={member.name.length > 14 ? 'long-name' : undefined}>{member.name}<em>.</em></h3>
+              <MemberSocials member={member}/>
               <p>{member.bio}</p>
               <ul>{member.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
               {credits.length ? <div className="contribution profile-projects">
