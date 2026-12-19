@@ -58,7 +58,7 @@ export const historyChapters = [
   },
   {
     title: 'A vitória no hackathon',
-    text: 'Em 2026, vencemos um hackathon. Foi o impulso que faltava para transformar o grupo de amigos em um estúdio independente. Nascia a Equipiada.',
+    text: 'Em 2026, vencemos um hackathon. A vitória nos deu o impulso para fundar a Equipiada Interactive. Hoje, sete de nós fazem parte do estúdio.',
   },
 ]
 
@@ -83,7 +83,14 @@ export const processSteps = [
   },
 ]
 
+export const teamGroups = {
+  interactive: { name: 'Equipiada Interactive', description: 'pessoas no estúdio' },
+  family: { name: 'Equipiada Family', description: 'amigos fora do estúdio' },
+}
+
+export type TeamGroup = keyof typeof teamGroups
 interface Member {
+  group: TeamGroup
   name: string
   role: string
   photo: string
@@ -95,10 +102,12 @@ interface Member {
 }
 
 // Perfis de exemplo. Substitua os textos e indique a foto em ./equipe/nome.webp.
+// Use 'interactive' para a startup ou 'family' para os amigos. Mantenha a ordem para preservar os links.
 // Deixe photo vazio para usar o retrato vetorial. link aceita uma URL de portfólio.
 // Em socials, troque '#' pela URL completa de cada perfil ou use '' para ocultar a rede.
 export const team: Member[] = [
   {
+    group: 'interactive',
     name: 'Rober',
     role: 'Game design',
     photo: './equipe/rober.webp',
@@ -108,6 +117,7 @@ export const team: Member[] = [
     contribution: 'Crio protótipos, desenho personagens e defino a identidade visual. Também escrevo o código que faz a experiência funcionar, do movimento de um botão ao comportamento de um inimigo.',
   },
   {
+    group: 'interactive',
     name: 'Player 02',
     role: 'Programação',
     photo: '',
@@ -117,6 +127,7 @@ export const team: Member[] = [
     contribution: 'Monto protótipos que a equipe consegue testar e ajustar, do tempo de resposta de um botão ao movimento de um personagem.',
   },
   {
+    group: 'interactive',
     name: 'Player 03',
     role: 'Arte e animação',
     photo: '',
@@ -126,6 +137,7 @@ export const team: Member[] = [
     contribution: 'Experimento poses e expressões em esboços rápidos. Depois, ajusto o ritmo da animação para cada gesto ficar legível até em uma tela pequena.',
   },
   {
+    group: 'interactive',
     name: 'Player 04',
     role: 'Design de som',
     photo: '',
@@ -135,6 +147,7 @@ export const team: Member[] = [
     contribution: 'Crio sons para orientar quem joga. Uma nota curta pode confirmar uma escolha, indicar um erro ou avisar que algo está por perto.',
   },
   {
+    group: 'interactive',
     name: 'Player 05',
     role: 'Cibersegurança',
     photo: '',
@@ -144,6 +157,7 @@ export const team: Member[] = [
     contribution: 'Reviso as permissões de cada funcionalidade com quem a desenvolveu. Depois, criamos testes para garantir que os dados de cada pessoa fiquem protegidos.',
   },
   {
+    group: 'interactive',
     name: 'Player 06',
     role: 'Design de interfaces',
     photo: '',
@@ -153,6 +167,7 @@ export const team: Member[] = [
     contribution: 'Monto uma versão navegável da interface e observo como as pessoas usam o teclado, o mouse e a tela de toque. Essas sessões orientam a próxima rodada de ajustes.',
   },
   {
+    group: 'interactive',
     name: 'Player 07',
     role: 'Desenvolvimento de software',
     photo: '',
@@ -162,22 +177,31 @@ export const team: Member[] = [
     contribution: 'Começo pela informação que a tela precisa mostrar. A partir daí, defino como guardar os dados e como a aplicação deve responder quando alguma coisa falha.',
   },
   {
+    group: 'family',
     name: 'Player 08',
     role: 'Arte 3D',
     photo: '',
     socials: { github: '#', linkedin: '#', instagram: '#' },
-    bio: 'Modelo personagens, objetos e cenários. Gosto do desafio de dar personalidade a uma forma simples com poucos polígonos, uma boa silhueta e uma textura pequena.',
-    skills: ['Modelagem', 'Texturização', 'Iluminação'],
-    contribution: 'Testo os modelos na câmera que vai aparecer no jogo. Assim dá para decidir quais detalhes merecem mais geometria e quais funcionam melhor na textura.',
+    bio: 'Na escola, eu desenhava no canto do caderno. Hoje gosto de recriar em 3D os lugares que marcaram a turma. A cantina já ficou pronta. Ainda estamos discutindo onde ficava a nossa mesa.',
+    skills: ['Modelagem', 'Desenho', 'Jogos retrô'],
   },
   {
+    group: 'family',
     name: 'Player 09',
-    role: 'Produção e testes',
+    role: 'Jogos de tabuleiro',
     photo: '',
     socials: { github: '#', linkedin: '#', instagram: '#' },
-    bio: 'Organizo as entregas e acompanho as sessões de teste. Minha parte favorita é descobrir o que acontece quando alguém experimenta uma sequência que ninguém da equipe previu.',
-    skills: ['Produção', 'QA', 'Testes de usabilidade'],
-    contribution: 'Registro as condições de cada teste e os passos para reproduzir um problema. Com a equipe, defino o que precisa ser corrigido e volto à mesma cena na próxima versão.',
+    bio: 'Sou quem leva um jogo de tabuleiro quando a gente se encontra. Começamos com um baralho no intervalo da escola. Hoje a partida dura a noite inteira e quase sempre termina com alguém pedindo revanche.',
+    skills: ['Estratégia', 'RPG', 'Jogos de cartas'],
+  },
+  {
+    group: 'family',
+    name: 'Player 10',
+    role: 'Fotografia',
+    photo: '',
+    socials: { github: '#', linkedin: '#', instagram: '#' },
+    bio: 'Guardo as fotos da turma desde o segundo ano. Gosto das que saem um segundo antes de todo mundo posar. É nelas que ainda dá para lembrar quem fez a piada.',
+    skills: ['Fotografia', 'Cinema', 'Música'],
   },
 ]
 

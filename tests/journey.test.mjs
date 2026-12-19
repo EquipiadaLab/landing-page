@@ -1,163 +1,30 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { advance, inspectionBlend, locate, travelSpeed, traverse } from '../src/art/journeyPath.ts'
-import { createLocomotion } from '../src/art/locomotion.ts'
+import { Box3, Group, Vector3, Quaternion, Euler, OrthographicCamera } from 'three'
 import { makeChain } from '../src/art/mascotRig.ts'
-import { Group, Vector3, Quaternion, Euler } from 'three'
+import { makeHands } from '../src/art/hands3d.ts'
+import { makeMascot } from '../src/art/mascot3d.ts'
+import { paintPoster } from '../src/art/poster.ts'
 
-const from = { act: 'projetos', at: 500, x: 241, y: 900, width: 152, side: -1, before: 100, after: 110 }
-const to = { act: 'processo', at: 1700, x: 1030, y: 2110, width: 196, side: 1, before: 140, after: 110 }
-
-test('the inspection model replaces the travelling mascot even above its stop', () => {
-  assert.equal(inspectionBlend(900, 328, 844), 0)
-  assert.equal(inspectionBlend(242, 328, 844), 1)
-  assert.equal(inspectionBlend(39, 328, 844), 1)
-  const leaving = inspectionBlend(-165, 328, 844)
-  assert.ok(leaving > 0 && leaving < 1)
-  assert.equal(inspectionBlend(-328, 328, 844), 0)
-})
-
-test('the route holds at the artwork and keeps space to travel between close stops', () => {
-  const stops = [from, to]
-  assert.equal(locate(stops, 0).from, from)
-  assert.equal(locate(stops, 600).phase, 0)
-  assert.equal(locate(stops, 1570).phase, 1)
-  assert.equal(locate(stops, 3000).to, to)
-  const close = [from, { ...to, at: 510 }]
-  const mid = locate(close, 505)
-  assert.ok(mid.start < 505 && mid.finish > 505)
-  assert.ok(Math.abs(mid.phase - .5) < .001)
-})
-
-test('the mascot crosses columns in the clear band and stays beside expanded notes', () => {
-  const next = { ...to, at: to.at + 1200, y: to.y + 1200 }
-  const stops = [from, next]
-  const seam = 2480
-  let crossed = false
-  for (let scroll = 500; scroll < next.at; scroll++) {
-    const { phase, start, finish } = locate(stops, scroll)
-    const center = (seam - start - 410) / (finish - start)
-    const point = traverse(from, next, phase, 1280, 80, seam, scroll + 410, center, false)
-    if (point.x > 300 && point.x < 1000) {
-      crossed = true
-      assert.ok(Math.abs(point.y - seam) <= 18)
-    }
-    if (scroll === 1350) {
-      assert.ok(point.x < 80)
-      assert.ok(Math.abs(point.y - scroll - 410) < 1)
-    }
+// Only the face decals require a browser canvas. The camera-facing joints,
+// gloves, sleeves and shoes below are the actual Three.js animation rig.
+function actor() {
+  const face = { head: new Group(), gaze: new Group(), eyes: new Group(), shades: new Group() }
+  const model = makeMascot(face)
+  const joint = name => model.group.getObjectByName(name)
+  const draw = (time, pose) => {
+    model.pose(time, pose)
+    model.group.updateMatrixWorld(true)
   }
-  assert.ok(crossed)
-})
+  return { ...face, group: model.group, draw, joint, left: joint('left.wrist'), right: joint('right.wrist') }
+}
 
-test('long crossings respect size and frame time in either direction without cutting through copy', () => {
-  assert.ok(travelSpeed(48) < travelSpeed(130))
-  for (const dt of [1 / 30, 1 / 60, 1 / 120]) {
-    const path = p => traverse(from, to, p, 1280, 80, 1500, 900 + p * 1200, .5, false)
-    for (const sign of [1, -1]) {
-      let cursor = sign > 0 ? 0 : 1
-      const goal = 1 - cursor
-      for (let elapsed = 0; cursor !== goal && elapsed < 5; elapsed += dt) {
-        const before = path(cursor)
-        const next = advance(cursor, cursor + sign * Math.min(dt * 2, Math.abs(goal - cursor)), dt, path)
-        assert.ok((next - cursor) * sign > 0)
-        const after = path(next)
-        assert.ok(Math.abs(after.x - before.x) <= dt * travelSpeed(before.width))
-        if (after.x > 300 && after.x < 1000) assert.ok(Math.abs(after.y - 1500) <= 12)
-        cursor = next
-      }
-      assert.equal(cursor, goal)
-    }
-  }
-})
-
-test('the last cover exits on the process side instead of recrossing the entire row', () => {
-  const row = { ...from, x: 1030, posters: [{ id: 'a', center: 241 }, { id: 'b', center: 1030 }] }
-  for (let i = 0; i < 100; i++) {
-    const p = i / 100
-    const point = traverse(row, to, p, 1280, 80, 1500, 900 + p * 1200, .5, false)
-    assert.ok(point.x >= row.x)
-    if (p < .24) assert.equal(point.y, row.y)
-  }
-})
-
-test('hovering a moving card and scrolling share one frame of travel', () => {
-  const origin = { x: 65, y: 810, width: 140 }
-  const dt = 1 / 60
-  const offset = dt * travelSpeed(origin.width) * .75
-  const path = at => ({ ...origin, x: origin.x + offset + at })
-  const next = advance(0, 100, dt, path, origin)
-  assert.ok(next > 0)
-  assert.ok(path(next).x - origin.x <= dt * travelSpeed(origin.width))
-})
-
-test('ultra-wide displays keep the mascot near the content margins', () => {
-  const start = { ...from, x: 1000 }
-  const end = { ...to, x: 2200 }
-  const margin = (3200 - 1370) / 2
-  for (let i = 0; i <= 100; i++) {
-    const p = i / 100
-    const point = traverse(start, end, p, 3200, margin, 1500, 900 + p * 1200, .5, false)
-    assert.ok(point.x + point.width / 2 >= margin)
-    assert.ok(point.x - point.width / 2 <= 3200 - margin)
-  }
-})
-
-test('mobile flight is continuous, with room to jump between sections', () => {
-  const a = { ...from, x: 172, width: 100, side: 1 }
-  const b = { ...to, x: 284, width: 120 }
-  let last = a
-  for (let i = 0; i <= 1000; i++) {
-    const p = i / 1000
-    const point = traverse(a, b, p, 390, 21, 1500, 900 + 1200 * p, .5, true)
-    assert.ok(point.x + .5 * point.width <= 390.01)
-    assert.ok(Math.hypot(point.x - last.x, point.y - last.y) < 6)
-    if (i === 500) assert.ok(point.width > 84 && point.x < 300)
-    last = point
-  }
-  assert.deepEqual(last, b)
-})
-
-test('a cartwheel finishes in both directions after scrolling pauses', () => {
-  for (const sign of [-1, 1]) {
-    const step = createLocomotion()
-    const phase = p => sign === 1 ? p : 1 - p
-    step(0, 'projetos', phase(.1), 0, 0)
-    const tick = elapsed => step(.05 + elapsed, 'projetos', phase(.2), 0, 0)
-    tick(0)
-    assert.ok(tick(.11).compression > .6)
-    let last = tick(.22)
-    for (let i = 14; i < 34; i++) {
-      const current = tick(i / 60)
-      assert.ok(Math.abs(current.roll - last.roll) < .18)
-      last = current
-    }
-    const mid = tick(.56)
-    assert.ok(mid.airborne > .99 && sign * mid.roll > 3)
-    let rest
-    for (let i = 34; i < 100; i++) rest = tick(i / 60)
-    assert.ok(Math.abs(rest.roll - sign * 2 * Math.PI) < .001)
-    assert.ok(rest.power < .001 && Math.abs(rest.hop) < .001)
-  }
-})
-
-test('different legs spin around different axes and absorb the landing', () => {
-  for (const [leg, axis] of [['historia', 'pitch'], ['bastidores', 'yaw']]) {
-    const step = createLocomotion()
-    step(0, leg, 0, 0, 0)
-    step(.05, leg, .17, 0, 0)
-    step(.33, leg, .3, 0, 0)
-    assert.ok(Math.abs(step(.61, leg, .5, 0, 0)[axis]) > 2.8)
-    step(.92, leg, .88, 0, 0)
-    step(1.17, leg, .92, 0, 0)
-    assert.ok(step(1.3, leg, 1, 0, 0).compression > .95)
-  }
-})
+const position = joint => joint.getWorldPosition(new Vector3())
+const bounds = part => new Box3().setFromObject(part, true)
 
 test('the T-pose extends horizontally at the shoulders and vertically at the hips', () => {
   for (const side of [-1, 1]) for (const arm of [true, false]) {
     const limb = makeChain('test', side, arm, new Group())
-    const position = joint => joint.getWorldPosition(new Vector3())
     const rest = position(limb.end)
     const axis = arm ? new Vector3(side, 0, 0) : new Vector3(0, -1, 0)
     const length = arm ? 84 : 78
@@ -177,17 +44,168 @@ test('the T-pose extends horizontally at the shoulders and vertically at the hip
   }
 })
 
-test('travel changes the stride while a new row or a suspended tab resets motion', () => {
-  const step = createLocomotion()
-  const idle = step(0, 'projetos', 1, 0, 0)
-  const nextRow = step(.02, 'projetos', 0, 0, 0)
-  assert.equal(nextRow.speed, 0)
-  assert.equal(nextRow.airborne, 0)
-  const hop = step(.04, 'projetos', 0, 1, 1)
-  assert.ok(hop.heading > 0 && hop.power > idle.power && Math.abs(hop.stride) > .1)
-  step(.08, 'projetos', .18, 0, 0)
-  const resumed = step(3, 'projetos', .5, 0, 0)
-  assert.equal(resumed.speed, 0)
-  assert.equal(resumed.power, 0)
-  assert.equal(resumed.airborne, 0)
+test('the cuff centre stays on its wrist and the glove meshes reuse their buffers', () => {
+  const { fist, rock, pose } = makeHands()
+  const surfaces = [...fist.children, ...rock.children]
+  const buffers = surfaces.map(mesh => mesh.geometry.attributes.position)
+  const cuff = new Vector3()
+  for (let i = 0; i <= 20; i++) {
+    pose(i / 20, i / 20)
+    surfaces.forEach((mesh, j) => {
+      const points = mesh.geometry.attributes.position
+      assert.equal(points, buffers[j])
+      assert.ok(points.array.every(Number.isFinite))
+      assert.ok(mesh.geometry.index.array.every(n => n < points.count))
+      cuff.fromBufferAttribute(points, 0)
+      assert.ok(Math.hypot(cuff.x, cuff.z) < 1e-5 && Math.abs(cuff.y) < 15)
+    })
+  }
+})
+
+test('the rock sign has two distinct fingertips above the knuckles, the fist has none', () => {
+  const { fist, rock, pose } = makeHands()
+  for (const spread of [0, .5, 1]) {
+    pose(1, spread)
+    assert.ok(bounds(fist).max.y < 90)
+    const tips = []
+    const points = rock.children[0].geometry.attributes.position
+    for (let i = 0; i < points.count; i++) if (points.getY(i) > 96) tips.push(points.getX(i))
+    assert.ok(tips.some(x => x < -30) && tips.some(x => x > 30))
+    assert.ok(tips.every(x => Math.abs(x) > 22))
+  }
+})
+
+test('breathing leaves the glove buffers alone and a salute updates only the raised hand', () => {
+  const { draw, left, right } = actor()
+  const versions = hand => hand.children.map(mesh => mesh.geometry.attributes.position.version)
+  draw(0)
+  const fist = versions(left), sign = versions(right)
+  draw(1)
+  assert.deepEqual(versions(left), fist)
+  assert.deepEqual(versions(right), sign)
+  draw(1, { salute: 1 })
+  assert.deepEqual(versions(left), fist)
+  assert.ok(versions(right).every((v, i) => v > sign[i]))
+})
+
+test('without WebGL the PSX poster retains both white fingertips and the space between them', () => {
+  const { rock, pose } = makeHands()
+  pose(1)
+  // Two model units per pixel, as in the close-up. Sample above the curled fingers.
+  const camera = new OrthographicCamera(-70, 70, 135, -19, 1, 900)
+  camera.position.z = 450
+  let pixels
+  const context = {
+    createImageData: (w, h) => ({ data: new Uint8ClampedArray(4 * w * h) }),
+    putImageData: image => { pixels = image.data },
+  }
+  const width = 70, height = 77
+  paintPoster({ width, height, getContext: () => context }, rock, camera)
+  for (let row = 16; row < 21; row++) {
+    const offset = row * width * 4
+    const strip = x => offset + x * 4
+    assert.ok(pixels[strip(15)] > 150 && pixels[strip(55)] > 150)
+    assert.equal(pixels[strip(35) + 3], 0)
+  }
+})
+
+test('both palms open symmetrically and point down in the reference pose', () => {
+  const { left, right, draw } = actor()
+  draw(2, { bind: 1, display: true })
+  for (const [wrist, sign] of [[left, -1], [right, 1]]) {
+    const q = wrist.getWorldQuaternion(new Quaternion())
+    assert.ok(new Vector3(0, 1, 0).applyQuaternion(q).x * sign > .999)
+    assert.ok(new Vector3(0, 0, 1).applyQuaternion(q).y < -.999)
+    const box = bounds(wrist)
+    assert.ok(box.max.x - box.min.x > 140)
+  }
+  assert.ok(Math.abs(bounds(left).min.x + bounds(right).max.x) < .001)
+})
+
+test('the hero salute lifts the wrist, and its fingers open after the gesture starts', () => {
+  const { draw, right, left } = actor()
+  draw(0)
+  const hand = position(right)
+  const closed = bounds(left)
+  const raised = bounds(right)
+  draw(0, { salute: .1 })
+  assert.ok(position(right).y < hand.y)
+  draw(0, { salute: 1 })
+  assert.ok(position(right).y > hand.y + 14)
+  assert.ok(bounds(right).max.y > raised.max.y)
+  draw(0)
+  assert.ok(bounds(left).equals(closed) && bounds(right).equals(raised))
+})
+
+test('the hands return smoothly to the same pose when the T-pose transition reverses', () => {
+  const { draw, left, right } = actor()
+  const path = []
+  for (let i = 0; i <= 120; i++) {
+    const frame = Math.min(i, 120 - i)
+    draw(.3, { display: true, bind: frame / 60 })
+    const points = [left, right].map(w => bounds(w).getCenter(new Vector3()))
+    if (i > 0) points.forEach((p, j) => assert.ok(p.distanceTo(path[i - 1][j]) < 7))
+    if (frame !== i) points.forEach((p, j) => assert.ok(p.distanceTo(path[frame][j]) < 1e-5))
+    path.push(points)
+  }
+})
+
+test('neither glove covers the smile or eyes, even at the extremes of the pointer', () => {
+  const { draw, head, left, right } = actor()
+  const landmarks = [[-104,0], [-90,-33], [-72,-58], [-50,-82], [0,-95], [43,-85], [75,-60], [100,0], [-84,50], [71,50]]
+  const v = new Vector3()
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const salute of [0, .5, 1]) {
+    draw(1.2, { x, y, salute })
+    const face = landmarks.map(([a,b]) => head.localToWorld(new Vector3(a,b,77)))
+    for (const hand of [left,right]) for (const mesh of hand.children) {
+      const points = mesh.geometry.attributes.position
+      for (let i = 0; i < points.count; i++) {
+        v.fromBufferAttribute(points, i).applyMatrix4(mesh.matrixWorld)
+        for (const point of face) {
+          if (v.z < point.z) continue
+          assert.ok((v.x - point.x) ** 2 + (v.y - point.y) ** 2 > 8 ** 2)
+        }
+      }
+    }
+  }
+})
+
+test('scroll only cues a nod and a glance down, without a long trip or a spin', () => {
+  const { draw, group, head, gaze } = actor()
+  draw(0)
+  const start = group.position.clone()
+  const pitch = head.rotation.x
+  const look = gaze.position.y
+  for (let i = 0; i <= 20; i++) {
+    draw(0, { scroll: i / 20 })
+    assert.equal(group.position.x, start.x)
+    assert.ok(group.position.distanceTo(start) <= 8)
+    assert.ok(Math.abs(group.rotation.z) < .05)
+  }
+  assert.ok(head.rotation.x > pitch && gaze.position.y < look)
+})
+
+test('arms stay inside the close-up and shoes below the marquee while idling or gesturing', () => {
+  const { draw, left, right, joint } = actor()
+  for (let i = 0; i < 16; i++) for (const salute of [0, .5, 1]) {
+    const a = Math.PI * i / 8
+    draw(i / 4, { x: Math.sin(a), y: Math.cos(a), salute })
+    // 720 world units per portrait width before camera zoom. The lower
+    // crop can be at most 47.5% of a portrait width under the optical axis.
+    assert.ok(bounds(left).min.x > -230 && bounds(right).max.x < 244)
+    for (const foot of ['left.ankle','right.ankle']) {
+      const distance = 105 - bounds(joint(foot)).max.y
+      assert.ok(distance * 1.6 / 720 > .475)
+    }
+  }
+})
+
+test('rockstar mode swaps eyes for sunglasses without disturbing the pose', () => {
+  const { draw, shades, eyes, right } = actor()
+  draw(1)
+  const hand = position(right)
+  assert.ok(eyes.visible && !shades.visible)
+  draw(1, { shades: true })
+  assert.ok(shades.visible && !eyes.visible)
+  assert.ok(hand.distanceTo(position(right)) < 1e-5)
 })

@@ -1,10 +1,10 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { Brand, Burst, Heart } from './Brand'
-
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CollectionButton } from './achievements'
 import Mascot from './art/Mascot'
+import { Brand, Burst, Heart } from './Brand'
+import { Sound } from './rockstar/show'
 
 const nav = [
   ['inicio', 'Início'],
@@ -14,15 +14,6 @@ const nav = [
   ['bastidores', 'Bastidores'],
   ['equipe', 'Equipe'],
 ]
-
-export function Sound({ sound, toggle }: { sound: boolean; toggle: () => void }) {
-  const label = sound ? 'Desativar som' : 'Ativar som'
-  return (
-    <button type="button" className={'sound circle ' + (sound ? 'on' : '')} aria-pressed={sound} aria-label={label} title={label} onClick={toggle}>
-      {[5, 12, 18, 9, 14, 5].map((height, i) => <span key={i} style={{ height, animationDelay: `-${i * 0.17}s` }}/>)}
-    </button>
-  )
-}
 
 interface HeaderProps {
   sound: boolean
@@ -125,12 +116,13 @@ const entry = (delay: number) => ({
 })
 
 interface HeroProps {
+  controls: ReactNode
   lives: number
   onHeart: () => void
   onPlay: () => void
 }
 
-export function Hero({ lives, onHeart, onPlay }: HeroProps) {
+export function Hero({ lives, onHeart, onPlay, controls }: HeroProps) {
   return (
     <section id="inicio" aria-labelledby="hero-title" className="hero">
       <div className="hero-grid shell">
@@ -139,12 +131,12 @@ export function Hero({ lives, onHeart, onPlay }: HeroProps) {
             <button className="hearts" onClick={onHeart} aria-label={`Vidas extras, ${lives} de 3`}>
               {[0, 1, 2].map(i => <Heart empty={i >= lives} key={i}/>)}
             </button>
-            Estúdio independente
+            {controls || 'Estúdio independente'}
           </motion.div>
           <h1 id="hero-title">
             <motion.span {...entry(.04)}>Diversão é</motion.span>{' '}
             <motion.span {...entry(.11)}>Coisa <em>séria.<svg aria-hidden="true" viewBox="0 0 256 30" preserveAspectRatio="none">
-              <motion.path d="M4 22Q106 -2 250 9Q116 9 27 26Q99 10 212 22" stroke="#ff3838" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" initial={{pathLength: 0}} animate={{pathLength: 1}} transition={{delay: .4, duration: .55}}/>
+              <motion.path d="M4 22Q106 -2 250 9Q116 9 27 26Q99 10 212 22" stroke="#9747FF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" initial={{pathLength: 0}} animate={{pathLength: 1}} transition={{delay: .4, duration: .55}}/>
             </svg></em></motion.span>
           </h1>
           <motion.p {...entry(.18)}>Somos a <strong>Equipiada</strong>. Criamos experiências interativas que misturam arte e código.</motion.p>
@@ -159,7 +151,7 @@ export function Hero({ lives, onHeart, onPlay }: HeroProps) {
             <a href="#historia" className="story-link">Nossa história <ArrowDown size={18} strokeWidth={2.4}/></a>
           </motion.div>
         </div>
-        <Mascot onPlay={onPlay}/>
+        <Mascot onPlay={onPlay} rock={Boolean(controls)}/>
       </div>
       <Marquee/>
     </section>

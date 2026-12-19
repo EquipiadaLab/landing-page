@@ -1,18 +1,17 @@
+import { brand, pigment } from './palette.ts'
 import {
-  AmbientLight, BoxGeometry, CanvasTexture, CylinderGeometry, DirectionalLight,
-  ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  NearestFilter, NearestMipmapLinearFilter, PerspectiveCamera, PlaneGeometry, Scene,
-  Shape, SRGBColorSpace, Vector2, WebGLRenderer, type BufferGeometry, type Material,
+    AmbientLight, BoxGeometry, CanvasTexture, CylinderGeometry, DirectionalLight,
+    ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+    NearestFilter, NearestMipmapLinearFilter, PerspectiveCamera, PlaneGeometry, Scene,
+    Shape, SRGBColorSpace, Vector2, WebGLRenderer, type BufferGeometry, type Material,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { ScreenScene } from './HandheldView'
 import { pixelFinish } from './psx'
 import { logo } from './sticker'
-import type { ScreenScene } from './HandheldView'
 
 type Outline = [number, number][]
-const paper = '#f8f7f2'
-const ink = '#101010'
-const red = '#ff3838'
+const { primary, white: paper, black: ink } = brand
 
 function drawScreen(ctx: CanvasRenderingContext2D, scene: ScreenScene) {
   ctx.fillStyle = paper
@@ -53,9 +52,9 @@ export function buildHandheld(canvas: HTMLCanvasElement, reduced: boolean) {
   camera.position.z = 13.55
   const body = new Group()
   scene.add(body)
-  const directional = new DirectionalLight(0xfffaf5, 2.38)
+  const directional = new DirectionalLight(pigment.white, 2.38)
   directional.position.set(-4, 6, 5)
-  const edge = new DirectionalLight(0xffc6bc, 2.04)
+  const edge = new DirectionalLight(pigment.rim, 2.04)
   edge.position.set(4, 1, -3)
   scene.add(directional, edge, new AmbientLight(0xffffff, 1.5))
 
@@ -64,11 +63,11 @@ export function buildHandheld(canvas: HTMLCanvasElement, reduced: boolean) {
   const textures = new Set<CanvasTexture>()
   const plastic = (color: string) => new MeshStandardMaterial({ color, flatShading: true, roughness: .71 })
   const black = plastic('#161518')
-  const shell = plastic('#393536')
+  const shell = plastic(brand.gray)
   const ivory = plastic(paper)
-  const ruby = plastic(red)
-  const dark = plastic('#aa1929')
-  const shadow = plastic('#781224')
+  const casing = plastic(primary)
+  const dark = plastic(brand.primaryDark)
+  const shadow = plastic('#43178A')
   const staticParts = new Map<Material, BufferGeometry[]>()
 
   // Batch the housing, sockets and controls by finish. Only the screen actor
@@ -111,7 +110,7 @@ export function buildHandheld(canvas: HTMLCanvasElement, reduced: boolean) {
   // An asymmetric moulded case with a separate seam, top switch and side wheel.
   fixed(cut(corners(3.53, 5.28, .19, .5), .61, .134), dark, 0, 0, -.253)
   fixed(cut(corners(3.645, 5.39, .22, .534), .163, .07), black, 0, 0, .085)
-  fixed(cut(corners(3.54, 5.29, .19, .5), .536, .128), ruby, 0, 0, .396)
+  fixed(cut(corners(3.54, 5.29, .19, .5), .536, .128), casing, 0, 0, .396)
   box(.77, .119, .45, black, -.932, 2.754, .041)
   box(.38, .145, .33, shell, -1.023, 2.81, .037)
   for (const x of [-1.14, -1.03, -.92]) box(.046, .047, .287, black, x, 2.886, .035)
@@ -141,7 +140,7 @@ export function buildHandheld(canvas: HTMLCanvasElement, reduced: boolean) {
     c.fillStyle = paper
     c.font = '24px "Lilita One", sans-serif'
     c.fillText('EQUIPIADA', 147, 22)
-    c.fillStyle = red
+    c.fillStyle = primary
     c.fillRect(10, 7, 12, 12)
     c.fillRect(34, 11, 43, 4)
     c.fillRect(216, 11, 28, 4)

@@ -139,7 +139,7 @@ export const memories: Chapter[] = [
   {
     id: 'estudio', period: 'Hoje', label: 'O estúdio', tape: 'Equipiada',
     heading: 'Somos a', accent: 'Equipiada.',
-    intro: 'Depois da vitória, decidimos dar continuidade ao grupo. Hoje somos nove pessoas criando jogos, aplicativos e experiências interativas em um estúdio independente.',
+    intro: 'Depois da vitória, criamos a Equipiada Interactive. Hoje, sete de nós trabalham no estúdio. Os outros três fazem parte da Equipiada Family, os amigos da turma que seguem com a gente fora da startup.',
     channel: 'studio',
     scene: 'O mascote da Equipiada e os instrumentos de criação do estúdio.',
     moments: [
@@ -161,12 +161,13 @@ export const memories: Chapter[] = [
         title: 'De mão em mão',
         story: [
           'Na última rodada de testes de H.E.R.M.E.S., passamos o teclado de mão em mão. Um de nós atravessou o primeiro setor quase sem sair do canto da tela. O resto da equipe puxou as cadeiras para ver como ele tinha feito. Por alguns minutos, estávamos de volta àquela mesa da escola.',
-          'Essa curiosidade também guia o que criamos fora dos jogos. No Game LoGG, por exemplo, passamos uma noite comparando as notas que cada um daria à trilha sonora de um mesmo título. Cerca de quatro anos depois de nos conhecermos, a mesa da Equipiada tem nove lugares. E a borracha continua na gaveta.',
+          'Essa curiosidade também guia o que criamos fora dos jogos. No Game LoGG, por exemplo, passamos uma noite comparando as notas que cada um daria à trilha sonora de um mesmo título.',
+          'Quando os três amigos da Equipiada Family chegam, os sete da Interactive puxam mais três cadeiras. Cerca de quatro anos depois de nos conhecermos, a mesa da Equipiada tem dez lugares. E a borracha continua na gaveta.',
         ],
         photos: [
           { src: '', caption: 'Teste de voo da nave de Lara', illustration: 'flight' },
           { src: '', caption: 'Nosso Game LoGG' },
-          { src: '', caption: 'Nós nove, hoje' },
+          { src: '', caption: 'Nós dez, hoje' },
         ],
       },
     ],

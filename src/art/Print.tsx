@@ -1,4 +1,4 @@
-import { memo, useId } from 'react'
+import { memo, useId } from 'react';
 
 export function Spark({ x, y, size, color = '#f8f7f2', angle = 0 }: { x: number; y: number; size: number; color?: string; angle?: number }) {
   return (
@@ -39,7 +39,7 @@ export const Backdrop = memo(function Backdrop() {
           <circle cx="4.5" cy="4.5" r="3.1" fill="#101010" />
         </pattern>
         <pattern id={uid+'red-tone'} x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
-          <circle cx="4" cy="4" r="2.3" fill="#ff3838"/>
+          <circle cx="4" cy="4" r="2.3" fill="#9747FF"/>
         </pattern>
         <linearGradient id={uid+'fade'} x1="0" y1="0" x2="0.88" y2="1">
           <stop stopColor="#fff"/>
@@ -49,7 +49,7 @@ export const Backdrop = memo(function Backdrop() {
         </linearGradient>
         <mask id={uid+'tone-mask'}><circle cx="370" cy="316" r="261" fill={`url(#${uid}fade)`}/></mask>
       </defs>
-      <g fill="#ff3838">
+      <g fill="#9747FF">
         <path d="M115 276Q124 172 243 97L218 118Q296 62 383 61Q483 55 548 125L528 101Q611 151 630 256L619 221Q651 312 611 402L631 366Q603 473 512 524L539 500Q448 584 308 563L329 560Q225 552 148 464L189 485Q93 409 115 276Z"/>
         <path fill={`url(#${uid}red-tone)`} d="M81 250Q102 133 240 83L179 232ZM478 528L661 299Q651 490 478 528Z"/>
         <path d="M123 203Q192 57 352 60Q215 70 123 203ZM185 133Q224 88 284 71L238 94ZM555 475Q642 400 643 300Q664 421 508 522L570 462ZM162 225L49 245L177 194L32 214L217 165ZM542 374L696 318L566 397L666 374L527 445ZM509 460L659 425L522 481Z"/>
@@ -63,7 +63,7 @@ export const Backdrop = memo(function Backdrop() {
         <path d="M57 277L173 244L129 263ZM79 203L155 192L104 204ZM100 296L164 273L133 288ZM591 384L705 348L648 371ZM633 401L681 382L661 395Z"/>
         <path d="M191 136L133 83L197 121ZM212 114L195 65L226 105ZM172 146L124 134L169 157Z"/>
       </g>
-      <path d="M680 233L655 264M652 237L680 259" stroke="#ff3838" strokeWidth="8" strokeLinecap="square"/>
+      <path d="M680 233L655 264M652 237L680 259" stroke="#9747FF" strokeWidth="8" strokeLinecap="square"/>
       <path d="M69 396L45 423M41 400L72 417" stroke="#f8f7f2" strokeWidth="6"/>
       <Spark x={86} y={161} size={45} angle={-12}/>
       <Spark x={454} y={39} size={35} angle={8}/>
@@ -71,7 +71,7 @@ export const Backdrop = memo(function Backdrop() {
       <Spark x={158} y={282} size={35}/>
       <Spark x={386} y={495} size={49} angle={10}/>
       <Spark x={419} y={475} size={21} angle={10}/>
-      <Spark x={68} y={515} size={34} color="#ff3838" />
+      <Spark x={68} y={515} size={34} color="#9747FF" />
     </>
   )
 })

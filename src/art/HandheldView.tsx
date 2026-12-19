@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import logo from '../../logos/sem-tipografia.svg'
 import type { buildHandheld } from './handheld'
 import { Spark } from './Print'
-import logo from '../../logos/sem-tipografia.svg'
 
 // Both renderers use the same 600 × 430 screen, with the bottom band reserved for the caption.
 export interface ScreenScene {
@@ -51,12 +51,12 @@ function HandheldFallback({ scene, progress }: { scene: ScreenScene; progress: M
   return (
     <svg className="handheld-vector" viewBox="0 0 450 450" aria-hidden="true">
       <motion.g style={{ scale, rotate: -12, transformOrigin: '225px 225px' }}>
-        <path d="M113 40H324L351 63V366L305 414H117L95 390V61Z" fill="#b51e2b" stroke="#101010" strokeWidth="6"/>
-        <path d="M112 39H322L340 58V363L300 403H112L94 385V57Z" fill="#ff3838" stroke="#101010" strokeWidth="5"/>
+        <path d="M113 40H324L351 63V366L305 414H117L95 390V61Z" fill="#6528C7" stroke="#101010" strokeWidth="6"/>
+        <path d="M112 39H322L340 58V363L300 403H112L94 385V57Z" fill="#9747FF" stroke="#101010" strokeWidth="5"/>
         <path d="M100 379V62L116 46H320" fill="none" stroke="#ff7777" strokeWidth="5"/>
         <path d="M133 35H174M90 111V144" stroke="#252525" strokeWidth="11"/>
         <path d="M121 60H313L323 70V230L302 250H121L111 240V70Z" fill="#101010"/>
-        <path d="M127 233H151M279 233H298" stroke="#ff3838" strokeWidth="4"/>
+        <path d="M127 233H151M279 233H298" stroke="#9747FF" strokeWidth="4"/>
         <text x="217" y="241" fontFamily="Lilita One, sans-serif" textAnchor="middle" fontSize="16" fill="#f8f7f2">EQUIPIADA</text>
         <rect x="127" y="77" width="180" height="146" fill="#f8f7f2"/>
         <g transform="translate(127 84) scale(.3)">
@@ -69,7 +69,7 @@ function HandheldFallback({ scene, progress }: { scene: ScreenScene; progress: M
         <text x="217" y="208" fontFamily="monospace" fontWeight="bold" textAnchor="middle" fontSize="17" fill="#101010">
           {scene.title}
         </text>
-        <circle cx="159" cy="304" r="45" fill="#b51e2b"/>
+        <circle cx="159" cy="304" r="45" fill="#6528C7"/>
         <path d="M119 304H198M159 265V344" stroke="#101010" strokeWidth="24"/>
         <path d="M182 364l30 -7M220 364l30 -7" stroke="#101010" strokeWidth="9"/>
         <path d="M271 358l7 23M281 354l7 23M291 350l7 23M301 346l7 23M311 342l7 23" stroke="#252525" strokeWidth="4"/>
@@ -124,7 +124,7 @@ export default function HandheldView({ phase, next }: { phase: number; next: () 
         <circle cx="262" cy="253" r="211" fill="url(#arcade-dots)" opacity=".2"/>
         <Spark x={78} y={342} size={58} angle={-10}/>
         <Spark x={53} y={313} size={24}/>
-        <Spark x={418} y={93} size={44} angle={12} color="#ff3838"/>
+        <Spark x={418} y={93} size={44} angle={12} color="#9747FF"/>
         <path d="M96 77l23 23m0-23L96 100M55 235l17 17m0-17l-17 17M458 193l24 24m0-24l-24 24" stroke="#f8f7f2" strokeWidth="7"/>
       </svg>
       {!loaded && <HandheldFallback scene={scenes[phase]} progress={progress}/>}

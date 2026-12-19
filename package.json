@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/runner.test.mjs tests/journey.test.mjs tests/achievements.test.mjs tests/portfolio.test.mjs tests/secrets.test.mjs tests/psx.test.mjs"
+    "test": "node --experimental-strip-types --test tests/runner.test.mjs tests/journey.test.mjs tests/achievements.test.mjs tests/portfolio.test.mjs tests/secrets.test.mjs tests/psx.test.mjs tests/rockstar.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "^5.2.0",

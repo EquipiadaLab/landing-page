@@ -87,12 +87,13 @@ const views = [
   { name: 'Arte final', value: 0 },
 ]
 
-export default function Workshop() {
+export default function Workshop({ rock }: { rock: boolean }) {
   const area = useRef<HTMLElement>(null)
   const manual = useRef(false)
   const reduced = useReducedMotion()
   const [position, setPosition] = useState(50)
-  const [show3D, setShow3D] = useState(false)
+  const [view3D, setShow3D] = useState<boolean>()
+  const show3D = view3D ?? rock
   const [neutral, setNeutral] = useState(false)
   const [animate, setAnimate] = useState(false)
   const { scrollYProgress } = useScroll({ target: area, offset: ['start end', 'center center'] })
@@ -151,7 +152,7 @@ export default function Workshop() {
             />
             <span className="comparison-grip" aria-hidden="true"><ChevronsLeftRight strokeWidth={2.35}/></span>
           </div>}
-          <figcaption>{show3D ? neutral ? 'Pose de referência para a animação.' : 'O mesmo salto, agora em polígonos.' : 'Arraste a barra para comparar as versões.'}</figcaption>
+          <figcaption>{show3D ? neutral ? 'Pose de referência para a animação.' : rock ? 'A guitarra da Equipiada em versão PSX.' : 'O mesmo salto, agora em polígonos.' : 'Arraste a barra para comparar as versões.'}</figcaption>
         </figure>
       </div>
     </section>

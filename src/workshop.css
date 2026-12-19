@@ -80,8 +80,8 @@
 }
 .study-gear > g { stroke-width: 3.3; stroke: #33332f }
 .study-gear [stroke-width] { stroke-width: 2.6 }
-.study-gear [fill="#ff3838"] { fill: url(#pencil-hatch) }
-.study-gear [fill="#b51e2b"], .study-gear [fill="#cdcac1"] { fill: #33332f26 }
+.study-gear [fill="#9747FF"] { fill: url(#pencil-hatch) }
+.study-gear [fill="#6528C7"], .study-gear [fill="#cdcac1"] { fill: #33332f26 }
 .study-gear [fill="#101010"] { fill: #4b4944 }
 .comparison input {
   appearance: none;

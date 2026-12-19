@@ -4,7 +4,7 @@ import { aim, fallTime, letterAt, mailboxAt, planeAt, rim, routes, type Flight }
 
 const paper = '#f8f7f2'
 const ink = '#101010'
-const red = '#ff3838'
+const red = '#9747FF'
 
 // Three passes across the skyline keep the drop zone free of foreground detail.
 const Skyline = memo(function Skyline() {
@@ -12,7 +12,7 @@ const Skyline = memo(function Skyline() {
     <g>
       <defs>
         <pattern id="air-dots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
-          <circle cx="3" cy="3" r="1.5" fill="#b51e2b"/>
+          <circle cx="3" cy="3" r="1.5" fill="#6528C7"/>
         </pattern>
         <pattern id="windows" width="14" height="18" patternUnits="userSpaceOnUse">
           <path d="M4 2H9V13H4Z" fill="#f8f7f2" opacity=".24"/>
@@ -66,7 +66,7 @@ function Mailbox({ width, delivered }: { width: number; delivered: boolean }) {
       <circle cx={left + 18} cy="53" r="9" fill={ink} stroke={paper} strokeWidth="3"/>
       <circle cx={-left - 18} cy="53" r="9" fill={ink} stroke={paper} strokeWidth="3"/>
       <rect x={left + 4} width={width - 8} height="48" rx="6" fill={red}/>
-      <path d={`M${left + 8} 38h${width - 16}v7H${left + 8}Z`} stroke="none" fill="#b51e2b"/>
+      <path d={`M${left + 8} 38h${width - 16}v7H${left + 8}Z`} stroke="none" fill="#6528C7"/>
       <rect x={left - 2} y="-5" width={width + 4} height="12" rx="4" fill={ink} stroke={paper} strokeWidth="3"/>
       <rect x="-17" y="15" width="34" height="22" rx="2" fill={paper} strokeWidth="3"/>
       <path d="M-15 17 0 28 15 17" fill="none" strokeWidth="3"/>

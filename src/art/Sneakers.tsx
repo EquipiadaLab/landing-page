@@ -3,9 +3,9 @@ export function FrontShoe() {
   return (
     <g transform="translate(207 519) rotate(24) translate(-105 -88)" stroke="#101010" strokeWidth="7" fill="#f8f7f2" strokeLinejoin="round" strokeLinecap="round">
       <path d="M94 55Q104 40 107 9L160 3Q163 26 180 43Z"/>
-      <path d="M107 14Q133 3 161 10L164 22Q129 17 105 28Z" fill="#ff3838" strokeWidth="4"/>
-      <path d="M19 75Q16 31 58 27L90 24Q85 7 99 4Q111 3 127 29Q161 37 174 16Q195 13 199 27L197 49Q212 77 205 118Z" fill="#ff3838"/>
-      <path fill="#b51e2b" stroke="none" d="M75 53Q135 89 197 46L202 89L178 103Z"/>
+      <path d="M107 14Q133 3 161 10L164 22Q129 17 105 28Z" fill="#9747FF" strokeWidth="4"/>
+      <path d="M19 75Q16 31 58 27L90 24Q85 7 99 4Q111 3 127 29Q161 37 174 16Q195 13 199 27L197 49Q212 77 205 118Z" fill="#9747FF"/>
+      <path fill="#6528C7" stroke="none" d="M75 53Q135 89 197 46L202 89L178 103Z"/>
       <path d="M128 40Q172 54 195 25M181 44Q190 54 189 86M93 24L107 35" fill="none" strokeWidth="4"/>
       <path d="M55 29Q80 32 83 66L22 92Q9 45 55 29Z" strokeWidth="5"/>
       <path d="M26 52Q35 34 51 34" stroke="#fff" strokeWidth="5"/>
@@ -27,10 +27,10 @@ export function BackShoe() {
   return (
     <g transform="translate(516 437) rotate(32) translate(-44 -35)" stroke="#101010" strokeWidth="7" fill="#f8f7f2" strokeLinejoin="round" strokeLinecap="round">
       <path d="M0 36Q15 34 30 0L72 16L57 53L13 65Z"/>
-      <path d="M10 31L28 7Q40 25 70 25L63 36Q26 35 15 21" fill="#ff3838" strokeWidth="4"/>
-      <path d="M5 108Q-1 83 4 65L-3 49Q-2 37 10 32Q46 47 60 17Q72 6 81 13Q88 16 85 31Q100 41 129 40Q167 37 166 86L164 98Z" fill="#ff3838"/>
+      <path d="M10 31L28 7Q40 25 70 25L63 36Q26 35 15 21" fill="#9747FF" strokeWidth="4"/>
+      <path d="M5 108Q-1 83 4 65L-3 49Q-2 37 10 32Q46 47 60 17Q72 6 81 13Q88 16 85 31Q100 41 129 40Q167 37 166 86L164 98Z" fill="#9747FF"/>
       <path d="M6 60Q48 68 64 33M121 51Q112 62 117 78M15 68L13 86" strokeWidth="4" fill="none"/>
-      <path d="M9 77Q39 89 72 71Q124 48 144 68L138 88L3 97Z" fill="#b51e2b" stroke="none"/>
+      <path d="M9 77Q39 89 72 71Q124 48 144 68L138 88L3 97Z" fill="#6528C7" stroke="none"/>
       <circle cx="41" cy="74" r="19" strokeWidth="4"/>
       <path fill="#101010" stroke="none" d="M39 58L45 69L56 68L49 77L52 87L41 83L31 89L32 78L23 72L35 69Z"/>
       <path d="M83 23Q93 17 99 30Q99 37 92 38Q80 40 76 55Q72 64 64 59Q57 55 62 44Q66 30 83 23ZM106 29Q119 25 120 35Q122 41 112 44Q99 48 97 62Q93 71 83 66Q76 62 84 48Q88 36 106 29ZM110 91Q109 44 138 39Q169 41 171 76L165 94Z" strokeWidth="5"/>

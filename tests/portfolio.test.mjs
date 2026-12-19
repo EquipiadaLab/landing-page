@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { projetos } from '../src/projects.ts'
 import { processSteps, redesEVitrines, team } from '../src/content.ts'
+import { anchors, memberPosition, rosters } from '../src/roster.ts'
 import { memories } from '../src/chronicle/chapters.ts'
 
 test('process steps have descriptions, optional links point to projects and secrets stay outside the portfolio', () => {
@@ -18,8 +19,8 @@ test('process steps have descriptions, optional links point to projects and secr
   }
 })
 
-test('all nine team profiles have bios, skills and valid local portraits or placeholders', () => {
-  assert.equal(team.length, 9)
+test('all ten profiles have bios, skills and valid local portraits or placeholders', () => {
+  assert.equal(team.length, 10)
   for (const { name, role, bio, skills, photo } of team) {
     assert.ok(name.trim() && role.trim() && bio.trim())
     assert.ok(skills.length && skills.every(skill => skill.trim()), name)
@@ -28,6 +29,28 @@ test('all nine team profiles have bios, skills and valid local portraits or plac
   for (const { equipe } of projetos) {
     for (const index of equipe ?? []) assert.ok(team[index], 'Invalid member index ' + index)
   }
+})
+
+test('Interactive and Family keep distinct rosters and preserve the old profile links', () => {
+  assert.deepEqual(rosters.map(({ name, members }) => [name, members.length]), [
+    ['Equipiada Interactive', 7], ['Equipiada Family', 3],
+  ])
+  assert.equal(anchors[0], 'equipe-1')
+  assert.equal(anchors[9], 'equipe-10')
+  assert.equal(team[anchors.indexOf('equipe-1')].name, 'Rober')
+  const all = rosters.flatMap(row => row.members)
+  assert.equal(new Set(all).size, team.length)
+  for (const index of all) {
+    const { group, position, step } = memberPosition(index)
+    assert.equal(group.members[position], index)
+    assert.equal(anchors[index], 'equipe-' + (index + 1))
+    assert.equal(memberPosition(step(1)).step(-1), index)
+    assert.equal(memberPosition(step(-1)).group, group)
+    assert.equal(memberPosition(step(1)).group, group)
+  }
+  assert.equal(memberPosition(6).step(1), 0)
+  assert.equal(memberPosition(7).step(-1), 9)
+  assert.equal(memberPosition(9).step(1), 7)
 })
 
 test('each member can independently show, hide or link their social profiles', () => {

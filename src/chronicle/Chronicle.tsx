@@ -7,6 +7,7 @@ import { readNumber, saveNumber } from '../storage'
 import { chapterFromHash, memories, visitChapter } from './chapters'
 import Album from './Album'
 import Television from './Television'
+import { ShowControls, Sound, useShow } from '../rockstar/show'
 
 function updateChapterHash(index: number) {
   const hash = '#' + memories[index].id
@@ -17,6 +18,7 @@ const last = memories.length - 1
 const ease = [.19, .89, .23, 1] as const
 
 export default function Chronicle() {
+  const show = useShow()
   const [current, setCurrent] = useState(() => chapterFromHash(location.hash))
   const visited = useRef(0)
   const [rewinding, rewind] = useState(false)
@@ -156,11 +158,14 @@ export default function Chronicle() {
             <Brand href="./"/>
             <div>
               <Achievements timeline/>
+              {(show.rock || show.sound) && <Sound sound={show.sound} toggle={show.audio}/>}
               <a className="pill tape-return" href="./#historia" aria-label="Voltar ao site"><ArrowLeft size={18} strokeWidth={2.4}/><span>Voltar ao site</span></a>
             </div>
           </div>
           <div className="tape-stage shell">
-            <div className="kicker tape-kicker"><Burst/>Linha do tempo</div>
+            <div className="kicker tape-kicker" inert={docked}>
+              {show.rock ? <ShowControls {...show}/> : <><Burst/>Linha do tempo</>}
+            </div>
             <div className="tape-title" aria-live="polite" aria-atomic="true">
               <motion.h1 key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .34, ease }}>
                 <span>{item.heading}</span>{' '}
@@ -214,6 +219,8 @@ export default function Chronicle() {
           <a href="./#equipe" className="pill primary">Conheça a equipe <ArrowUpRight size={19}/></a>
         </div>
       </main>
+      {show.notice && <div role="status" className="toast">{show.notice}</div>}
+      {show.curtain}
     </div>
   )
 }

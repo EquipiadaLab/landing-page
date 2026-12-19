@@ -82,14 +82,14 @@ Em `redesEVitrines`, no arquivo [src/content.ts](src/content.ts), substitua o `#
 
 ## Personalização
 
-Edite [src/content.ts](src/content.ts) para personalizar a apresentação da equipe. A primeira ficha é a do Rober. Os perfis de Player 02 a Player 09 são exemplos editáveis.
+Edite [src/content.ts](src/content.ts) para personalizar a apresentação da equipe. A primeira ficha é a do Rober. Os perfis de Player 02 a Player 10 são exemplos editáveis.
 
 | Seção | Conteúdo editável |
 | --- | --- |
 | O estúdio | `chapters` reúne as três áreas de criação |
 | Processo | `processSteps` relaciona cada etapa a um projeto e ao respectivo objeto |
 | História | `historyChapters` conta sobre a escola, a escolha da profissão e o hackathon de 2026 |
-| Equipe | `team` guarda as nove fichas individuais |
+| Equipe | `team` guarda as sete fichas da Equipiada Interactive e as três da Equipiada Family |
 | Guia e contato | `contactIdeas` guarda os assuntos e roteiros. `email` define o destinatário |
 
 As três etapas do processo e os três capítulos da história têm cenas correspondentes. Ao mudar a quantidade de etapas, ajuste também os modelos e a seleção de cenas em [src/Story.tsx](src/Story.tsx) e [src/art](src/art).
@@ -98,6 +98,7 @@ Coloque as fotos em [public/equipe](public/equipe). Uma imagem quadrada com o ro
 
 ```ts
 {
+  group: 'interactive',
   name: 'Nome da pessoa',
   role: 'Área de atuação',
   photo: './equipe/nome.webp',
@@ -113,9 +114,31 @@ Deixe `photo` vazio para usar o avatar vetorial. O campo `link` é opcional. Se 
 
 Em `team`, edite `socials` na ficha de cada integrante. Substitua cada `#` pela URL completa do perfil para ativar o link em uma nova aba. O `#` mostra a rede com um relógio e `''` oculta a rede só para essa pessoa.
 
-Cada perfil tem um endereço direto de acordo com sua posição na lista, de `#equipe-1` a `#equipe-9`. O texto opcional de `contribution` aparece em “Como trabalho” até que a pessoa tenha créditos no portfólio.
+Para mudar uma pessoa de grupo, edite `group` sem reordenar a lista. Assim os links de `#equipe-1` a `#equipe-10` e os créditos dos projetos continuam apontando para as mesmas pessoas. O seletor calcula os totais automaticamente.
 
-As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versões originais da logo estão em [logos](logos). O [modelo 3D](src/art/mascot3d.ts) tem [articulações em T-pose](src/art/mascotRig.ts) e [rosto com olhar independente](src/art/mascotHead.ts). Na abertura, o olhar, a inclinação do rosto e o gesto da mão respondem ao cursor. A [câmera](src/art/useFlight.ts) se afasta durante a rolagem até o [portátil](src/art/handheld.ts) em O estúdio. O [acabamento PSX](src/art/psx.ts) é compartilhado pelos modelos.
+Use `interactive` para quem faz parte da startup. O texto opcional de `contribution` aparece em “Como trabalho” até que a pessoa tenha créditos no portfólio. Use `family` para os amigos do grupo que estão fora do estúdio. Nessas fichas, `role` e `skills` apresentam os interesses da pessoa.
+
+As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versões originais da logo estão em [logos](logos).
+
+## Mascote e animações
+
+Para pedir um ajuste, use o [subagente mascote](.codex/agents/mascote.toml). Por exemplo, “Use o agente mascote para ajustar a saudação da abertura e conferir as luvas no celular e na T-pose”.
+
+O [modelo 3D](src/art/mascot3d.ts) compartilha as [articulações](src/art/mascotRig.ts) e as [luvas](src/art/hands3d.ts) entre o hero e Bastidores. O centro do punho é o pivô de cada luva. Os dedos se abrem na T-pose e se curvam para formar o punho fechado e o gesto de rock. O [acabamento PSX](src/art/psx.ts) também se aplica ao quadro estático da abertura.
+
+Na [abertura](src/art/useHeroMascot.ts), mova o cursor para guiar o olhar e passe sobre o mascote ou use Tab para ver a saudação. Ao rolar, ele olha para baixo e sai de cena junto com a faixa.
+
+As sete [cenas locais](src/art/scenePoses.ts) ficam junto aos elementos da seção. O mascote joga no estúdio, espia os projetos, toca bateria no processo, comemora na história, fotografa a equipe, acena no guia e cobre os olhos no selo. Cada aparição tem seu próprio enquadramento. Todas compartilham [um renderizador WebGL](src/art/localStage.ts) e só são desenhadas quando estão visíveis. Com movimento reduzido, a pose muda quando a pessoa interage.
+
+## Modo Rockstar
+
+Na página inicial, clique cinco vezes seguidas na marca ou digite ↑ ↑ ↓ ↓ ← → ← → B A. O botão **Rockstar ×** volta ao visual original. O tema acompanha a navegação entre o site e a linha do tempo na mesma aba, pela chave `equipiada-rockstar` de `sessionStorage`.
+
+Na troca de tema, o [palco](src/rockstar/StageChange.tsx) sincroniza a iluminação e os acordes com a [animação 3D](src/rockstar/solo.ts). Toque na tela ou pressione Esc para pular a cena. Com movimento reduzido, a troca é imediata. Recarregar a página conserva o visual sem repetir o solo.
+
+Cada página começa em silêncio. Para ouvir os acordes da transição, ative o som antes de trocar o tema. **Tocar riff** liga também a música. **Pausar riff** mantém os efeitos, e desligar o som interrompe tudo. Durante um jogo ou com a aba oculta, o riff pausa e recomeça no retorno.
+
+O [arranjo de oito compassos](src/rockstar/band.ts) roda a 120 BPM. O site carrega as [gravações locais e seus créditos](public/rockstar/CREDITOS.md) quando o áudio do modo Rockstar é ativado. Se um arquivo falhar, o navegador sintetiza o instrumento. Para pesquisar novas gravações, use o [agente som_rockstar](.codex/agents/som_rockstar.toml).
 
 ## Interações
 
@@ -123,10 +146,9 @@ As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versõe
 - Em Processo, escolha entre conceito, protótipo e refinamento. Cada etapa tem um objeto 3D e um link para os bastidores do projeto correspondente.
 - Em História, role a página ou escolha um título para mudar o canal do monitor. Todos os textos ficam disponíveis durante a interação.
 - Gire os modelos interativos com o mouse, por toque ou pelas setas do teclado. A tecla Home restaura a posição. Sem WebGL, a abertura exibe um [quadro estático do modelo](src/art/poster.ts) e as outras cenas usam ilustrações em SVG.
-- Depois do console, o mascote 3D acompanha a leitura até a carta. Ele salta entre capas, segue o comparador, comemora na linha do tempo e fotografa cada troca de perfil. Com movimento reduzido ou sem WebGL, a página usa as [aparições ilustradas](src/art/Companion.tsx).
-- Para ajustar o percurso, edite os [pontos de parada e as reações](src/art/journey.ts) ou as [curvas entre seções](src/art/journeyPath.ts). O [ritmo das passadas e das manobras](src/art/locomotion.ts) acompanha a velocidade da rolagem. Cada giro tem duração própria para o mascote conseguir terminar a manobra quando a leitura pausa.
+- Em Projetos, o mascote espreita por cima de uma capa e acompanha a seleção com o olhar. Em Equipe, ele fotografa cada troca de perfil. Na carta, o mascote do selo cobre os olhos quando o campo de mensagem recebe foco.
 - Em Bastidores, mova a divisória para comparar o esboço e a arte final do mascote. Selecione **3D PSX** para ver o personagem de todos os ângulos e **T-pose** para alternar entre o salto e a pose de referência.
-- Escolha o integrante pelas miniaturas e setas ou arraste o retrato para os lados. Com uma miniatura em foco, use as setas, Home ou End.
+- Na equipe, selecione Interactive ou Family. Use os pontos, as setas ou arraste o retrato para percorrer o grupo. Com um ponto em foco, use as setas, Home ou End. Ao trocar de grupo, o site lembra o último perfil visto em cada um durante a visita.
 - No Guia de contato, escolha um roteiro para preencher o rascunho. Se a mensagem já foi personalizada, o guia preserva o texto. O contato abre o aplicativo de e-mail pelo protocolo `mailto:`. O visitante revisa e envia por lá. O site não grava a mensagem.
 - A tecla Esc fecha uma experiência. A página respeita a preferência do sistema por movimento reduzido.
 
@@ -140,7 +162,7 @@ As cores e a tipografia ficam em [src/style.css](src/style.css). As duas versõe
 5. **Lembrança total** — Na seção Equipe, clique no código de barras de qualquer foto ou use Tab e Enter. Encontre os seis pares em [Memória RAM](src/games/Memory.tsx) para montar um mosaico.
 6. **Assistência técnica** — Em O estúdio, toque no raio à esquerda do portátil para abrir [Curto-circuito](src/games/Circuit.tsx). Gire as peças das três placas até alimentar todos os pontos. Use o mouse, o toque ou as setas e Enter. Reiniciar recupera a disposição inicial da placa atual.
 7. **Aviso de recebimento** — Em Contato, toque no selo no canto superior direito da carta para abrir [Correio aéreo](src/games/Airmail.tsx). Solte as cartas pelo botão, pelo cenário ou pela barra de espaço. Acerte as três caixas em movimento ou paradas. Um erro permite repetir a rota. O recorde é o menor número de envios.
-8. **A Sociedade dos Nove** — Veja os nove perfis na mesma visita para revelar a foto de turma. O botão Foto da equipe permite rever o retrato coletivo.
+8. **Elenco completo** — Veja os dez perfis da Interactive e da Family na mesma visita para revelar a foto coletiva. O botão Foto da turma permite revê-la.
 9. **Versão do diretor** — Visite os quatro capítulos da linha do tempo.
 10. **Seja gentil, rebobine** — Use Rebobinar para descobrir o que ficou gravado antes da primeira fita.
 

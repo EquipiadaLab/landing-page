@@ -1,17 +1,13 @@
+import { brand } from './palette.ts'
 import {
-  BoxGeometry, CanvasTexture, CylinderGeometry, ExtrudeGeometry, Group, Mesh,
-  MeshBasicMaterial, MeshStandardMaterial, NearestFilter, NearestMipmapLinearFilter,
-  PlaneGeometry, Shape, SRGBColorSpace, Vector2, type BufferGeometry,
+    BoxGeometry, CanvasTexture, CylinderGeometry, ExtrudeGeometry, Group, Mesh,
+    MeshBasicMaterial, MeshStandardMaterial, NearestFilter, NearestMipmapLinearFilter,
+    PlaneGeometry, Shape, SRGBColorSpace, Vector2, type BufferGeometry,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { logo } from './sticker'
 
-const red = '#ff3838'
-const wine = '#aa192b'
-const ink = '#101010'
-const gray = '#332f32'
-const paper = '#f8f7f2'
-const putty = '#b9b5a9'
+const { primary, primaryDark, black: ink, gray, white: paper, muted: putty } = brand
 const sides = [-1, 1]
 type Painter = (c: CanvasRenderingContext2D, width: number, height: number) => void
 type Outline = [number, number][]
@@ -104,16 +100,16 @@ const serial: Painter = (c, w, h) => {
   c.font = 'bold 12px monospace'
   c.fillText('EQUIPIADA', h + 3, 15)
   for (let i = h + 3; i < w - 7; i += 4) c.fillRect(i, 20, 1 + i % 3, h - 25)
-  c.fillStyle = red
+  c.fillStyle = primary
   checker(c, w - 36, 5, 5, 6)
 }
 
 const starburst: Painter = (c, w, h) => {
-  c.fillStyle = red
+  c.fillStyle = primary
   c.fillRect(0, 0, w, h)
   c.save()
   c.translate(w / 2, h * .55)
-  c.fillStyle = wine
+  c.fillStyle = primaryDark
   for (let i = 0; i < 19; i++) {
     c.rotate(Math.PI * 2 / 19)
     c.beginPath()
@@ -148,10 +144,10 @@ function cartridge() {
     [-1.88, 1.37], [-1.6, 1.65], [1.59, 1.65], [1.88, 1.37], [1.88, -.78],
     [1.72, -.94], [1.72, -1.59], [-1.72, -1.59], [-1.72, -.94], [-1.88, -.78],
   ]
-  place(bevel(shell, .25, .08), wine, 0, 0, -.165)
+  place(bevel(shell, .25, .08), primaryDark, 0, 0, -.165)
   place(bevel(shell, .1, .041), ink, 0, 0, -.019)
-  place(bevel(shell, .32, .091), red, 0, 0, .18)
-  box(3.39, 2.17, .052, wine, 0, .13, .345)
+  place(bevel(shell, .32, .091), primary, 0, 0, .18)
+  box(3.39, 2.17, .052, primaryDark, 0, .13, .345)
   box(3.31, 2.09, .04, ink, 0, .13, .379)
   decal(3.23, 2.01, 0, .13, .402, starburst)
   const sticker = decal(1.42, 1.42, 0, -.015, .415, (c, w, h) => {
@@ -162,18 +158,18 @@ function cartridge() {
     logo(c, 4, 4, w - 8)
   })
   for (const s of sides) {
-    for (let i = 0; i < 4; i++) box(.16, .064, .58, wine, s * 1.92, 1.13 - .14 * i, .035)
+    for (let i = 0; i < 4; i++) box(.16, .064, .58, primaryDark, s * 1.92, 1.13 - .14 * i, .035)
     screw(s * 1.48, -1.17, .346)
     screw(s * 1.53, 1.25, -.293)
     screw(s * 1.53, -1.27, -.293)
-    box(2.45, .048, .042, wine, 0, 1.437 + s * .062, .35)
-    for (let i = 0; i < 3; i++) box(.58, .04, .021, red, s * 1.26, -.69 - i * .127, -.295)
+    box(2.45, .048, .042, primaryDark, 0, 1.437 + s * .062, .35)
+    for (let i = 0; i < 3; i++) box(.58, .04, .021, primary, s * 1.26, -.69 - i * .127, -.295)
   }
   // Recessed board and exposed edge connector.
-  box(2.62, .32, .073, wine, 0, -1.48, .315)
+  box(2.62, .32, .073, primaryDark, 0, -1.48, .315)
   box(2.54, .25, .095, ink, 0, -1.5, .325)
   for (let i = 0; i < 19; i++) box(.083, .184, .028, '#ecc87e', (i - 9) * .13, -1.517, .375)
-  place(bevel([[-.17, .05], [.17, .05], [0, -.1]], .031, .01), wine, 0, -1.134, .353)
+  place(bevel([[-.17, .05], [.17, .05], [0, -.1]], .031, .01), primaryDark, 0, -1.134, .353)
   box(2.81, 1.07, .039, ink, 0, .35, -.299)
   decal(2.58, .85, 0, .35, -.323, serial)
   batch(group)
@@ -195,17 +191,17 @@ function controller() {
     [-.64, -.67], [-.83, -.57], [-.97, -.57], [-1.4, -1.07], [-1.63, -1.14],
     [-1.87, -1.05], [-1.96, -.8], [-1.79, .53], [-1.66, .78],
   ]
-  place(bevel(shell, .31, .115), red, 0, 0, -.283)
+  place(bevel(shell, .31, .115), primary, 0, 0, -.283)
   place(bevel(shell, .149, .056), ink, 0, 0, -.099)
   place(bevel(shell, .34, .092), paper, 0, 0, .106)
   for (const s of sides) {
     box(.96, .2, .38, ink, 1.18 * s, .936, -.143)
-    box(.8, .26, .27, red, 1.18 * s, .982, -.108)
-    box(.69, .058, .13, wine, 1.18 * s, 1.114, -.154)
+    box(.8, .26, .27, primary, 1.18 * s, .982, -.108)
+    box(.69, .058, .13, primaryDark, 1.18 * s, 1.114, -.154)
     box(.2, .075, .069, gray, .175 * s, -.025, .295).rotation.z = .32
     for (let i = 0; i < 3; i++) {
       box(.299, .045, .025, putty, (1.52 + .038 * i) * s, -.51 - i * .1, .28).rotation.z = .58 * s
-      box(.299, .049, .03, wine, (1.52 + .038 * i) * s, -.51 - i * .1, -.446).rotation.z = .58 * s
+      box(.299, .049, .03, primaryDark, (1.52 + .038 * i) * s, -.51 - i * .1, -.446).rotation.z = .58 * s
     }
     screw(1.54 * s, .58, -.44)
     screw(1.16 * s, -.296, -.44)
@@ -213,7 +209,7 @@ function controller() {
   box(.47, .112, .2, ink, 0, 1.013, -.116)
   box(.25, .141, .115, putty, 0, 1.029, -.116)
   box(.14, .151, .071, ink, 0, 1.032, -.116)
-  box(1.69, .93, .08, wine, 0, .057, -.443)
+  box(1.69, .93, .08, primaryDark, 0, .057, -.443)
   decal(1.39, .576, 0, .083, -.487, serial)
   // Analog modules, with independent rocking caps above recessed octagonal gates.
   function stick(x: number, y: number, size: number) {
@@ -223,7 +219,7 @@ function controller() {
     const module = new Group()
     module.position.set(x, y, .349)
     group.add(module)
-    disc(.124 * size, .22, red, 0, 0, .094, module)
+    disc(.124 * size, .22, primary, 0, 0, .094, module)
     disc(.275 * size, .104, gray, 0, 0, .21, module)
     disc(.249 * size, .06, ink, 0, 0, .256, module)
     disc(.181 * size, .035, gray, 0, 0, .278, module)
@@ -238,7 +234,7 @@ function controller() {
   ]
   place(bevel(pad, .153, .018), ink, -.556, -.288, .367)
   disc(.062, .017, gray, -.556, -.288, .445)
-  const buttons = [red, ink, ink, red].map((shade, i) => {
+  const buttons = [primary, ink, ink, primary].map((shade, i) => {
     const x = 1.174 + .329 * Math.cos(i * Math.PI / 2)
     const y = .274 + .327 * Math.sin(i * Math.PI / 2)
     disc(.188, .058, putty, x, y, .296)
@@ -246,7 +242,7 @@ function controller() {
     return disc(.139, .119, shade, x, y, .373)
   })
   const badge = decal(.51, .51, 0, .519, .284, (c, w) => logo(c, 0, 0, w))
-  box(.21, .049, .026, red, 0, -.254, .279)
+  box(.21, .049, .026, primary, 0, -.254, .279)
   batch(group, buttons)
   return {
     group,
@@ -272,7 +268,7 @@ function cassette() {
   const wheels: Group[] = []
   for (const side of sides) {
     const front = side === 1
-    const rim = front ? red : wine
+    const rim = front ? primary : primaryDark
     const body = new Group()
     if (!front) body.rotation.y = Math.PI
     group.add(body)
@@ -281,7 +277,7 @@ function cassette() {
     decal(3.38, 1.62, 0, .194, .231 * side, (c, w, h) => {
       c.fillStyle = paper
       c.fillRect(0, 0, w, h)
-      c.fillStyle = red
+      c.fillStyle = primary
       c.fillRect(0, 31, w, 14)
       c.fillRect(0, h - 21, w, 6)
       c.fillStyle = ink
@@ -299,7 +295,7 @@ function cassette() {
     })
     box(2.32, .788, .027, ink, 0, .099, .245, body)
     box(.863, .507, .029, gray, 0, .099, .266, body)
-    box(.71, .19, .019, wine, 0, .099, .286, body)
+    box(.71, .19, .019, primaryDark, 0, .099, .286, body)
     for (let i = -3; i <= 3; i++) box(.017, i === 0 ? .138 : .08, .023, paper, i * .09, .099, .301, body)
     for (const s of sides) {
       const x = s * .778
@@ -316,7 +312,7 @@ function cassette() {
       }
       screw(s * 1.795, 1.065, side * .215)
       screw(s * 1.795, -1.065, side * .215)
-      for (let i = 0; i < 5; i++) box(.098, .041, .024, wine, s * 1.805, -.15 + .12 * i, .21, body)
+      for (let i = 0; i < 5; i++) box(.098, .041, .024, primaryDark, s * 1.805, -.15 + .12 * i, .21, body)
     }
     const lip: Outline = [[-1, .18], [1, .18], [1.16, -.217], [-1.16, -.217]]
     place(bevel(lip, .099, .033), gray, 0, -.999, .239, body)

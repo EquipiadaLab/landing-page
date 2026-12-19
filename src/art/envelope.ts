@@ -1,15 +1,24 @@
+import { brand } from './palette.ts'
 import {
-  CanvasTexture, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, NearestFilter, NearestMipmapLinearFilter, PlaneGeometry, Shape,
-  SRGBColorSpace, Vector2,
+  CanvasTexture,
+  CylinderGeometry,
+  ExtrudeGeometry,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  NearestFilter,
+  NearestMipmapLinearFilter,
+  PlaneGeometry,
+  SRGBColorSpace,
+  Shape,
+  Vector2,
 } from 'three'
+
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { logo } from './sticker'
 
-const paper = '#f8f7f2'
-const ink = '#101010'
-const red = '#ff3838'
-const wine = '#b51e2b'
+const { primary, primaryDark, black: ink, white: paper } = brand
 type Outline = [number, number][]
 
 function cut(points: Outline, depth: number) {
@@ -54,11 +63,11 @@ export function makeEnvelope() {
   flap.rotation.x = -.26
   group.add(flap)
   panel([[-2.34, 0], [-.18, 1.38], [.18, 1.38], [2.34, 0]], '#ded7c9', 0, .06, flap)
-  panel([[-2.22, -.02], [-.139, 1.29], [.139, 1.29], [2.22, -.02]], wine, .039, .02, flap)
+  panel([[-2.22, -.02], [-.139, 1.29], [.139, 1.29], [2.22, -.02]], primaryDark, .039, .02, flap)
   panel([[-2.34, .17], [2.34, .17], [2.34, -1.68], [-2.34, -1.68]], paper, -.188, .084)
-  panel([[-2.3, .159], [2.3, .159], [2.3, -1.6], [-2.3, -1.6]], '#821528', -.132)
+  panel([[-2.3, .159], [2.3, .159], [2.3, -1.6], [-2.3, -1.6]], '#4b198d', -.132)
   const address = print(4.41, 1.64, c => {
-    c.fillStyle = red
+    c.fillStyle = primary
     c.fillRect(348, 7, 74, 68)
     logo(c, 355, 11, 60)
     c.strokeStyle = ink
@@ -89,10 +98,10 @@ export function makeEnvelope() {
     c.fillRect(170, 86, 148, 4)
     c.fillRect(170, 101, 120, 4)
     c.fillRect(170, 116, 131, 4)
-    c.strokeStyle = red
+    c.strokeStyle = primary
     c.lineWidth = 5
     c.stroke(new Path2D('M176 154q43 -41 23 -9t28 -3l-6 12q24 -14 50 -10'))
-    c.fillStyle = red
+    c.fillStyle = primary
     c.fill(new Path2D('M10 47L22 28L15 27L32 7L23 23L32 24ZM126 113L146 80L139 109L153 107L130 139L138 116Z'))
   })
   writing.position.z = .024
@@ -118,7 +127,7 @@ export function makeEnvelope() {
       stripes.push(cut([[0, 0], [0, .158], [.165, .245], [.165, .087]], .014).translate(s * 2.188 - .082, -1.285 + i * .326, .223))
     }
   }
-  group.add(new Mesh(mergeGeometries(stripes), stock(red)))
+  group.add(new Mesh(mergeGeometries(stripes), stock(primary)))
 
   // Faceted sealing wax with an embossed, pixel-cut heart.
   seal.position.set(0, -.744, .32)
@@ -128,9 +137,9 @@ export function makeEnvelope() {
     const radius = i % 2 ? .46 : .418
     return [Math.cos(a) * radius, Math.sin(a) * radius]
   })
-  panel(wax, wine, 0, .093, seal)
-  panel(wax, red, .043, .058, seal)
-  for (const [radius, z, tint] of [[.354, .083, wine], [.315, .098, red]] as const) {
+  panel(wax, primaryDark, 0, .093, seal)
+  panel(wax, primary, .043, .058, seal)
+  for (const [radius, z, tint] of [[.354, .083, primaryDark], [.315, .098, primary]] as const) {
     const medallion = new Mesh(new CylinderGeometry(radius, radius, .03, 16).rotateX(Math.PI / 2), stock(tint))
     medallion.position.z = z
     seal.add(medallion)

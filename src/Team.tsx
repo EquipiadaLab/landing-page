@@ -1,25 +1,26 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { AnimatePresence, motion, useInView, useReducedMotion, useSpring } from 'framer-motion'
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Box, Braces, Camera, ClipboardCheck, Clock3,
-  Gamepad2, Github, Instagram, Linkedin, PanelsTopLeft, PenTool, Server, ShieldCheck, UserRound,
+    ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Box, Braces, Camera,
+    Clock3,
+    Dices,
+    Gamepad2, Github, Instagram, Linkedin, PanelsTopLeft, PenTool, Server, ShieldCheck, UserRound,
 } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { Heart } from './Brand'
 import { unlock, useUnlocked } from './achievements'
-import { team } from './content'
-import { projetos } from './projects'
-import { Burst } from './Brand'
 import { Photographer } from './art/Companion'
 import Portrait from './art/Portrait'
+import { team, teamGroups, type TeamGroup } from './content'
+import { projetos } from './projects'
+import { anchors, memberPosition, rosters } from './roster'
 import './team.css'
 
-const anchors = team.map((_, i) => 'equipe-' + (i + 1))
-const icons = [Gamepad2, Braces, PenTool, AudioLines, ShieldCheck, PanelsTopLeft, Server, Box, ClipboardCheck]
+const icons = [Gamepad2, Braces, PenTool, AudioLines, ShieldCheck, PanelsTopLeft, Server, Box, Dices, Camera]
 const networks = [
   { key: 'github', label: 'GitHub', Icon: Github },
   { key: 'linkedin', label: 'LinkedIn', Icon: Linkedin },
   { key: 'instagram', label: 'Instagram', Icon: Instagram },
 ] as const
-const number = (n: number) => String(n).padStart(2, '0')
 const spring = { stiffness: 175, damping: 20 }
 const profileIndex = () => anchors.indexOf(location.hash.slice(1))
 
@@ -118,10 +119,12 @@ function Print({ index, group, step, onMemory }: {
             </div>
             {!group && <span className="print-stamp">
               <svg viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="57" stroke="#101010" fill="#ff3838" strokeWidth="4"/>
+                <circle cx="60" cy="60" r="57" stroke="#101010" fill="#9747FF" strokeWidth="4"/>
                 <path id={tag+index} fill="none" d="M60 60m-40 0a40 40 0 1 1 80 0a40 40 0 1 1 -80 0"/>
                 <text fill="#101010" fontFamily="Montserrat" fontSize="12" fontWeight="820">
-                  <textPath href={'#'+tag+index} textLength="250" lengthAdjust="spacing">EQUIPIADA ✷ INTERACTIVE ✷ </textPath>
+                  <textPath href={'#'+tag+index} textLength="250" lengthAdjust="spacing">
+                    {teamGroups[team[index].group].name.toUpperCase()} ✷
+                  </textPath>
                 </text>
                 <circle cx="60" cy="60" r="33" fill="#101010"/>
                 <Icon x={41} y={41} width={38} height={38} color="#f8f7f2"/>
@@ -135,6 +138,61 @@ function Print({ index, group, step, onMemory }: {
   )
 }
 
+function PeopleNav({ active, change }: { active: number; change: (index: number) => void }) {
+  const { group, position, step } = memberPosition(active)
+  const { members } = group
+  const tabs = useRef<HTMLDivElement>(null)
+  const last = useRef<Partial<Record<TeamGroup, number>>>({})
+  const progress = position / Math.max(1, members.length - 1)
+  const transition = { duration: useReducedMotion() ? 0 : .34, ease: [.2, .75, .25, 1] as const }
+  useEffect(() => {
+    last.current[group.id] = active
+  }, [active, group])
+
+  function keys(e: KeyboardEvent<HTMLDivElement>) {
+    const target: Record<string, number> = {
+      ArrowLeft: step(-1), ArrowRight: step(1), Home: members[0], End: members[members.length - 1],
+    }
+    if (e.altKey || e.ctrlKey || e.metaKey || !Object.hasOwn(target, e.key)) return
+    e.preventDefault()
+    const next = target[e.key]
+    change(next)
+    tabs.current?.querySelector<HTMLButtonElement>('#person-tab-' + next)?.focus({ preventScroll: true })
+  }
+
+  return (
+    <div className="people-top">
+      <div className="people-groups" role="group" aria-label="Grupos da Equipiada">
+        {rosters.map(row => (
+          <button type="button" key={row.id} aria-pressed={group.id === row.id} aria-controls="profile"
+            onClick={() => change(last.current[row.id] ?? row.members[0])}>
+            <span>{row.name}</span>
+            <small>{row.members.length} {row.description}</small>
+            {group.id === row.id && <motion.i layoutId="active-roster" transition={transition}/>}
+          </button>
+        ))}
+      </div>
+      <div className="people-controls">
+        <button type="button" className="circle" aria-label="Integrante anterior" onClick={() => change(step(-1))}><ArrowLeft size={20}/></button>
+        <div role="tablist" className="people-track" aria-label={'Perfis da ' + group.name} ref={tabs} onKeyDown={keys}>
+          <div className="people-line" key={group.id} style={{ insetInline: 50 / members.length + '%' }} aria-hidden="true">
+            <motion.div initial={false} animate={{ scaleX: progress }} transition={transition}/>
+            <motion.span initial={false} animate={{ left: progress * 100 + '%' }} transition={transition}><Heart/></motion.span>
+          </div>
+          {members.map((i, n) => (
+            <button type="button" key={i} role="tab" id={'person-tab-'+i} aria-selected={i === active}
+              tabIndex={i === active ? 0 : -1} aria-controls="profile" onClick={() => change(i)}
+              aria-label={team[i].name + ', ' + team[i].role} className={n < position ? 'played' : undefined}>
+              <span aria-hidden="true">{team[i].name}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="circle" aria-label="Próximo integrante" onClick={() => change(step(1))}><ArrowRight size={20}/></button>
+      </div>
+    </div>
+  )
+}
+
 export default function Team({ onMemory }: { onMemory: () => void }) {
   const [active, select] = useState(() => Math.max(0, profileIndex()))
   const frame = useRef<HTMLDivElement>(null)
@@ -142,24 +200,9 @@ export default function Team({ onMemory }: { onMemory: () => void }) {
   const seen = useRef(new Set<number>())
   const collected = useUnlocked('squad')
   const [photo, setPhoto] = useState<'portrait' | 'developing' | 'group'>('portrait')
-  const tabs = useRef<HTMLDivElement>(null)
-  const reduce = useReducedMotion()
   const member = team[active]
-  const following = (active + 1) % team.length
+  const { step } = memberPosition(active)
   const credits = projetos.filter(item => item.equipe?.includes(active))
-
-  // Swipes, arrows and deep links should move only the row of thumbnails.
-  useEffect(() => {
-    const row = tabs.current!
-    const tab = row.querySelector<HTMLButtonElement>('[aria-selected="true"]')!
-    function center() {
-      if (row.scrollWidth <= row.clientWidth) return
-      row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: reduce ? 'instant' : 'smooth' })
-    }
-    center()
-    window.addEventListener('resize', center)
-    return () => window.removeEventListener('resize', center)
-  }, [active, reduce])
 
   // Count the initial portrait only when it actually comes into view.
   useEffect(() => {
@@ -189,52 +232,24 @@ export default function Team({ onMemory }: { onMemory: () => void }) {
     return () => window.removeEventListener('hashchange', sync)
   }, [])
 
-  function change(i: number) {
-    const next = (i + team.length) % team.length
-    showMember(next)
-    history.replaceState(history.state, '', '#' + anchors[next])
-    return next
-  }
-
-  function keys(e: KeyboardEvent<HTMLDivElement>) {
-    const target: Record<string, number> = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: team.length - 1 }
-    if (!Object.hasOwn(target, e.key)) return
-    e.preventDefault()
-    const next = change(target[e.key])
-    tabs.current?.querySelectorAll('button')[next].focus({ preventScroll: true })
+  function change(index: number) {
+    showMember(index)
+    history.replaceState(history.state, '', '#' + anchors[index])
   }
 
   return (
-    <section className="section people" id="equipe" data-scene-step={active} aria-labelledby="team-title">
+    <section className="section people" id="equipe" aria-label="A equipe">
       {anchors.map(id => <span key={id} id={id} className="profile-anchor" aria-hidden="true"/>)}
       <div className="shell">
-        <div className="people-top">
-          <h2 className="kicker" id="team-title"><Burst/>A equipe</h2>
-          <motion.div layoutScroll className="people-tabs" role="tablist" aria-label="Integrantes" ref={tabs} onKeyDown={keys}>
-            {team.map((person, i) => (
-              <button key={i} role="tab" id={'person-tab-'+i} aria-selected={i === active}
-                tabIndex={i === active ? 0 : -1} aria-controls="profile" onClick={() => change(i)}
-                aria-label={person.name + ', ' + person.role} title={person.name + ' · ' + person.role}>
-                <span className="people-thumb"><Picture index={i}/></span>
-                <span>{person.name}</span>
-                {i === active && <motion.span className="tab-line" layoutId="member-line" transition={{ type: 'spring', damping: 28, stiffness: 340 }}/>}
-              </button>
-            ))}
-          </motion.div>
-          <div className="people-controls">
-            <span aria-hidden="true">{number(active + 1)} / {number(team.length)}</span>
-            <button className="circle" aria-label="Integrante anterior" onClick={() => change(active - 1)}><ArrowLeft size={20}/></button>
-            <button className="circle" aria-label="Próximo integrante" onClick={() => change(active + 1)}><ArrowRight size={20}/></button>
-          </div>
-        </div>
+        <PeopleNav active={active} change={change}/>
         <div id="profile" className="profile" role="tabpanel" aria-labelledby={'person-tab-'+active} tabIndex={0}>
           <div className="profile-photo" ref={frame}>
-            <Print index={active} group={photo === 'group'} step={n => change(active + n)} onMemory={onMemory}/>
+            <Print index={active} group={photo === 'group'} step={n => change(step(n))} onMemory={onMemory}/>
             {collected && (
               <button type="button" className="group-toggle" onClick={() => setPhoto(photo === 'group' ? 'portrait' : 'group')}>
                 {photo === 'group'
                   ? <><UserRound size={17} aria-hidden="true"/>Voltar ao retrato</>
-                  : <><Camera size={17} aria-hidden="true"/>Foto da equipe</>}
+                  : <><Camera size={17} aria-hidden="true"/>Foto da turma</>}
               </button>
             )}
           </div>
@@ -244,14 +259,14 @@ export default function Team({ onMemory }: { onMemory: () => void }) {
               transition={{ duration: .4 }} viewport={{ once: true }}
             >
               <div className="discipline">{member.role}</div>
-              <h3 className={member.name.length > 14 ? 'long-name' : undefined}>{member.name}<em>.</em></h3>
+              <h2 className={member.name.length > 14 ? 'long-name' : undefined}>{member.name}<em>.</em></h2>
               <MemberSocials member={member}/>
               <p>{member.bio}</p>
               <ul>{member.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
               {credits.length ? <div className="contribution profile-projects">
                 <span>Participação em projetos</span>
                 {credits.map(item => <a key={item.id} href={'#projeto-'+item.id}>{item.titulo} <ArrowUpRight size={20}/></a>)}
-              </div> : member.contribution && <div className="contribution">
+              </div> : member.group === 'interactive' && member.contribution && <div className="contribution">
                 <strong>Como trabalho</strong>
                 <p>{member.contribution}</p>
               </div>}
@@ -259,11 +274,6 @@ export default function Team({ onMemory }: { onMemory: () => void }) {
             </motion.div>
           </div>
         </div>
-        <a href={'#'+anchors[following]} className="following-profile">
-          <span>Próximo perfil</span>
-          <b>{team[following].name}</b>
-          <ArrowRight size={19}/>
-        </a>
       </div>
     </section>
   )

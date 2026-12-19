@@ -1,10 +1,11 @@
-import { useMemo } from 'react'
 import './scenes.css'
+
+import { useMemo } from 'react'
 
 // A small shared palette, from plum shadows to warm white.
 const colors: Record<string, string> = {
   k: '#160f25', i: '#312039', v: '#58304c', p: '#934056', b: '#b02c41',
-  c: '#db323e', r: '#ff3838', t: '#ff6550', s: '#ff9070', a: '#ffc28a',
+  c: '#db323e', r: '#9747FF', t: '#ff6550', s: '#ff9070', a: '#ffc28a',
   o: '#f98432', y: '#ffb828', l: '#ffe674', w: '#fff5d4',
 }
 
