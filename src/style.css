@@ -316,7 +316,6 @@ h1 em svg { position: absolute; width: 104%; bottom: .02em; height: .22em; left:
   .mascot { width: 56.5%; right: -2.7% }
 }
 @media (max-width: 1280px) {
-  .desktop-nav a:first-child { display: none }
   .desktop-nav a { font-size: 13px }
 }
 @media (max-width: 1160px) {

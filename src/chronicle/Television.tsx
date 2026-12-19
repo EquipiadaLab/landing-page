@@ -197,7 +197,7 @@ export default function Television({ chapter, rewinding, next, previous }: Props
                   <text x="3" y="12" fontFamily="Lilita One" fontSize="11">EQUIPIADA</text>
                   <ellipse cx="30" cy="16" rx="24" ry="2"/>
                 </g></g>
-              </g> : rewinding ? <LostFrame/> : <Scenes index={chapter}/>}
+              </g> : rewinding ? <LostFrame/> : <Scenes name={memories[chapter].channel}/>}
             </svg>
             <rect x="90" y="122" width="360" height="276" fill="url(#tube-edge)"/>
             <rect x="90" y="122" width="360" height="276" fill="url(#tube-lines)"/>

@@ -74,7 +74,7 @@
 .timeline .pixel-heart { flex: none; width: 20px; transition: color .27s, scale .27s }
 .timeline button:is(:hover, [aria-pressed=true]) .pixel-heart { color: var(--color-primary); scale: 1.22 }
 .timeline p { color: #363633; max-width: 56ch; font-size: clamp(15px, 1.12vw, 18px); line-height: 1.58 }
-.history-links { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; margin-left: 36px }
+.history-links { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; margin-left: 36px; margin-top: 24px }
 .history-links .pill { color: var(--color-white); background: var(--color-black); padding-inline: 19px }
 .history-links .pill:hover { color: var(--color-black); background: var(--color-primary) }
 .history-links .story-link { margin: 0; font-size: 14px }

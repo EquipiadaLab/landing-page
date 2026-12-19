@@ -6,8 +6,8 @@
     </pattern>
     <clipPath id="planet"><circle r="117"/></clipPath>
   </defs>
-  <path fill="#101010" d="M0 0H640V360H0Z"/>
-  <g transform="translate(583 323) rotate(-24)">
+  <path id="background" fill="#101010" d="M0 0H640V360H0Z"/>
+  <g id="orbit" transform="translate(583 323) rotate(-24)">
     <circle r="117" fill="#ff3838"/>
     <g clip-path="url(#planet)">
       <path d="M-120 0H120M-120 38H120M-120-65H120M-120 88H120" stroke="#b51e2b" stroke-width="17"/>
@@ -16,7 +16,7 @@
     </g>
     <path d="M-113-29C-307 36-204 42-45 21S231-26 201-41" fill="none" stroke="#f8f7f2" stroke-width="6"/>
   </g>
-  <g>
+  <g id="starfield">
     <use href="#star" x="128" y="96"/>
     <use href="#star" x="535" y="140"/>
     <use href="#star" transform="translate(564 115) scale(.5)"/>
@@ -29,11 +29,15 @@
     <circle cx="568" cy="54" r="2"/><circle cx="615" cy="140" r="3"/>
     <circle cx="411" cy="263" r="3"/><circle cx="265" cy="295" r="2"/>
   </g>
-  <g transform="translate(341 153) rotate(-30)">
+  <g id="engine" transform="translate(341 153) rotate(-30)">
     <path d="M-61-30-504-10-77 25Z" fill="#ff3838"/>
     <path d="M-67-15-377-6-63 12Z"/>
     <path d="M-100-72-285-60-85-57ZM-109 60-287 68-110 74Z" fill="#ff3838"/>
+  </g>
+  <g id="streaks" transform="translate(341 153) rotate(-30)">
     <path d="M-191-101H-355M-300 37H-411M-225 100H-319M42-66H205M-35-125H26" fill="none" stroke="#f8f7f2" stroke-width="4"/>
+  </g>
+  <g id="ship" transform="translate(341 153) rotate(-30)">
     <g stroke="#101010" stroke-linejoin="round" stroke-width="6">
       <path d="M-120-86-55-93 67-25 67 25-55 93-120 86-65 23-65-23Z"/>
       <path d="M-119-86-53-93 65-27-4-18Z" fill="#ff3838"/>

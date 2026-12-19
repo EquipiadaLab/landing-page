@@ -48,7 +48,7 @@ export const projetos: Projeto[] = [
     categoria: 'Jogo de sobrevivência espacial',
     resumo: 'Pilote a nave de Lara em busca de sondas desaparecidas. Atravesse três setores e enfrente ondas de inimigos até chegar ao núcleo.',
     capa: './projetos/hermes.svg',
-    bastidores: 'Em H.E.R.M.E.S., os disparos são automáticos. Enquanto desvia dos inimigos, você coleta gemas para subir de nível e escolher entre novas armas e módulos que melhoram a nave.',
+    bastidores: 'H.E.R.M.E.S. é um survival like com fases curtas. Monte a build mais forte para enfrentar o dragão da H.E.R.M.E.S. e salvar a nave de Lara. Cada fase tem um desafio diferente, e você precisa escolher entre fugir ou arriscar uma manobra para coletar gemas.',
     repositorios: [
       { rotulo: 'Ver no GitHub', url: 'https://github.com/rober122pst/hermes' },
     ],

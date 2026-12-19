@@ -35,15 +35,15 @@ export const contactIdeas = [
 export const chapters = [
   {
     title: 'Jogos',
-    text: 'Somos quatro amigos que desenvolvem jogos independentes. Desenhamos regras, personagens e mundos, e colocamos cada ideia à prova com quem joga.',
+    text: 'Desenvolvemos jogos com o objetivo de divertir e desafiar. Cada projeto é uma oportunidade de explorar mecânicas, narrativas incríveis e estilos visuais diferentes.',
   },
   {
     title: 'Experiências interativas',
     text: 'Também criamos para a web. Uma página pode ser um instrumento, uma história que muda de rumo ou uma ilustração que responde ao toque.',
   },
   {
-    title: 'Arte e som',
-    text: 'Criamos ilustrações, animações e sons que dão identidade ao projeto. Um movimento curto ou uma nota podem mostrar o resultado de uma escolha antes de qualquer texto aparecer.',
+    title: 'Softwares',
+    text: 'Criamos ferramentas para deixar a vida mais fácil. Nossos softwares ajudam a organizar, testar e compartilhar ideias.',
   },
 ]
 
@@ -67,22 +67,19 @@ export const processSteps = [
     name: 'Conceito',
     model: 'Cartucho da Equipiada',
     title: 'Quem decide o próximo passo?',
-    text: 'No Pent.IA, queríamos que a pessoa acompanhasse cada decisão da IA. O xadrez nos deu uma linguagem para isso. Antes de avançar, você analisa o lance sugerido e decide se ele faz sentido.',
-    link: 'projeto-pent-ia', action: 'Conhecer o Pent.IA',
+    text: 'Aqui, sempre tentamos descobrir o que a pessoa vai fazer. A ideia é criar uma experiência que seja divertida e desafiadora, mas que também faça sentido para quem está experimentando.',
   },
   {
     name: 'Protótipo',
     model: 'Controle da Equipiada',
     title: 'O que vale a pena testar primeiro?',
-    text: 'Começamos pela mecânica central. Em H.E.R.M.E.S., a nave dispara sozinha. Para testar se a pilotagem funciona, basta uma onda de inimigos e uma escolha entre fugir e arriscar uma manobra para coletar gemas.',
-    link: 'projeto-hermes', action: 'Conhecer H.E.R.M.E.S.',
+    text: 'Focamos em testar a mecânica principal. Se ela não diverte, nada mais importa. Por isso, prototipamos rápido e ajustamos até acertar o ritmo da experiência.',
   },
   {
     name: 'Refinamento',
     model: 'Fita cassete da Equipiada',
     title: 'Quando um jogo termina?',
-    text: 'Para algumas pessoas, nos créditos finais. Para outras, na última conquista. No Game LoGG, separamos os jogos zerados dos platinados para que a biblioteca reflita como cada pessoa joga.',
-    link: 'projeto-game-logg', action: 'Conhecer o Game LoGG',
+    text: 'O refinamento é a fase em que tudo se encaixa. Ajustamos o ritmo, a dificuldade e os detalhes visuais e sonoros. O objetivo é que a experiência seja divertida e inspiradora do começo ao fim.',
   },
 ]
 
@@ -100,12 +97,12 @@ interface Member {
 // Deixe photo vazio para usar o retrato vetorial. link aceita uma URL de portfólio.
 export const team: Member[] = [
   {
-    name: 'Player 01',
+    name: 'Rober',
     role: 'Game design',
-    photo: '',
-    bio: 'Meu trabalho começa com papel, caneta e alguém disposto a testar. Gosto de descobrir quantas regras dá para tirar de uma ideia antes que ela perca a graça.',
-    skills: ['Mecânicas', 'Prototipagem', 'Testes'],
-    contribution: 'Observo as primeiras partidas sem explicar as regras. A primeira dúvida de quem joga costuma mostrar onde o design precisa de atenção.',
+    photo: './equipe/rober.webp',
+    bio: 'Sou o faz tudo do estúdio. Gosto de pensar em como cada detalhe da experiência vai afetar quem joga. Cada decisão de design é uma oportunidade de criar algo divertido e memorável.',
+    skills: ['Desenvolvedor', 'Ilustrador', 'Designer'],
+    contribution: 'Crio protótipos, desenho personagens e defino a identidade visual. Também escrevo o código que faz a experiência funcionar, do movimento de um botão ao comportamento de um inimigo.',
   },
   {
     name: 'Player 02',

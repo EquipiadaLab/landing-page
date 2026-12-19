@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion'
-import { Burst, Heart } from './Brand'
-import ModelStage from './art/ModelStage'
-import { historyChapters, processSteps } from './content'
 import './story.css'
+
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion'
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Burst, Heart } from './Brand'
+import { historyChapters, processSteps } from './content'
+
+import ModelStage from './art/ModelStage'
 
 const reveal = {
   initial: { y: 22, opacity: 0 },
@@ -38,7 +40,6 @@ export function CreativeProcess() {
             <motion.div key={active} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .32 }}>
               <h3>{step.title}</h3>
               <p>{step.text}</p>
-              <a className="story-link" href={'#' + step.link}>{step.action} <ArrowUpRight size={18}/></a>
             </motion.div>
           </div>
         </div>

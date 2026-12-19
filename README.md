@@ -16,9 +16,20 @@ Para publicar, envie o conteúdo de `dist/` a uma hospedagem estática. O site n
 
 ## Linha do tempo
 
-[linha-do-tempo.html](linha-do-tempo.html) é a segunda página do site. As duas páginas saem juntas no build. Pelo menu ou pela seção História, abra a TV e escolha uma época pelos marcadores, pelo seletor de canais, pelas setas do teclado ou deslizando sobre a tela. O último capítulo leva à equipe.
+[linha-do-tempo.html](linha-do-tempo.html) é a segunda página do site. As duas páginas saem juntas no build. Na página principal, siga **Nossa história** e depois **Ver linha do tempo**. Na TV, mude de canal com o seletor, as setas do teclado ou deslizando sobre a tela. Use **Ler o capítulo** para ir ao período escolhido.
 
-Os títulos, períodos, legendas de fita, descrições acessíveis e textos estão em [chapters.ts](src/chronicle/chapters.ts). Cada entrada de `story` é um parágrafo. Procure **Provisório** nos comentários para substituir as cenas inventadas por lembranças reais antes de publicar. O início em torno de 2022 é aproximado, com base em cerca de quatro anos de amizade em 2026. As [cenas em pixel art](src/chronicle/Scenes.tsx) são ilustrações autorais. A ordem acompanha os quatro capítulos. Os links diretos terminam em `#escola`, `#caminhos`, `#hackathon` e `#estudio`.
+Durante a rolagem, o título e a TV se juntam ao índice em um cabeçalho compacto. Os marcadores levam a cada período. Clique na TV em miniatura para rebobinar até o início. A barra horizontal indica o progresso na página e o traço vertical conecta os momentos de cada fita.
+
+Edite [chapters.ts](src/chronicle/chapters.ts). Os anos escolares são aproximados e os episódios, diálogos e legendas foram preenchidos com histórias provisórias. Revise também as introduções das fitas antes de publicar. Preserve os identificadores `escola`, `caminhos`, `hackathon` e `estudio` para manter os links diretos e as conquistas.
+
+- Use títulos curtos em `heading` e `accent` para as duas linhas do cabeçalho. O campo `intro` descreve a fita para leitores de tela. Para incluir uma nova data na mesma fita, duplique um item de `moments` e edite `date`, `title`, `story` e `photos`. Cada item de `story` vira um parágrafo.
+- Cada momento tem três molduras. A primeira é maior. Coloque os arquivos em [public/historia](public/historia) e preencha a entrada correspondente em `photos`. Use `caption` para a legenda e `alt` para descrever a imagem.
+
+```ts
+{ src: './historia/escola.webp', caption: 'Depois da aula', alt: 'Os quatro amigos com as mochilas na saída da escola' }
+```
+
+Com `src` vazio ou arquivo indisponível, a moldura mostra a [ilustração em pixel art](src/chronicle/Scenes.tsx) de `illustration` ou o ícone de câmera. A miniatura preenche a moldura e a ampliação mostra a foto inteira. O álbum reúne todas as fotos da fita, na ordem de leitura. Use as setas ou deslize para avançar e pressione Esc para fechar.
 
 ## Conquistas
 
@@ -30,7 +41,7 @@ O agente do projeto está em [conquistas.toml](.codex/agents/conquistas.toml). P
 
 Edite a lista `projetos` em [src/projects.ts](src/projects.ts). O portfólio reúne Pent.IA, Game LoGG e H.E.R.M.E.S. As experiências escondidas na página ficam ligadas às pistas das conquistas.
 
-As três capas são ilustrações provisórias. Para trocar uma delas, salve a imagem 16∶9 em [public/projetos](public/projetos) e atualize o campo `capa` da ficha correspondente. Por exemplo, ao adicionar `hermes.webp`, mude o caminho para `./projetos/hermes.webp`. Mantenha o `id` para preservar os links compartilhados.
+As três capas em SVG têm camadas animadas ao passar o mouse ou focar os controles do projeto. Se editar os vetores, mantenha os identificadores das camadas usados em [Portfolio.tsx](src/Portfolio.tsx). Para trocar uma capa por uma imagem estática, salve o arquivo 16∶9 com outro nome em [public/projetos](public/projetos) e atualize o campo `capa`. Por exemplo, ao adicionar `hermes.webp`, mude o caminho para `./projetos/hermes.webp`. Mantenha o `id` do projeto para preservar os links compartilhados.
 
 Para ver o resultado antes de cadastrar, rode `npm run dev` e abra `/confere-portfolio.html` no endereço local do Vite. Para testar quatro trabalhos, abra `/confere-portfolio.html?varios`. Os exemplos existem só nessa prévia. O arquivo fica fora da versão publicada.
 

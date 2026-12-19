@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import './scenes.css'
 
-// A small shared palette for the four plates, from plum shadows to warm white.
+// A small shared palette, from plum shadows to warm white.
 const colors: Record<string, string> = {
   k: '#160f25', i: '#312039', v: '#58304c', p: '#934056', b: '#b02c41',
   c: '#db323e', r: '#ff3838', t: '#ff6550', s: '#ff9070', a: '#ffc28a',
@@ -614,11 +614,114 @@ function studio() {
   return [scene, figure, sparkles]
 }
 
-export default function Scenes({ index }: { index: number }) {
-  const layers = useMemo(() => {
-    const draw = [school, city, win, studio][index] ?? school
-    return draw().map((layer, i) => layer.render(i))
-  }, [index])
+// The paper and the playable version share the same maze, including the gap on the edge.
+function maze(digital: boolean) {
+  const scene = new Plate()
+  scene.box(0, 0, 160, 120, digital ? 'i' : 'p')
+  for (let i = 0; i < 10; i++) {
+    scene.box(0, i * 13, 160, 1, 'v')
+    scene.box(21 * i, 0, 1, 120, 'v')
+  }
+  if (digital) {
+    scene.box(0, 90, 160, 30, 'b')
+    scene.box(0, 90, 160, 2, 't')
+    scene.box(23, 15, 114, 81, 'k')
+    scene.box(25, 13, 110, 80, 'p')
+    scene.box(26, 14, 108, 78, 'v')
+    scene.box(29, 18, 102, 70, 'k')
+    for (let i = 0; i < 13; i++) {
+      scene.box(23 - i, 96 + i, 114 + i * 2, 1, 'a')
+      if (i < 9) scene.box(29 - i, 96 + i, 102 + i * 2, 1, i % 3 ? 'v' : 'k')
+    }
+    scene.box(10, 109, 140, 4, 'c')
+    scene.box(70, 109, 20, 2, 'w')
+  } else {
+    scene.box(34, 1, 104, 120, 'i')
+    scene.box(29, 0, 104, 116, 'a')
+    scene.box(28, 0, 104, 113, 'w')
+    for (let i = 1; i < 14; i++) {
+      scene.box(28, i * 8, 104, 1, 'a')
+      scene.disk(31, i * 8, 1, 'p')
+    }
+    scene.box(37, 0, 1, 113, 's')
+    for (let i = 0; i < 9; i++) scene.line(116 + i, 100, 147 + i, 35, ['k','r','t','l','l','y','o','b','k'][i])
+    scene.stamp(113, 101, ['..kaaaak.', '..kaaak..','.kaaaak..','.kaaak...', 'kkkk.....','kkk......','k........'])
+  }
+  for (const [x,y,w,h] of [[0,0,78,2],[0,10,2,43],[76,0,2,44],[0,52,78,2],[12,1,2,21],[0,21,24,2],
+    [23,11,2,32],[23,11,32,2],[42,12,2,10],[33,21,32,2],[33,21,2,13],[54,22,2,19],[44,31,2,22],
+    [12,32,2,12],[34,42,11,2],[65,10,2,13],[65,31,12,2],[65,42,2,11]]) {
+    scene.box(42 + x, 26 + y, w, h, digital ? 'r' : 'i')
+  }
+  scene.disk(48, 32, 3, digital ? 'w' : 'r')
+  scene.stamp(111, 69, ['..l..','..w..','lwwwl','..w..','..l..'])
+  pixelHeart(scene, 14, 9)
+  spark(scene, 140, 90)
+  return [scene]
+}
+
+function workbench() {
+  const [scene] = sunset()
+  scene.box(0, 48, 160, 72, 'i')
+  for (let i = 0; i < 6; i++) {
+    scene.box(0, 55 + i * 12, 160, 11, 'p')
+    for (let j = i % 2; j < 14; j += 2) scene.box(j * 12, 55 + i * 12, 12, 11, 'v')
+  }
+  laptop(scene, 8, 52)
+  laptop(scene, 104, 52)
+  scene.box(53, 11, 54, 13, 'k')
+  scene.box(37, 16, 86, 80, 'k')
+  scene.box(39, 18, 82, 74, 'w')
+  scene.box(41, 20, 78, 70, 'r')
+  scene.box(41, 80, 78, 10, 'b')
+  scene.box(71, 12, 18, 2, 'r')
+  const knight = ['...k.........', '...kwkkk.....', '..kwwwwakk...', '.kwwkwwwaik..', 'kwwwwkwwaik..',
+    'kwkik.kwaikk.', '.kk..kwwaik..', '....kwwwaikk.', '...kwwwwaik..', '...kkkkkkk...', '..kwwwwwwak..',
+    '..kkkkkkkkk..', '.kwwwwwwwaak.', '.kkkkkkkkkkk.']
+  knight.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== '.') scene.box(55 + x * 4, 28 + y * 4, 4, 4, c)
+  }))
+  pixelHeart(scene, 74, 101)
+  spark(scene, 50, 31)
+  spark(scene, 108, 60)
+  return [scene]
+}
+
+function flight() {
+  const scene = new Plate()
+  scene.box(0, 0, 160, 120, 'k')
+  for (let i = 1; i < 95; i++) scene.box(i * 47 % 159, i * i % 119, 1, 1, i % 3 ? 'p' : 'w')
+  scene.disk(32, 96, 39, 'b')
+  scene.disk(28, 93, 36, 'r')
+  for (let i = 0; i < 5; i++) scene.box(0, 62 + 8*i, 48 + i*3, 3, 'b')
+  scene.line(0, 104, 84, 81, 'l')
+  for (let i = 0; i < 8; i++) scene.line(0, 102, 77, 56 + i, i > 5 ? 'l' : 't')
+  // Fill the wings and canopy along the pixel grid.
+  function wedge(x: number, y: number, endX: number, endY: number, height: number, color: string) {
+    for (let col = x; col < endX; col++) {
+      const t = (col - x) / (endX - x)
+      scene.box(col, Math.round(y + (endY - y) * t), 1, Math.ceil(height * (1 - t)), color)
+    }
+  }
+  wedge(50, 46, 116, 34, 7, 'r')
+  wedge(62, 47, 116, 34, 6, 'w')
+  wedge(85, 55, 118, 36, 35, 'b')
+  wedge(90, 55, 115, 43, 21, 't')
+  wedge(72, 50, 130, 26, 14, 'r')
+  wedge(79, 47, 130, 26, 21, 'a')
+  wedge(67, 50, 130, 26, 7, 'w')
+  wedge(76, 47, 130, 26, 12, 'w')
+  wedge(90, 45, 112, 37, 9, 'v')
+  wedge(86, 46, 112, 37, 6, 'k')
+  scene.line(88, 46, 98, 43, 't')
+  for (const [x, y] of [[31, 32], [78, 17], [135, 76], [113, 101]]) spark(scene, x, y)
+  return [scene]
+}
+
+const illustrations = { school, city, win, studio, paper: () => maze(false), prototype: () => maze(true), workbench, flight }
+export type Illustration = keyof typeof illustrations
+
+export default function Scenes({ name }: { name: Illustration }) {
+  const layers = useMemo(() => illustrations[name]().map((layer, i) => layer.render(i)), [name])
   return <svg viewBox="0 0 160 120" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"
     shapeRendering="crispEdges" aria-hidden="true">{layers}</svg>
 }

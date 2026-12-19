@@ -55,6 +55,46 @@ interface EntryProps {
 
 function Cover({ work, index }: { work: Projeto; index: number }) {
   const [failed, setFailed] = useState(false)
+  const art = work.capa
+  if (art === './projetos/pent-ia.svg') {
+    return (
+      <svg viewBox="0 0 640 360" fill="#101010" aria-hidden="true">
+        <use href={art + '#background'}/>
+        <use href={art + '#board'}/>
+        <g className="chess-move">
+          <use href={art + '#knight'}/>
+          <use href={art + '#impact'} className="chess-impact"/>
+        </g>
+        <use href={art + '#glints'} className="cover-glints"/>
+      </svg>
+    )
+  }
+  if (art === './projetos/game-logg.svg') {
+    return (
+      <svg viewBox="0 0 640 360" fill="#101010" aria-hidden="true">
+        <use href={art + '#background'}/>
+        <use href={art + '#cable'} className="pad-cable"/>
+        <use href={art + '#cases'} className="pad-cases"/>
+        <use href={art + '#pad'} className="pad-play"/>
+        <use href={art + '#glints'} className="cover-glints"/>
+        <use href={art + '#impact'} className="pad-impact"/>
+      </svg>
+    )
+  }
+  if (art === './projetos/hermes.svg') {
+    return (
+      <svg viewBox="0 0 640 360" fill="#f8f7f2" aria-hidden="true">
+        <use href={art + '#background'}/>
+        <use href={art + '#orbit'} className="space-orbit"/>
+        <use href={art + '#starfield'} className="space-stars"/>
+        <use href={art + '#streaks'} className="space-streaks"/>
+        <g className="space-flight">
+          <use href={art + '#engine'} className="space-engine"/>
+          <use href={art + '#ship'}/>
+        </g>
+      </svg>
+    )
+  }
   if (work.capa && !failed) {
     return <img src={work.capa} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)}/>
   }

@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
-import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Brand, Burst, Heart } from './Brand'
-import Mascot from './art/Mascot'
+
 import { CollectionButton } from './achievements'
+import Mascot from './art/Mascot'
 
 const nav = [
   ['inicio', 'Início'],
@@ -11,11 +12,8 @@ const nav = [
   ['projetos', 'Projetos'],
   ['processo', 'Processo'],
   ['bastidores', 'Bastidores'],
-  ['historia', 'Linha do tempo'],
   ['equipe', 'Equipe'],
 ]
-
-const destination = (id: string) => id === 'historia' ? './linha-do-tempo.html' : '#' + id
 
 export function Sound({ sound, toggle }: { sound: boolean; toggle: () => void }) {
   const label = sound ? 'Desativar som' : 'Ativar som'
@@ -40,7 +38,7 @@ export function Header({ sound, onSound, onLogo }: HeaderProps) {
   const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const sections = [...nav.map(([id]) => id), 'guia', 'contato'].map(id => document.getElementById(id)!)
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id], #guia, #contato'))
     function update() {
       const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4
       const current = sections.filter(el => el.getBoundingClientRect().top <= Math.min(innerHeight * .38, 340))
@@ -73,7 +71,7 @@ export function Header({ sound, onSound, onLogo }: HeaderProps) {
       <div className="site-header shell">
       <Brand onClick={() => { onLogo(); setOpen(false) }}/>
       <nav aria-label="Navegação principal" className="desktop-nav">
-        {nav.map(([id, label]) => <a key={id} href={destination(id)} aria-current={active === id ? 'location' : undefined}>{label}</a>)}
+        {nav.map(([id, label]) => <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>{label}</a>)}
       </nav>
       <div className="header-actions">
         <CollectionButton compact/>
@@ -87,7 +85,7 @@ export function Header({ sound, onSound, onLogo }: HeaderProps) {
         {open && (
           <motion.nav className="mobile-nav" aria-label="Menu móvel" initial={{opacity: 0, y: -16}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -16}} transition={{duration: .2}}>
             {[...nav, ['contato', 'Contato'], ['redes', 'Redes e vitrines']].map(([id, label]) =>
-              <a key={id} href={destination(id)} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}<ArrowUpRight/></a>
+              <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}<ArrowUpRight/></a>
             )}
           </motion.nav>
         )}
@@ -99,9 +97,9 @@ export function Header({ sound, onSound, onLogo }: HeaderProps) {
 }
 
 const ribbon = [
-  ['Jogos', 'projeto-hermes'], ['Experiências interativas', 'processo'],
+  ['Experiências interativas', 'processo'],
   ['Game design', 'equipe-1'], ['Arte digital', 'equipe-3'],
-  ['Tecnologia', 'equipe-2'], ['Animação', 'bastidores'], ['Som', 'equipe-4'],
+  ['Tecnologia', 'equipe-2'], ['Cybersegurança', 'projetos'], ['Softwares', 'projetos'],
 ]
 function Marquee() {
   const reduced = useReducedMotion()
@@ -149,7 +147,7 @@ export function Hero({ lives, onHeart, onPlay }: HeroProps) {
               <motion.path d="M4 22Q106 -2 250 9Q116 9 27 26Q99 10 212 22" stroke="#ff3838" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" initial={{pathLength: 0}} animate={{pathLength: 1}} transition={{delay: .4, duration: .55}}/>
             </svg></em></motion.span>
           </h1>
-          <motion.p {...entry(.18)}>Somos a <strong>Equipiada</strong>. Criamos jogos e experiências interativas que misturam arte, código e som.</motion.p>
+          <motion.p {...entry(.18)}>Somos a <strong>Equipiada</strong>. Criamos experiências interativas que misturam arte e código.</motion.p>
           <motion.div className="hero-actions" {...entry(.23)}>
             <a href="#projetos" className="pill primary">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">

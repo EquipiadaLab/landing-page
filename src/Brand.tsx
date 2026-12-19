@@ -1,8 +1,8 @@
-import mark from '../logos/sem-tipografia.svg?raw'
+import mark from '../logos/sem-tipografia.svg?raw';
 
 const redMark = 'data:image/svg+xml,' + encodeURIComponent(
-  mark.replace('#fff', '#101010').replace('<rect ', '<rect fill="#ff3838" ')
-    .replaceAll('<circle ', '<circle fill="#ff3838" '),
+  mark.replace('<rect ', '<rect fill="#101010" ')
+    .replaceAll('<circle ', '<circle fill="#101010" '),
 )
 
 export function Brand({ onClick, href = '#inicio' }: { onClick?: () => void; href?: string }) {

@@ -1,6 +1,6 @@
-import { memo, useRef, useState, type CSSProperties } from 'react'
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ChevronsLeftRight } from 'lucide-react'
+import { memo, useRef, useState, type CSSProperties } from 'react'
 import { Burst } from './Brand'
 import { Fist, RockGlove } from './art/Gloves'
 import { MascotDrawing, type Gaze } from './art/Mascot'
@@ -121,7 +121,7 @@ export default function Workshop() {
         <motion.div className="workshop-copy" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .55 }}>
           <div className="kicker"><Burst/>Bastidores</div>
           <h2 id="workshop-title">Da marca ao<br/><em>mascote.</em></h2>
-          <p>O sorriso veio da nossa marca. No desenho, a sola do tênis em primeiro plano dá impulso ao salto. Em 3D, começamos com os braços abertos em T. A partir daí, articulamos cada movimento, dos ombros aos cadarços.</p>
+          <p>O nome "Equipiada" vem da combinação de "equipe" e "piada", refletindo nossa abordagem criativa e divertida. Sempre que possível, buscamos criar experiências que sejam ao mesmo tempo desafiadoras e envolventes. Nosso mascote é uma representação visual da nossa identidade e valores.</p>
         </motion.div>
         <div className="workshop-views" role="group" aria-label="Versão do mascote">
           {views.map(({ name, value }) => (

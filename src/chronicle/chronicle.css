@@ -1,67 +1,95 @@
-.chronicle {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  overflow: clip;
-  background:
-    radial-gradient(ellipse at 78% 45%, #291819, transparent 43%),
-    var(--color-black);
+:root:has(.chronicle) {
+  --index-height: 96px;
+  scroll-padding-top: var(--index-height);
+  scrollbar-gutter: stable;
 }
-.tape-header { display: flex; justify-content: space-between; align-items: center; min-height: var(--nav-height) }
+.chronicle {
+  --tools-height: clamp(74px, 6.5vw, 92px);
+  --stage-height: clamp(310px, min(36vw, 54svh), 506px);
+  min-height: 100svh;
+  overflow: clip;
+}
+
+/* The last row stays pinned. The large lettering and the TV share that row as
+   their destination, without changing either the page height or the anchors. */
+.tape-masthead {
+  --fold: 0;
+  --shrink: calc(var(--fold) * (1.26 - .26 * var(--fold)));
+  --slide: calc(var(--fold) * (1.8 - .8 * var(--fold)));
+  --dock: calc(var(--stage-height) + var(--index-height) * .5);
+  --details: clamp(0, 1 - var(--fold) * 2.4, 1);
+  position: sticky;
+  top: calc(0px - var(--tools-height) - var(--stage-height));
+  z-index: 6;
+  background: var(--color-black);
+  border-bottom: 1px solid #ffffff1f;
+}
+.tape-header { display: flex; justify-content: space-between; align-items: center; height: var(--tools-height) }
 .tape-header > div { display: flex; align-items: center; gap: 16px }
 .tape-header .tape-return { min-height: 44px; padding-inline: 21px; gap: 10px; font-size: 13px }
 .tape-header .tape-return:hover svg { transform: translateX(-3px) }
-.tape-main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  overflow: visible;
-  justify-content: center;
-}
 .tape-stage {
+  --title-y: calc(var(--stage-height) * .447);
+  --tv-y: calc(var(--stage-height) * .48);
+  --tv-width: min(49%, var(--stage-height) * 1.12);
   position: relative;
-  display: grid;
-  grid-template-columns: 46% 54%;
-  grid-template-rows: 1fr auto;
-  align-items: end;
-  padding-block: clamp(16px, 3.3svh, 45px) clamp(45px, 7vh, 100px);
+  height: var(--stage-height);
 }
-.tape-copy { position: relative; z-index: 2; pointer-events: none }
-.tape-copy > * { width: fit-content; pointer-events: auto }
-.tape-copy .kicker { gap: 13px; font-size: clamp(11px, .91vw, 14px) }
-.tape-copy .burst { width: 24px }
-.tape-copy .kicker i { width: 45px; height: 1px; background: #ffffff63; margin-inline: 4px }
-.tape-copy .kicker span { font-variant-numeric: tabular-nums; letter-spacing: .065em; color: var(--color-primary) }
-.tape-copy .kicker b { font-weight: 640; color: #a8a8a8 }
-.tape-copy h1 { font-size: min(6.35vw, 104px); line-height: 1.075; margin: .28em 0 .4em }
-.tape-copy h1 em { white-space: nowrap }
-.tape-copy h1 svg { bottom: .005em; height: .19em; left: 0; width: 97% }
-.tape-copy p {
-  color: #d3d1cb;
-  font-size: clamp(15px, 1.22vw, 19px);
-  letter-spacing: -.015em;
-  line-height: 1.56;
-  max-width: min(31em, 95%);
-  text-wrap: pretty;
+.tape-kicker, .tape-controls, .tape-title, .tape-set { position: absolute; left: 0 }
+.tape-kicker, .tape-controls { opacity: var(--details); translate: 0 -50% }
+.tape-kicker { top: 10%; gap: 12px; font-size: clamp(11px, .92vw, 14px) }
+.tape-kicker .burst { width: 22px; transform: rotate(calc(var(--fold) * 150deg)) }
+.tape-title, .tape-set {
+  --travel-y: calc(var(--origin) + (var(--dock) - var(--origin)) * var(--fold));
+  top: 0;
+  z-index: 2;
+  transform: translate(var(--travel-x), calc(var(--travel-y) - 50%)) scale(calc(1 - var(--shrink) * (1 - var(--end-scale))));
 }
-.tape-copy p + p { margin-top: .75em }
-.tape-controls { grid-area: 2 / 1; display: flex; align-items: center; gap: clamp(20px,2.5vw,44px); margin-top: clamp(23px, 2.5vw, 42px); z-index: 1 }
-.tape-controls .pill { min-height: clamp(52px, 4vw, 64px); font-size: clamp(14px, 1.04vw, 16px); font-weight: 760 }
-.tape-controls button.pill:hover svg { transform: translateX(3px) }
+.tape-title {
+  --origin: var(--title-y);
+  --travel-x: 0px;
+  --end-scale: .25;
+  transform-origin: left center;
+  pointer-events: none;
+}
+.tape-title h1 { font-size: min(7.65vw, var(--stage-height) * .243); line-height: 1.075; margin: 0 }
+.tape-title h1 em { white-space: nowrap }
+.tape-title h1 svg { bottom: .005em; height: .19em; left: 0; width: 97% }
+.tape-controls {
+  top: 87%;
+  translate: 0 calc(-50% + var(--fold) * var(--stage-height) * .31);
+  display: flex;
+  gap: clamp(20px,2.5vw,44px);
+  align-items: center;
+}
+.tape-controls .pill { min-height: clamp(48px, 4vw, 58px); font-size: clamp(14px, 1.04vw, 16px); font-weight: 760 }
+.tape-controls button.pill:hover svg { transform: translateY(3px) }
 .tape-rewind { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 660; padding: 12px 0; transition: color .18s }
 .tape-rewind:hover { color: var(--color-primary) }
 .tape-rewind svg { transition: transform .25s }
 .tape-rewind:hover svg { transform: translateX(-3px) }
-
-/* The illustrated set has working controls. Only the glass area receives the CRT texture. */
+.tape-set {
+  --origin: var(--tv-y);
+  --travel-x: calc(-7% * (1 - var(--shrink)));
+  --end-scale: .166;
+  transform-origin: right center;
+  width: var(--tv-width);
+  left: auto;
+  right: 0;
+}
+.tape-set::before {
+  content: '';
+  position: absolute;
+  inset: -14% -20%;
+  opacity: var(--details);
+  background: radial-gradient(ellipse, #30181a, transparent 68%);
+  pointer-events: none;
+}
+.mini-rewind { position: absolute; inset: -7%; border-radius: 15%; z-index: 2 }
+.mini-rewind:is(:hover, :focus-visible) { outline: 10px dashed var(--color-primary); outline-offset: 16px }
 .television {
-  width: 106%;
-  max-width: 790px;
-  justify-self: center;
   aspect-ratio: 700/560;
   position: relative;
-  grid-area: 1 / 2 / 3;
-  align-self: center;
   isolation: isolate;
   touch-action: pan-y;
   user-select: none;
@@ -96,17 +124,24 @@
 @keyframes tube-sparkle { 0% { opacity: .78; transform: translateY(4px) } 100% { opacity: 1; transform: translateY(-5px) } }
 @keyframes tape-change { 0% { opacity: .59; transform: translateY(0) } 100% { opacity: 0; transform: translateY(288px) } }
 
-.tape-nav { display: flex; align-items: start; gap: 0; position: relative; padding: 15px 0 clamp(30px, 5.6vh, 100px) }
-.tape-nav .circle { position: relative; top: -5px }
-.tape-chapters { list-style: none; padding: 0; margin: 0; position: relative; flex: 1; display: grid; grid-template-columns: repeat(4, 1fr) }
+.tape-nav {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: var(--index-height);
+  padding-inline: calc(var(--slide) * clamp(136px, 14.5vw, 226px)) calc(var(--slide) * clamp(90px, 10vw, 148px));
+}
+.tape-end { display: flex; align-items: center; justify-content: space-between; padding-block: 44px; border-top: 1px solid #fff3 }
+.tape-reading { position: absolute; bottom: -1px; left: 0; width: 100%; height: 3px; background: var(--color-primary); transform-origin: left }
+.tape-chapters { list-style: none; padding: 0; margin: 16px 0 0; position: relative; flex: 1; display: grid; grid-template-columns: repeat(4, 1fr) }
 .tape-chapters .tape-line { position: absolute; top: 17px; left: 12.5%; right: 12.5%; background: #565456; height: 2px }
 .tape-line div { height: 100%; transform-origin: left; background: var(--color-primary) }
-.tape-line span { position: absolute; top: -13px; color: var(--color-primary); transform: translate(-50%, -100%); pointer-events: none }
-.tape-line .pixel-heart { width: 24px; animation: tape-pulse 1.45s ease-in-out infinite }
+.tape-line span { position: absolute; top: -10px; color: var(--color-primary); transform: translate(-50%, -100%); pointer-events: none }
+.tape-line .pixel-heart { width: 19px; animation: tape-pulse 1.45s ease-in-out infinite }
 @keyframes tape-pulse { 50% { transform: translateY(-5px) } }
 .tape-chapters button {
-  display: flex; align-items: center; flex-direction: column; gap: 5px; position: relative;
-  width: 100%; padding: 10px 0; font-size: clamp(13px, 1.14vw, 17px);
+  display: flex; align-items: center; flex-direction: column; gap: 3px; position: relative;
+  width: 100%; padding: 10px 0; font-size: clamp(13px, 1.07vw, 16px);
 }
 .tape-chapters button i {
   border-radius: 50%;
@@ -114,58 +149,64 @@
   background: #686667;
   border: 4px solid var(--color-black);
   box-shadow: 0 0 0 2px #656364;
-  margin-bottom: 13px;
+  margin-bottom: 3px;
   transition: background-color .22s, box-shadow .22s, transform .22s;
 }
-.tape-chapters button span { color: #aaa8a3; font-size: .87em; font-weight: 560 }
-.tape-chapters button strong { font-weight: 735; letter-spacing: -.025em; font-size: 1.15em }
+.tape-chapters button span { color: #bfbbb5; font-size: .87em; font-weight: 560; line-height: 1.3 }
+.tape-chapters button strong { font-weight: 735; letter-spacing: -.025em; font-size: 1.1em; line-height: 1.25 }
 .tape-chapters button:is(.played,[aria-current]) i { background: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary) }
 .tape-chapters button[aria-current] i { transform: scale(1.18) }
 .tape-chapters button:hover i { transform: scale(1.2); background: var(--color-white); box-shadow: 0 0 0 2px var(--color-white) }
 .tape-chapters button:is(:hover,[aria-current]) strong { color: var(--color-primary) }
 .chronicle ~ .badge-notice { bottom: auto; top: 12px; right: 50%; translate: 50% 0; width: max-content }
-@media (min-width: 761px) and (min-aspect-ratio: 3/2) {
-  .tape-header { min-height: clamp(76px, 10.8svh, 116px) }
-  .tape-stage { padding-block: 14px 32px }
-  .television { max-width: max(460px, 77svh) }
-  .tape-nav { padding-bottom: 18px }
-  .tape-copy h1 { font-size: min(6.35vw, clamp(60px, 9.55svh, 104px)); margin-top: .24em }
-  .tape-copy p { font-size: clamp(15px, min(1.22vw, 2.1svh), 19px) }
-  .tape-controls { margin-top: clamp(20px, 3svh, 36px) }
-}
 @media (min-width: 761px) and (max-width: 960px) {
-  .tape-copy { width: 103% }
-  .tape-copy p { font-size: 14px }
+  .tape-title { --end-scale: .32 }
+  .tape-set { --end-scale: .2 }
   .tape-controls { gap: 18px }
   .tape-controls .pill { padding-inline: 16px; font-size: 13px; gap: 7px }
   .tape-rewind { font-size: 13px; gap: 7px }
   .tape-header > div { gap: 10px }
+  .tape-nav .circle { width: 40px; height: 40px }
+  .tape-chapters button { font-size: 11.5px }
 }
 @media (max-width: 760px) {
-  .chronicle { --page: min(89vw, 510px); background: radial-gradient(ellipse at 65% 60%, #2a1717, transparent 46%), var(--color-black) }
-  .tape-header { min-height: 74px }
+  :root:has(.chronicle) { --index-height: 108px }
+  .chronicle { --page: min(89vw, 510px); --tools-height: 73px; --stage-height: clamp(436px, min(134vw, 66svh), 575px) }
+  .tape-masthead { --dock: calc(var(--stage-height) + 27px) }
   .tape-header > div { gap: 9px }
   .tape-header .tape-return { min-height: 42px; width: 42px; padding: 0 }
   .tape-return span { display: none }
-  .tape-stage { display: flex; flex-direction: column; align-items: center; padding: 14px 0 33px }
-  .tape-copy { width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center }
-  .tape-copy .kicker { gap: 8px; font-size: 10px }
-  .tape-copy .kicker i { width: 26px }
-  .tape-copy .burst { width: 18px }
-  .tape-copy h1 { font-size: min(13vw, 70px); margin: .3em 0 .45em }
-  .tape-copy p { font-size: clamp(14px, 3.7vw, 16px); margin-inline: auto; max-width: 100%; text-align: left }
-  .television { width: min(99%, 40svh); align-self: center; min-width: min(98%, 318px); margin-block: 14px 18px }
-  .tape-controls { gap: 24px; margin-top: 0 }
+  .tape-stage { --title-y: calc(var(--stage-height) * .182); --tv-y: calc(var(--stage-height) * .58); --tv-width: min(96%, var(--stage-height) * .59) }
+  .tape-title {
+    --travel-x: calc(-30% * var(--slide));
+    --end-scale: .34;
+    width: 100%;
+    text-align: center;
+    transform-origin: center;
+  }
+  .tape-title h1 { font-size: min(14.1vw, var(--stage-height) * .111) }
+  .tape-kicker { top: 3%; width: 100%; justify-content: center; font-size: 10px; gap: 8px }
+  .tape-kicker .burst { width: 18px }
+  .tape-set {
+    --travel-x: 0px;
+    --end-scale: .19;
+    right: calc((100% - var(--tv-width)) * .5 * (1 - var(--slide)));
+  }
+  .tape-controls { top: 91%; width: 100%; justify-content: center; gap: 24px; translate: 0 calc(-50% + var(--fold) * var(--stage-height) * .2) }
   .tape-controls .pill { font-size: 13px; padding-inline: 19px; gap: 9px; min-height: 47px }
   .tape-rewind { font-size: 13px; gap: 7px }
-  .tape-nav { padding: 12px 0 10px }
+  .tape-nav { padding-inline: 0 }
   .tape-nav .circle { display: none }
-  .tape-chapters { margin-inline: -3vw }
+  .tape-chapters { margin-inline: -3vw; translate: 0 calc(20px * var(--fold)) }
   .tape-chapters button { font-size: clamp(11px, 2.7vw, 13px); gap: 0 }
-  .tape-chapters button span { display: flex; align-items: end; justify-content: center; font-size: 1em; line-height: 1.3; max-width: 11ch; min-height: 2.6em; margin-bottom: 5px; text-wrap: balance }
-  .tape-chapters button strong { font-size: 1.06em }
+  .tape-chapters button span { font-size: .94em; margin-bottom: 4px; opacity: var(--details) }
+  .tape-chapters button strong { font-size: 1.06em; translate: 0 calc(-14px * var(--slide)) }
   .tape-chapters button i { margin-bottom: 5px }
-  .tape-line .pixel-heart { width: 19px }
+  .tape-chapters button[aria-current] i { opacity: calc(1 - var(--shrink)) }
+  .tape-line span { z-index: 1; translate: 0 calc((11px + 50%) * var(--slide)) }
+  .tape-line .pixel-heart { width: 18px; animation: none }
+  .tape-end { padding-block: 28px }
+  .tape-end .pill { font-size: 13px; gap: 6px; padding-inline: 16px }
 }
 @media (max-width: 360px) {
   .tape-header .badge-trigger { padding-inline: 10px }
@@ -174,5 +215,6 @@
   .tape-controls { gap: 17px }
   .tape-controls .pill { font-size: 12px; padding-inline: 16px }
   .tape-rewind, .tape-chapters button strong { font-size: 11px }
+  .tape-end .pill { font-size: 12px; padding-inline: 12px }
 }
 
