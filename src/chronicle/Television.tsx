@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+
 import { motion } from 'framer-motion'
 import Scenes from './Scenes'
 import { memories } from './chapters'
 
 const ink = '#100f14'
-const red = '#ff3838'
+const red = '#9747FF'
 const ivory = '#f8f7f2'
 
 function Spark({ x, y, size, color = ivory }: { x: number; y: number; size: number; color?: string }) {

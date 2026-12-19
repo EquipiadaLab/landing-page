@@ -1,6 +1,6 @@
 import type { Material } from 'three'
 
-// A single pixel grid for the close-up, the flight and the software-rendered poster.
+// A single pixel grid for the close-up, turntable and software-rendered poster.
 // Keep the camera's 12:11 aspect ratio and the same pixel pitch on both axes.
 export const mascotRaster = { width: 312, height: 286 }
 export const psxDither = [

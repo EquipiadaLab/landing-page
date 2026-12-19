@@ -56,11 +56,13 @@ export function makeChain(name: string, side: -1 | 1, arm: boolean, end: Group) 
   if (arm) rest.x += side * length * 2
   else rest.y -= length * 2
   const target = rest.clone()
-  const pole = arm ? new Vector3(side, -side, -.28) : new Vector3(side * .2, .05, 1)
+  // The left sleeve arcs over the hanging fist, the other scoops under the salute.
+  const pole = arm ? new Vector3(side, side === 1 ? -1.25 : .63, -.18) : new Vector3(side * .2, .05, 1)
   const axis = new Vector3(), bend = new Vector3(), segment = new Vector3()
   const forearm = new Quaternion()
   const rotation = new Euler()
-  if (arm) rotation.z = side === -1 ? -Math.PI / 2 : -Math.PI / 2 + .21
+  // Both open gloves are authored pointing up, with their palms facing +Z.
+  if (arm) rotation.set(0, side * Math.PI / 2, -side * Math.PI / 2, 'ZXY')
   else rotation.y = -side * Math.PI / 2
   const neutral = new Quaternion().setFromEuler(rotation)
 

@@ -13,7 +13,7 @@ export const awards = {
   shades: {
     bit: 4, title: 'Óculos escuros', target: 'inicio',
     clue: 'Toque cinco vezes na marca do topo. Ou tente o código clássico.',
-    earned: 'Você ativou o modo rockstar. Cinco toques na marca ligam e desligam os óculos.',
+    earned: 'Você liberou o modo Rockstar. Toque cinco vezes na marca para mudar de palco e ouça o riff na abertura.',
   },
   sprint: {
     bit: 8, title: 'Corrida contra o tempo', target: 'inicio',
@@ -37,9 +37,9 @@ export const awards = {
     earned: 'As três cartas chegaram ao destino por correio aéreo.',
   },
   squad: {
-    bit: 128, title: 'Quarteto fantástico', target: 'equipe',
-    clue: 'Passe pelos quatro perfis da equipe para reunir o elenco.',
-    earned: 'Você liberou a foto coletiva na seção da equipe.',
+    bit: 128, title: 'Elenco completo', target: 'equipe',
+    clue: 'Conheça todos os perfis da Interactive e da Family na mesma visita para revelar a foto da turma.',
+    earned: 'Você reuniu a turma toda em uma foto.',
   },
   timeline: {
     bit: 256, title: 'Versão do diretor', target: 'timeline',

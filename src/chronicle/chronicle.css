@@ -119,7 +119,7 @@
 .dvd-y { fill: var(--color-primary); animation: bounce-y 2.4s infinite linear alternate, change-ink 4.8s infinite steps(1) }
 @keyframes bounce-x { from { transform: translateX(6px) } to { transform: translateX(95px) } }
 @keyframes bounce-y { from { transform: translateY(6px) } to { transform: translateY(96px) } }
-@keyframes change-ink { 0% { fill: #ff3838 } 50% { fill: #80ffd7 } 62.5% { fill: #ffbe49 } }
+@keyframes change-ink { 0% { fill: #9747FF } 50% { fill: #80ffd7 } 62.5% { fill: #ffbe49 } }
 @keyframes meteor-flight { from { transform: translate(19px, -18px) } to { transform: translate(-29px, 28px) } }
 @keyframes tube-sparkle { 0% { opacity: .78; transform: translateY(4px) } 100% { opacity: 1; transform: translateY(-5px) } }
 @keyframes tape-change { 0% { opacity: .59; transform: translateY(0) } 100% { opacity: 0; transform: translateY(288px) } }

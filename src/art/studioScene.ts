@@ -1,3 +1,4 @@
+import { brand, pigment } from './palette.ts'
 import {
   BoxGeometry, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, CylinderGeometry,
   Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, NearestFilter,
@@ -7,8 +8,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { logo } from './sticker'
 
 type Point = [number, number, number]
-const ink = 0x151316, charcoal = 0x373338, grey = 0x777071, sand = 0xb6aba1
-const ivory = 0xffefd8, white = 0xfffcf2, red = 0xff3838, wine = 0x9d1d2b
+const { primary, primaryDark, black: ink, gray: charcoal, white, muted: sand } = pigment
+const ivory = 0xe5e3df, grey = 0x76737c
 
 function bitmap(width: number, height: number, paint: (ctx: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement('canvas')
@@ -25,7 +26,7 @@ function bitmap(width: number, height: number, paint: (ctx: CanvasRenderingConte
 // Paint the original mark into the sprite once. No image decoding race on static frames.
 function mascot() {
   return bitmap(104, 104, ctx => {
-    ctx.strokeStyle = '#f8f7f2'
+    ctx.strokeStyle = brand.white
     ctx.lineWidth = 6
     ctx.beginPath()
     ctx.roundRect(4, 4, 96, 96, 18)
@@ -37,17 +38,17 @@ function mascot() {
 function channel(chapter: number) {
   return bitmap(160, 120, ctx => {
     const color = ctx.createRadialGradient(80, 56, 30, 80, 56, 100)
-    color.addColorStop(0, '#ff4742')
-    color.addColorStop(.76, '#eb252d')
-    color.addColorStop(1, '#67101c')
+    color.addColorStop(0, brand.primary)
+    color.addColorStop(.76, brand.primaryDark)
+    color.addColorStop(1, '#39136f')
     ctx.fillStyle = color
     ctx.beginPath()
     ctx.roundRect(0, 0, 160, 120, 13)
     ctx.fill()
     ctx.clip()
-    ctx.fillStyle = '#36041038'
+    ctx.fillStyle = '#1e073b38'
     for (let i = 0; i < 120; i += 4) ctx.fillRect(0, i, 160, 1)
-    ctx.fillStyle = '#fff9ed'
+    ctx.fillStyle = brand.white
     if (chapter === 0) {
       const heart = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000']
       for (let n = 0; n < 4; n++) {
@@ -67,7 +68,7 @@ function channel(chapter: number) {
       }
       ctx.fillRect(0, 104, 160, 3)
     } else {
-      ctx.strokeStyle = '#fff9ed'
+      ctx.strokeStyle = brand.white
       ctx.lineWidth = 2
       for (let n = 0; n < 5; n++) {
         ctx.beginPath()
@@ -140,15 +141,15 @@ type Shop = ReturnType<typeof workshop>
 
 function cabinet({ root, frame, box, drum }: Shop) {
   box(root, ink, 0, -.41, 0, 8.44, .21, 4.48, .09)
-  box(root, wine, 0, -.29, 0, 8.53, .22, 4.5, .08)
-  box(root, red, 0, -.17, 0, 8.6, .25, 4.6, .09)
+  box(root, primaryDark, 0, -.29, 0, 8.53, .22, 4.5, .08)
+  box(root, primary, 0, -.17, 0, 8.6, .25, 4.6, .09)
   box(root, 0x504950, 0, -.044, 0, 8.53, .088, 4.51, .042)
   for (const x of [-3.5, 3.5]) {
     const leg = frame(root, x, -.86, .05)
     box(leg, charcoal, 0, 0, 0, .59, .76, 3.42, .06)
     box(leg, grey, 0, -.29, 0, .67, .27, 3.55, .05)
     box(leg, ink, 0, -.47, 0, .71, .17, 3.6, .05)
-    box(leg, wine, 0, -.02, 1.72, .37, .4, .045)
+    box(leg, primaryDark, 0, -.02, 1.72, .37, .4, .045)
   }
   for (let i = 0; i < 7; i++) {
     box(root, white, -3.78 + i * .24, -.17, 2.308, .116, .16, .012).rotation.z = -.46
@@ -157,7 +158,7 @@ function cabinet({ root, frame, box, drum }: Shop) {
   drum(root, 0x28252a, .1, .007, -.64, 1, .012).scale.set(2.15, 1, 1.25)
   drum(root, charcoal, 0, .1, -.76, .93, .18, 1.23).scale.x = 1.33
   box(root, sand, 0, .246, -.74, 3.03, .2, 1.82, .09)
-  box(root, 0xc4b7a9, 0, 1.96, -1.36, 3.15, 2.84, 1.63, .24)
+  box(root, 0xb1aeba, 0, 1.96, -1.36, 3.15, 2.84, 1.63, .24)
   box(root, grey, 0, 1.95, -.75, 3.63, 3.12, .16, .075)
   box(root, ivory, 0, 1.95, -.08, 3.76, 3.28, 1.29, .2)
   box(root, sand, 0, 2.108, .542, 3.48, 2.66, .16, .08)
@@ -171,16 +172,16 @@ function cabinet({ root, frame, box, drum }: Shop) {
   }
   box(root, charcoal, 0, .612, .57, .58, .171, .023, .01)
   for (let i = -1; i <= 1; i++) {
-    box(root, red, i * .126, .612, .59, .079, .109, .023).rotation.z = -.42
+    box(root, primary, i * .126, .612, .59, .079, .109, .023).rotation.z = -.42
     box(root, sand, .97 + i * .201, .61, .593, .153, .152, .091, .03)
   }
-  drum(root, wine, 1.477, .609, .591, .11, .09).rotation.x = Math.PI / 2
-  drum(root, red, 1.477, .609, .64, .072, .034).rotation.x = Math.PI / 2
-  // Red tape and an offset cream label on the exposed side panel.
+  drum(root, primaryDark, 1.477, .609, .591, .11, .09).rotation.x = Math.PI / 2
+  drum(root, primary, 1.477, .609, .64, .072, .034).rotation.x = Math.PI / 2
+  // Purple tape and an offset cream label on the exposed side panel.
   const sticker = frame(root, 1.888, 1.43, -.03, Math.PI / 2)
   sticker.rotation.order = 'YXZ'
   sticker.rotation.z = -.28
-  box(sticker, red, 0, 0, 0, .66, .56, .014)
+  box(sticker, primary, 0, 0, 0, .66, .56, .014)
   box(sticker, white, 0, 0, .012, .43, .11, .015)
   box(sticker, white, 0, 0, .015, .11, .4, .015)
 }
@@ -196,7 +197,7 @@ function audio({ root, frame, box, drum, cord }: Shop) {
       drum(speaker, ink, 0, y, .61, r, .07).rotation.x = Math.PI / 2
       drum(speaker, grey, 0, y, .652, r * .82, .02).rotation.x = Math.PI / 2
       drum(speaker, ink, 0, y, .68, r * .62, .046, r * .74).rotation.x = Math.PI / 2
-      drum(speaker, y < 1 ? red : white, 0, y, .717, r * .29, .063, r * .39).rotation.x = Math.PI / 2
+      drum(speaker, y < 1 ? primary : white, 0, y, .717, r * .29, .063, r * .39).rotation.x = Math.PI / 2
     }
     cord(root, [[side * 2.47, .48, -.86], [side * 2.38, .25, -1.74], [side * 1.9, .37, -1.83], [side * 1.5, .65, -1.3]])
   }
@@ -214,7 +215,7 @@ function keyboard({ root, frame, box, cord }: Shop) {
         (row === 2 && col >= 1 && col <= 3) || (col === 13 && row === 2)
       const space = row === 3 && col === 4
       const w = space ? 6 : 1
-      box(keys, accent ? red : col === 0 || row === 3 ? sand : white,
+      box(keys, accent ? primary : col === 0 || row === 3 ? sand : white,
         .232 * (col - 6.5 + (w - 1) / 2), .135, .233 * (row - 1.5), .232 * w - .037, .11, .192)
       if (space) col += 5
     }
@@ -232,13 +233,13 @@ function pad({ root, frame, box, drum, cord }: Shop) {
   const controller = frame(root, 3.05, .11, 1.251, .318)
   drum(controller, 0x292429, 0, -.09, .024, .57, .028).scale.x = 1.75
   box(controller, ink, 0, .1, -.12, 1.35, .248, .78, .105)
-  box(controller, red, 0, .159, -.09, 1.34, .245, .74, .105)
+  box(controller, primary, 0, .159, -.09, 1.34, .245, .74, .105)
   for (const side of [-1, 1]) {
     const grip = frame(controller, side * .535, 0, 0, side * .296)
     box(grip, ink, 0, .058, .23, .49, .245, .856, .115)
-    box(grip, red, 0, .139, .23, .49, .287, .852, .14)
-    drum(grip, wine, 0, .097, -.087, .406, .25)
-    drum(grip, red, 0, .203, -.087, .39, .196, .409)
+    box(grip, primary, 0, .139, .23, .49, .287, .852, .14)
+    drum(grip, primaryDark, 0, .097, -.087, .406, .25)
+    drum(grip, primary, 0, .203, -.087, .39, .196, .409)
     box(grip, charcoal, 0, .158, -.473, .46, .126, .162, .054)
     box(controller, ink, .11 * side, .283, .025, .139, .046, .069).rotation.y = .27
   }
@@ -257,16 +258,16 @@ function notes({ root, frame, box, drum, solid }: Shop) {
   // Coffee, manuscript and a pencil balanced across the page.
   const mug = frame(root, -3.694, 0, .156, -.3)
   drum(mug, ink, 0, .014, 0, .396, .025)
-  drum(mug, wine, 0, .084, 0, .307, .115)
-  drum(mug, red, 0, .42, 0, .357, .639, .308)
+  drum(mug, primaryDark, 0, .084, 0, .307, .115)
+  drum(mug, primary, 0, .42, 0, .357, .639, .308)
   drum(mug, ivory, 0, .736, 0, .355, .048)
   drum(mug, 0x311b1c, 0, .761, 0, .296, .009)
-  solid(mug, new TorusGeometry(.218, .067, 5, 10), red, -.359, .439, 0)
+  solid(mug, new TorusGeometry(.218, .067, 5, 10), primary, -.359, .439, 0)
   box(mug, white, 0, .465, .345, .242, .082, .018)
   box(mug, white, 0, .465, .344, .082, .25, .018)
   const pad = frame(root, -3.054, 0, 1.356, .179)
   box(pad, ink, 0, .034, .016, 1.49, .061, 1.149)
-  box(pad, red, 0, .092, 0, 1.45, .066, 1.126)
+  box(pad, primary, 0, .092, 0, 1.45, .066, 1.126)
   for (const side of [-1, 1]) {
     box(pad, ivory, .346 * side, .145, 0, .674, .099, 1.019)
     for (let i = 0; i < 4; i++) {
@@ -276,7 +277,7 @@ function notes({ root, frame, box, drum, solid }: Shop) {
   const pen = frame(pad, -.294, .239, .032, -.524)
   pen.rotation.x = Math.PI / 2
   pen.rotation.order = 'YXZ'
-  drum(pen, red, 0, 0, 0, .052, .951)
+  drum(pen, primary, 0, 0, 0, .052, .951)
   drum(pen, ink, 0, -.457, 0, .055, .09)
   drum(pen, sand, 0, .549, 0, .01, .151, .052)
 }
@@ -284,13 +285,13 @@ function notes({ root, frame, box, drum, solid }: Shop) {
 function light({ root, frame, drum, box, cord }: Shop) {
   const stand = frame(root, -3.712, 0, -1.143)
   drum(stand, ink, 0, .059, 0, .51, .111)
-  drum(stand, red, 0, .156, 0, .363, .169, .492)
+  drum(stand, primary, 0, .156, 0, .363, .169, .492)
   const joints = [[0, .26], [-.499, 1.975], [.54, 3.621]]
   joints.forEach(([x, y], i) => {
     if (i > 0) {
       const [a, b] = joints[i - 1]
       for (const dz of [-.088, .088]) {
-        const bar = box(stand, red, (a + x) / 2, (b + y) / 2, dz, .129, Math.hypot(x - a, y - b), .104)
+        const bar = box(stand, primary, (a + x) / 2, (b + y) / 2, dz, .129, Math.hypot(x - a, y - b), .104)
         bar.rotation.z = Math.atan2(a - x, y - b)
       }
     }
@@ -301,9 +302,9 @@ function light({ root, frame, drum, box, cord }: Shop) {
   const shade = frame(stand, .63, 3.698, 0)
   shade.rotation.set(-.567, 0, .598)
   drum(shade, ink, 0, .189, 0, .152, .336)
-  drum(shade, wine, 0, -.031, 0, .308, .398, .364)
-  drum(shade, red, 0, -.49, 0, .342, .587, .674)
-  drum(shade, wine, 0, -.813, 0, .702, .093)
+  drum(shade, primaryDark, 0, -.031, 0, .308, .398, .364)
+  drum(shade, primary, 0, -.49, 0, .342, .587, .674)
+  drum(shade, primaryDark, 0, -.813, 0, .702, .093)
   drum(shade, white, 0, -.861, 0, .637, .046)
   drum(shade, white, 0, -.932, 0, .236, .145, .133)
   // Three short rays.

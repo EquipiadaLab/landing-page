@@ -6,12 +6,12 @@
 }
 
 :root {
-  --color-primary: #FF3838;
-  --color-primary-dark: #B51E2B;
+  --color-primary: #9747FF;
+  --color-primary-dark: #6528C7;
   --color-black: #101010;
   --color-white: #F8F7F2;
   --color-gray: #252525;
-  --text-muted: #c3c2bd;
+  --text-muted: #C3C2BD;
   --display: Anton, Impact, sans-serif;
   --pen: "Permanent Marker", cursive;
   --page: min(86.6vw, 1370px);
@@ -204,23 +204,25 @@ h1 em svg { position: absolute; width: 104%; bottom: .02em; height: .22em; left:
 .mascot {
   display: block;
   position: absolute;
-  width: 59.5%;
+  width: 58%;
   top: 48%;
-  right: -4.7%;
+  right: -3.8%;
   translate: 0 -50%;
   cursor: pointer;
   user-select: none;
 }
 .mascot svg { width: 100%; overflow: visible }
-.mascot > svg:first-child { opacity: var(--backing, 1); translate: 0 calc(var(--portrait, 0px) * .6) }
-.mascot-flight {
+.mascot > svg:first-child { translate: 0 calc(var(--portrait, 0px) * .6) }
+.mascot-portrait {
   position: absolute;
   inset: 0;
+  translate: 0 var(--portrait, 0px);
+  clip-path: inset(-20% -20% calc(50% - var(--fold, 0px)));
   pointer-events: none;
   opacity: 0;
   transition: opacity .28s;
 }
-.mascot-flight[data-phase] { opacity: 1 }
+.mascot-portrait[data-phase] { opacity: 1 }
 .mascot-3d {
   position: absolute;
   inset: -20%;
@@ -229,8 +231,8 @@ h1 em svg { position: absolute; width: 104%; bottom: .02em; height: .22em; left:
   image-rendering: pixelated;
   filter: drop-shadow(3px 4px #101010) drop-shadow(-2px -2px #101010) drop-shadow(6px 10px 0 #1010105c);
 }
-.mascot-flight:not([data-phase="poster"]) .poster-frame,
-.mascot-flight[data-phase="poster"] .mascot-3d:first-child { display: none }
+.mascot-portrait:not([data-phase="poster"]) .poster-frame,
+.mascot-portrait[data-phase="poster"] .mascot-3d:first-child { display: none }
 .mascot:focus-visible { outline-offset: -12px; border-radius: 50% }
 .shades { opacity: 0 }
 .toast {
@@ -264,7 +266,6 @@ h1 em svg { position: absolute; width: 104%; bottom: .02em; height: .22em; left:
   inset: 0;
   translate: 0 var(--portrait, 0px);
   pointer-events: none;
-  opacity: var(--note, 1);
   font-family: var(--pen);
   transform-origin: 566px 549px;
   transition: transform .3s;
@@ -328,7 +329,7 @@ h1 em svg { position: absolute; width: 104%; bottom: .02em; height: .22em; left:
   .hero-grid { min-height: 515px }
   .hero-kicker { font-size: 10px }
   .hero-content p { max-width: 23.3em }
-  .mascot { right: -4.5% }
+  .mascot { width: 57%; right: -2.7% }
 }
 @media (max-width: 1060px) {
   .desktop-nav { display: none }
@@ -354,7 +355,7 @@ h1 em svg { position: absolute; width: 104%; bottom: .02em; height: .22em; left:
 @media (max-width: 960px) {
   .hero-grid { min-height: auto; padding: 45px 0 64px }
   .hero-content p { font-size: 15px; max-width: 81% }
-  .mascot { width: 55.5%; right: -3%; top: auto; bottom: 0; translate: none }
+  .mascot { width: 55.5%; right: -2.5%; top: auto; bottom: 0; translate: none }
   .hero-actions { gap: 19px }
   .hero-actions .pill { padding-inline: 20px; min-height: 48px; gap: 10px }
   .hero-actions a { font-size: 13px }
@@ -375,6 +376,7 @@ h1 em svg { position: absolute; width: 104%; bottom: .02em; height: .22em; left:
   .hero-actions a { font-size: 13px }
   .story-link { gap: 6px }
   .mascot { width: min(99%, 495px); position: relative; inset: auto; translate: none; margin: 20px auto 0; align-self: center; flex-shrink: 0 }
+  .scribble { translate: 2% calc(var(--portrait, 0px) - 11px); transform-origin: 79% 83% }
   .marquee { margin-top: 4px }
   .marquee span { font-size: 22px }
 }

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import Cameo from './Cameo'
+import type { createStage, SceneName } from './pixelStage'
 import { Spark } from './Print'
 import StageFallback from './StageFallback'
-import type { createStage, SceneName } from './pixelStage'
 
 type Stage = NonNullable<Awaited<ReturnType<typeof createStage>>>
 type StageProps = { scene: SceneName; index: number; label: string }
@@ -64,7 +65,7 @@ export default function ModelStage({ scene, index, label }: StageProps) {
       <div className="stage-print" aria-hidden="true">
         <svg viewBox="0 0 500 400">
           <Spark x={61} y={109} size={37} color={scene === 'studio' ? '#101010' : '#f8f7f2'}/>
-          <Spark x={90} y={82} size={19} color="#ff3838"/>
+          <Spark x={90} y={82} size={19} color="#9747FF"/>
           <Spark x={451} y={257} angle={12} size={35} color={scene === 'studio' ? '#101010' : '#f8f7f2'}/>
         </svg>
       </div>
@@ -90,6 +91,7 @@ export default function ModelStage({ scene, index, label }: StageProps) {
           <canvas ref={surface} aria-hidden="true"/>
         </motion.button>
       </div>
+      {scene !== 'mascot' && <Cameo act={scene === 'process' ? 'drums' : scene === 'studio' ? 'victory' : 'wave'} index={index}/>}
     </div>
   )
 }

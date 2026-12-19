@@ -1,10 +1,10 @@
+import { ArrowUp, Pause, Play, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Pause, Play, RotateCcw, ArrowUp } from 'lucide-react'
 import mark from '../../logos/sem-tipografia.svg'
-import { DURATION, FLOOR, PLAYER_X, advance, jump, newRun, score, type Run } from './physics'
+import { unlock } from '../achievements'
 import { effect } from '../audio'
 import { readNumber, saveNumber } from '../storage'
-import { unlock } from '../achievements'
+import { DURATION, FLOOR, PLAYER_X, advance, jump, newRun, score, type Run } from './physics'
 
 type State = 'ready' | 'running' | 'paused' | 'lost' | 'win'
 const messages = {
@@ -23,11 +23,11 @@ function Skyline({ distance }: { distance: number }) {
           <path d="M55 111H84M55 127H84M190 128H214M190 145H214M250 165H270M353 154H376M353 172H376M290 96H310" stroke="#655451" strokeWidth="6" strokeDasharray="6 5"/>
         </pattern>
         <pattern id="floor" width="45" height="38" patternUnits="userSpaceOnUse">
-          <path d="M0 0L19 19M28 0L45 17" stroke="#b51e2b" strokeWidth="11"/>
+          <path d="M0 0L19 19M28 0L45 17" stroke="#6528C7" strokeWidth="11"/>
         </pattern>
       </defs>
       <rect width="760" height="300" fill="#1e1e1e"/>
-      <circle cx="585" cy="108" r="76" fill="#b51e2b"/>
+      <circle cx="585" cy="108" r="76" fill="#6528C7"/>
       <path stroke="#f8f7f2" strokeWidth="4" d="M58 56h4M228 44h4M155 94h4M448 76h4M729 33h4M289 82h5"/>
       <rect width="1140" height="230" x="0" transform={`translate(${-distance * .25 % 380} 0)`} fill="url(#city)"/>
       <rect y={FLOOR} width="760" height="69" fill="#101010"/>
@@ -46,7 +46,7 @@ function Stage({ run }: { run: Run }) {
       <g transform={`translate(${PLAYER_X} ${FLOOR - run.height - 32}) rotate(${flip || Math.sin(run.distance * .055) * 6})`}>
         <rect x="-28" y="-28" width="56" height="56" rx="13" fill="#f8f7f2"/>
         <image href={mark} width="50" height="50" x="-25" y="-25"/>
-        <path d="M-19 30h14M5 30h14" stroke="#ff3838" strokeWidth="6" strokeLinecap="round"/>
+        <path d="M-19 30h14M5 30h14" stroke="#9747FF" strokeWidth="6" strokeLinecap="round"/>
       </g>
       {run.items.map((item, i) =>
         <g key={i} transform={`translate(${item.x} ${FLOOR - item.y})`}>
@@ -54,7 +54,7 @@ function Stage({ run }: { run: Run }) {
             <path d="M0-21L6-7L21-7L10 4L14 20L0 11L-14 20L-10 4L-21-7L-6-7Z" fill="#f8f7f2" stroke="#101010" strokeWidth="3"/>
           ) : (
             <>
-              <rect x="-21" y="-47" width="42" height="47" rx="4" fill="#ff3838" stroke="#101010" strokeWidth="3"/>
+              <rect x="-21" y="-47" width="42" height="47" rx="4" fill="#9747FF" stroke="#101010" strokeWidth="3"/>
               <path d="M-11-52v12M11-52v12M-21-35h42M0-29v14M0-11v5" fill="none" stroke="#101010" strokeWidth="5"/>
             </>
           )}

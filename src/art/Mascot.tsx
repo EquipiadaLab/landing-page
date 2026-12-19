@@ -1,9 +1,10 @@
-import { motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'framer-motion'
-import { useEffect, useRef } from 'react'
+import { motion, useMotionValue, useTransform, type MotionValue } from 'framer-motion'
+import { useRef } from 'react'
 import { FrontShoe, BackShoe } from './Sneakers'
 import { RockGlove, Fist } from './Gloves'
 import { Backdrop } from './Print'
-import { useFlight } from './useFlight'
+import { StagePrint } from '../rockstar/StagePrint'
+import { useHeroMascot } from './useHeroMascot'
 import { mascotRaster } from './psx'
 
 export type Gaze = { x: MotionValue<number>; y: MotionValue<number> }
@@ -55,47 +56,19 @@ function Limb({ d, highlight }: { d:string; highlight:string }) {
   )
 }
 
-const spring = { damping: 22, stiffness: 170 }
-export default function Mascot({ onPlay }: { onPlay: () => void }) {
+export default function Mascot({ onPlay, rock }: { onPlay: () => void; rock: boolean }) {
   const box = useRef<HTMLButtonElement>(null)
-  const reduced = useReducedMotion()
-  const visible = useInView(box)
-  const x = useSpring(0, spring)
-  const y = useSpring(0, spring)
-  const hover = useSpring(0, { damping: 13, stiffness: 85 })
-  const { flight, surface, poster } = useFlight(box, { x, y }, hover, Boolean(reduced))
-
-  useEffect(() => {
-    if (reduced || !visible) return
-    function move(event: PointerEvent) {
-      const bounds = box.current!.getBoundingClientRect()
-      const dx = event.clientX - (bounds.left + bounds.width * .44)
-      const dy = event.clientY - (bounds.top + bounds.height * .38)
-      const radius = Math.max(Math.hypot(dx, dy), bounds.width * .27)
-      x.set(dx / radius)
-      y.set(dy / radius)
-    }
-    function reset() { x.set(0); y.set(0); hover.set(0) }
-    window.addEventListener('pointermove', move)
-    document.addEventListener('pointerleave', reset)
-    window.addEventListener('blur', reset)
-    return () => {
-      window.removeEventListener('pointermove', move)
-      document.removeEventListener('pointerleave', reset)
-      window.removeEventListener('blur', reset)
-      reset()
-    }
-  }, [reduced, visible, x, y, hover])
+  const { portrait, surface, poster, salute } = useHeroMascot(box)
 
   return (
     <button
-      className={visible ? 'mascot' : 'mascot idle'} ref={box} onClick={onPlay}
-      onPointerEnter={() => hover.set(1)} onPointerLeave={() => hover.set(0)}
-      onFocus={() => hover.set(1)} onBlur={() => hover.set(0)}
+      className="mascot" ref={box} onClick={onPlay}
+      onPointerEnter={() => salute.set(1)} onPointerLeave={() => salute.set(0)}
+      onFocus={() => salute.set(1)} onBlur={() => salute.set(0)}
       aria-label="Mascote da Equipiada, abrir jogo secreto"
     >
-      <svg viewBox="0 0 720 660" aria-hidden="true"><Backdrop/></svg>
-      <span className="mascot-flight" ref={flight}>
+      <svg viewBox="0 0 720 660" aria-hidden="true">{rock ? <StagePrint/> : <Backdrop/>}</svg>
+      <span className="mascot-portrait" ref={portrait}>
         <canvas className="mascot-3d" ref={surface} aria-hidden="true"/>
         <canvas className="mascot-3d poster-frame" ref={poster} {...mascotRaster} aria-hidden="true"/>
       </span>

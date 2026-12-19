@@ -1,10 +1,20 @@
+import { brand } from './palette.ts'
 import {
-  BoxGeometry, CanvasTexture, CircleGeometry, ExtrudeGeometry, Group, Mesh,
-  MeshBasicMaterial, MeshStandardMaterial, NearestFilter, PlaneGeometry, Shape, SRGBColorSpace,
+    BoxGeometry,
+    CanvasTexture,
+    CircleGeometry,
+    ExtrudeGeometry,
+    Group,
+    Mesh,
+    MeshBasicMaterial,
+    MeshStandardMaterial,
+    NearestFilter,
+    PlaneGeometry,
+    SRGBColorSpace,
+    Shape,
 } from 'three'
 
-const ivory = '#f8f7f2'
-const ink = '#101010'
+const { white: ivory, black: ink } = brand
 
 function decal(draw: (ctx: CanvasRenderingContext2D) => void) {
   const sheet = document.createElement('canvas')
@@ -118,7 +128,7 @@ export function buildHead() {
     }
   }
   const back = decal(ctx => {
-    ctx.fillStyle = '#ff3838'
+    ctx.fillStyle = brand.primary
     ctx.fill(new Path2D('M65 75H85V65H115V75H135V65H165V75H185V115H175V125H165V135H155V145H145V155H135V165H115V155H105V145H95V135H85V125H75V115H65Z'))
     ctx.fillStyle = ivory
     ctx.fillRect(84, 82, 19, 12)
@@ -132,7 +142,7 @@ export function buildHead() {
   for (const side of [-1, 1]) {
     const gleam = new Mesh(new BoxGeometry(2, 4, 34), white)
     gleam.position.set(side * 131, 77, 10)
-    const led = new Mesh(new BoxGeometry(3, 8, 8), new MeshBasicMaterial({ color: '#ff3838' }))
+    const led = new Mesh(new BoxGeometry(3, 8, 8), new MeshBasicMaterial({ color: brand.primary }))
     led.position.set(side * 131, 59, 23)
     head.add(gleam, led)
   }

@@ -1,3 +1,4 @@
+import { pigment } from './palette.ts'
 import {
   BufferGeometry, CatmullRomCurve3, Color, Float32BufferAttribute, Group,
   Mesh, MeshStandardMaterial, TubeGeometry, Vector3,
@@ -5,8 +6,8 @@ import {
 
 type Point = [number, number, number]
 type Ring = Point[]
-const red = 0xff3838, wine = 0xb51e2b, ink = 0x101010
-const chalk = 0xf8f7f2, putty = 0xd5d1c4, rubber = 0x29272a
+const { primary, primaryDark, black: ink, white: chalk } = pigment
+const putty = pigment.muted, rubber = pigment.gray
 
 // Sections of the shoe last, running from toe to heel. Coordinates are in
 // mascot pixels. Every row gives X, sole elevation, half width and upper height.
@@ -87,9 +88,9 @@ function buildShoe(front: boolean) {
     if (soles.length) {
       const wall = [chalk, chalk, chalk, rubber, chalk, putty]
       join(soles.at(-1)!, sole, [...wall, putty, ...wall.reverse(), end ? chalk : ink])
-      const canvas = x <= 68 ? chalk : x === 72 ? ink : x > 199 ? wine : red
-      const panels = [x <= 68 ? putty : wine, canvas, canvas, canvas, canvas]
-      join(uppers.at(-1)!, upper, [...panels, canvas, ...panels.reverse(), wine])
+      const canvas = x <= 68 ? chalk : x === 72 ? ink : x > 199 ? primaryDark : primary
+      const panels = [x <= 68 ? putty : primaryDark, canvas, canvas, canvas, canvas]
+      join(uppers.at(-1)!, upper, [...panels, canvas, ...panels.reverse(), primaryDark])
     } else {
       cap(sole, chalk)
       cap(upper, chalk)
@@ -98,7 +99,7 @@ function buildShoe(front: boolean) {
     uppers.push(upper)
   }
   cap(soles.at(-1)!, chalk, true)
-  cap(uppers.at(-1)!, wine, true)
+  cap(uppers.at(-1)!, primaryDark, true)
 
   // Zigzags follow both the width of the tread and its upturned toe.
   for (const x of [34, 52, 70, 88, 106, 124, 144, 161, 178, 194]) {
@@ -142,8 +143,8 @@ function buildShoe(front: boolean) {
   const ankleX = 150
   const ankleY = 161
   let previous: Ring = []
-  for (const [h, radius, shade] of [[103, 42, ink], [119, 44, red], [126, 41, ink],
-    [129, 34, ink], [145, 31, chalk], [157, 29, red], [165, 28, chalk], [171, 24, chalk]]) {
+  for (const [h, radius, shade] of [[103, 42, ink], [119, 44, primary], [126, 41, ink],
+    [129, 34, ink], [145, 31, chalk], [157, 29, primary], [165, 28, chalk], [171, 24, chalk]]) {
     const y = h
     const x = 157 + (ankleX - 157) * (h - 103) / 68
     const row: Ring = Array.from({ length: 12 }, (_, i) => {

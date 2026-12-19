@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { Achievements } from './achievements'
 import { Postage } from './art/Companion'
+import Cameo from './art/Cameo'
 import { chapters, email, contactIdeas, redesEVitrines } from './content'
 import { Brand, Burst } from './Brand'
 import HandheldView from './art/HandheldView'
@@ -56,12 +57,12 @@ export function Studio({ onCircuit }: { onCircuit: () => void }) {
         </motion.div>
         <div className="studio-stage">
           <HandheldView phase={phase} next={() => reveal((phase + 1) % chapters.length)}/>
+          <Cameo act="player" index={phase}/>
           <button type="button" className="studio-bolt" aria-label="Examinar o raio do portátil" aria-haspopup="dialog" onClick={onCircuit}>
             <svg viewBox="0 0 90 80" aria-hidden="true">
               <path fill="currentColor" d="M46 2H79L51 31H76L14 78L34 45H9Z"/>
             </svg>
           </button>
-          <span className="landing-spot" aria-hidden="true"/>
         </div>
       </div>
     </section>

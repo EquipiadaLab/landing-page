@@ -1,3 +1,4 @@
+import { pigment } from './palette.ts'
 import { mascotRaster, pixelFinish } from './psx'
 import {
   AmbientLight, Box3, DirectionalLight, Group, Mesh, OrthographicCamera,
@@ -52,7 +53,7 @@ export async function createStage(canvas: HTMLCanvasElement, kind: SceneName, re
   camera.lookAt(0, 0, 0)
   const key = new DirectionalLight(0xfff8f2, 2.28)
   key.position.set(-4, 6, 5)
-  const rim = new DirectionalLight(0xffb1a0, 1.86)
+  const rim = new DirectionalLight(pigment.rim, 1.86)
   rim.position.set(4, 2, -3)
   scene.add(pivot, key, rim, new AmbientLight(0xfffbf4, 1.52))
   const geometry = new Set<BufferGeometry>()
@@ -150,9 +151,12 @@ export async function createStage(canvas: HTMLCanvasElement, kind: SceneName, re
   })
   visible.observe(canvas)
   resize.observe(canvas)
+  const theme = mascot && reduced ? new MutationObserver(run) : null
+  theme?.observe(document.documentElement, { attributeFilter: ['data-rockstar'] })
   document.addEventListener('visibilitychange', run)
   signal.addEventListener('abort', () => {
     visible.disconnect()
+    theme?.disconnect()
     resize.disconnect()
     cancelAnimationFrame(id)
     document.removeEventListener('visibilitychange', run)

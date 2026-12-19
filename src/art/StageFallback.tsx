@@ -2,7 +2,7 @@ import mark from '../../logos/sem-tipografia.svg'
 import { MascotDrawing } from './Mascot'
 import type { SceneName } from './pixelStage'
 
-const ink = '#101010', red = '#ff3838', paper = '#f8f7f2', shade = '#bdb9ab'
+const ink = '#101010', red = '#9747FF', paper = '#f8f7f2', shade = '#bdb9ab'
 
 function Desk({ index }: { index: number }) {
   return (
@@ -96,7 +96,7 @@ function Tape() {
         <circle cx={x} cy="191" r="33" fill={paper}/>
         <circle cx={x} cy="191" r="19" strokeDasharray="9 6" strokeWidth="10" fill="#383836"/>
       </g>)}
-      <path d="M113 317l16-47h234l16 47Z" fill="#b51e2b"/>
+      <path d="M113 317l16-47h234l16 47Z" fill="#6528C7"/>
       <path d="M157 297h16m146 0h16" strokeWidth="13"/>
     </g>
   )
@@ -106,12 +106,12 @@ export default function StageFallback({ scene, index }: { scene: SceneName; inde
   if (scene === 'mascot') return <MascotDrawing/>
   if (scene === 'letter') return <svg viewBox="0 0 500 400" aria-hidden="true" stroke={ink} strokeWidth="7" strokeLinejoin="round">
     <g transform="rotate(-9 250 200)">
-      <path d="M61 161L250 40L439 161V360H61Z" fill="#b51e2b"/>
+      <path d="M61 161L250 40L439 161V360H61Z" fill="#6528C7"/>
       <rect x="104" y="41" width="292" height="271" rx="8" fill="#f8f7f2"/>
       <image x="185" y="79" width="130" height="130" href={mark}/>
       <path fill="#f8f7f2" d="M61 161L250 270L439 161V360H61Z"/>
       <path fill="none" d="M61 360L215 254M439 360L285 254"/>
-      <circle cx="250" cy="270" r="38" fill="#ff3838"/>
+      <circle cx="250" cy="270" r="38" fill="#9747FF"/>
     </g>
   </svg>
   return (

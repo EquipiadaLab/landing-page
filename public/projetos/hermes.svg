@@ -8,10 +8,10 @@
   </defs>
   <path id="background" fill="#101010" d="M0 0H640V360H0Z"/>
   <g id="orbit" transform="translate(583 323) rotate(-24)">
-    <circle r="117" fill="#ff3838"/>
+    <circle r="117" fill="#9747FF"/>
     <g clip-path="url(#planet)">
-      <path d="M-120 0H120M-120 38H120M-120-65H120M-120 88H120" stroke="#b51e2b" stroke-width="17"/>
-      <path d="M-120-43H120M-120 62H120M-120-87H120" stroke="#b51e2b" stroke-width="6"/>
+      <path d="M-120 0H120M-120 38H120M-120-65H120M-120 88H120" stroke="#6528C7" stroke-width="17"/>
+      <path d="M-120-43H120M-120 62H120M-120-87H120" stroke="#6528C7" stroke-width="6"/>
       <circle cx="65" cy="32" r="120" fill="url(#halftone)"/>
     </g>
     <path d="M-113-29C-307 36-204 42-45 21S231-26 201-41" fill="none" stroke="#f8f7f2" stroke-width="6"/>
@@ -30,9 +30,9 @@
     <circle cx="411" cy="263" r="3"/><circle cx="265" cy="295" r="2"/>
   </g>
   <g id="engine" transform="translate(341 153) rotate(-30)">
-    <path d="M-61-30-504-10-77 25Z" fill="#ff3838"/>
+    <path d="M-61-30-504-10-77 25Z" fill="#9747FF"/>
     <path d="M-67-15-377-6-63 12Z"/>
-    <path d="M-100-72-285-60-85-57ZM-109 60-287 68-110 74Z" fill="#ff3838"/>
+    <path d="M-100-72-285-60-85-57ZM-109 60-287 68-110 74Z" fill="#9747FF"/>
   </g>
   <g id="streaks" transform="translate(341 153) rotate(-30)">
     <path d="M-191-101H-355M-300 37H-411M-225 100H-319M42-66H205M-35-125H26" fill="none" stroke="#f8f7f2" stroke-width="4"/>
@@ -40,17 +40,17 @@
   <g id="ship" transform="translate(341 153) rotate(-30)">
     <g stroke="#101010" stroke-linejoin="round" stroke-width="6">
       <path d="M-120-86-55-93 67-25 67 25-55 93-120 86-65 23-65-23Z"/>
-      <path d="M-119-86-53-93 65-27-4-18Z" fill="#ff3838"/>
-      <path d="M-119 86-53 93 65 27-4 18Z" fill="#b51e2b"/>
+      <path d="M-119-86-53-93 65-27-4-18Z" fill="#9747FF"/>
+      <path d="M-119 86-53 93 65 27-4 18Z" fill="#6528C7"/>
       <path d="M-92-55-58-57-2-21-58-18ZM-92 55-58 57-2 21-58 18Z" fill="#101010"/>
       <path d="M-127-75-42-68-7-53-109-52ZM-127 75-42 68-7 53-109 52Z"/>
-      <path d="M-92-32H-54V32H-92Z" fill="#b51e2b"/>
+      <path d="M-92-32H-54V32H-92Z" fill="#6528C7"/>
       <path d="M-75-27-22-44 165-1-19 44-75 27Z"/>
       <path d="M-70 1 165-1-19 44-75 27Z" fill="#a7a598"/>
-      <path d="M-29-39 3-33-37-4-66-8Z" fill="#ff3838" stroke="none"/>
-      <path d="M-64 8-37 4 3 33-29 39Z" fill="#b51e2b" stroke="none"/>
+      <path d="M-29-39 3-33-37-4-66-8Z" fill="#9747FF" stroke="none"/>
+      <path d="M-64 8-37 4 3 33-29 39Z" fill="#6528C7" stroke="none"/>
       <path d="M7 0 23-20 47-20 98 0 47 20 23 20Z" fill="#101010"/>
-      <path d="M25-6 34-14 48-13 76-4Z" fill="#ff3838" stroke="none"/>
+      <path d="M25-6 34-14 48-13 76-4Z" fill="#9747FF" stroke="none"/>
       <path d="M-113 0-53-11-7 0-53 11Z"/>
     </g>
   </g>

@@ -1,149 +1,171 @@
 import {
-  BufferGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, Vector3,
+  BackSide, BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, Group,
+  Mesh, MeshBasicMaterial, MeshStandardMaterial, Vector3,
 } from 'three'
 
-type Point = [x: number, y: number, z: number]
-type Ring = [...Point, width: number, depth?: number]
+// Each section is a padded ellipse perpendicular to the centreline.
+// The cuff is centred on the joint. +Y points towards the fingers, +Z out of the palm.
+type Ring = [x: number, y: number, z: number, radius: number, depth?: number]
+const across = new Vector3(1, 0, 0)
+const alongThumb = new Vector3(0, 1, -.35)
+const sides = 12
+const circle = Array.from({ length: sides }, (_, i) => {
+  const a = i * Math.PI * 2 / sides
+  return [Math.cos(a), Math.sin(a)]
+})
 
-const tau = Math.PI * 2
-const front = new Vector3(0, 0, 1)
-const paper = new Color('#f8f7f2')
-const shadow = new Color('#c2bdb4')
+const palm: Ring[] = [
+  [0,-5,0,0], [0,0,0,22,18], [0,13,0,29,20], [-1,26,0,39,23],
+  [0,42,0,44,22], [0,52,1,43,17], [0,62,1,37,10], [0,64,1,0],
+]
+const cuff: Ring[] = [
+  [0,-11,0,0], [0,-11,0,23,21], [0,-9,0,31,28], [0,-4,0,35,31],
+  [0,4,0,35,31], [0,8,0,32,28], [0,9,0,31,27], [0,12,0,28,24], [0,12,0,0],
+]
 
-// Build the volumes in the original glove drawings' coordinates, with +Z towards the lens.
-// Batch fabric into one surface and inverted outlines + short seams into another.
-function glove() {
-  const cloth: number[] = [], colors: number[] = [], faces: number[] = []
-  const ink: number[] = [], borders: number[] = []
+// The same finger unrolls from a fist into the neutral hand. The lengths
+// between knuckles stay constant while their angles change, including the tip.
+const finger = [
+  // length, flexion, radius
+  [0, 0, 0], [9, 0, 10], [11, .11, 12], [9, .5, 12.4], [9, 1.15, 12.5],
+  [9, 1.78, 12.3], [10, 2.46, 12], [11, 3, 11.6], [10, 3.28, 11.1],
+  [6, 3.42, 9.7], [4, 3.49, 6.5], [2, 3.5, 0],
+]
+function digit(x: number, length: number, width: number, curl: number, splay: number, lift = 0) {
+  let y = 37 + lift * .48, z = -9 + lift
+  return finger.map(([step, angle, radius]): Ring => {
+    const bend = angle * curl + .07
+    const extension = step * length * Math.cos(bend)
+    x += extension * Math.sin(splay)
+    y += extension * Math.cos(splay)
+    z += step * length * Math.sin(bend)
+    return [x, y, z, radius * width, radius]
+  })
+}
 
-  function skin(rings: Vector3[][], weight: number, closed = false) {
-    const geometry = new BufferGeometry().setFromPoints(rings.flat())
-    const n = rings[0].length
-    const triangles: number[] = []
-    for (let i = 0; i < rings.length - (closed ? 0 : 1); i++) {
-      const a = i * n, b = (i + 1) % rings.length * n
-      for (let j = 0; j < n; j++) {
-        const k = (j + 1) % n
-        triangles.push(a+j, a+k, b+j, b+j, a+k, b+k)
+function thumb(grip: number): Ring[] {
+  // Sweep the thumb around the knuckles before it rests across them.
+  const arc = Math.sin(grip * Math.PI)
+  return [
+    [-16,16,3,0], [-23,20,8,13], [-29,26,18,16],
+    [-39 + grip * 6,34 - grip * 4,20 + grip * 10,15],
+    [-47 + grip * 17,39 - grip * 2,23 + grip * 19 + arc * 8,14],
+    [-53 + grip * 32,45 - grip * 3,24 + grip * 26 + arc * 12,13],
+    [-57 + grip * 48,53 - grip * 9,24 + grip * 28 + arc * 14,12.5],
+    [-59 + grip * 58,59 - grip * 15,23 + grip * 28 + arc * 14,11],
+    [-60 + grip * 64,64 - grip * 21,22 + grip * 28 + arc * 14,7],
+    [-61 + grip * 68,67 - grip * 25,21 + grip * 28 + arc * 14,0],
+  ]
+}
+
+// Trace the valley between curled knuckles. Each crease follows the bend of
+// the two adjacent digits and recedes into the glove as the hand opens.
+function seam(a: Ring[], b: Ring[], grip: number) {
+  return a.slice(1, 9).map(([x, y, z], n): Ring => {
+    const i = n + 1
+    const dy = a[i+1][1] - a[i-1][1], dz = a[i+1][2] - a[i-1][2]
+    const distance = 8.8 * grip / Math.hypot(dy, dz)
+    return [(x + b[i][0]) / 2, (y + b[i][1]) / 2 + dz * distance,
+      (z + b[i][2]) / 2 - dy * distance, n === 0 || n === 7 ? 0 : 1.65 * grip]
+  })
+}
+
+function glove(horns: boolean) {
+  const group = new Group()
+  const count = (cuff.length + palm.length + 4 * finger.length + thumb(0).length + (horns ? 1 : 3) * 8) * sides
+  const cloth = new BufferAttribute(new Float32Array(count * 3), 3).setUsage(DynamicDrawUsage)
+  const outline = new BufferAttribute(new Float32Array(count * 3), 3).setUsage(DynamicDrawUsage)
+  const color = new BufferAttribute(new Float32Array(count * 3), 3)
+  const indices: number[] = []
+  const paper = new Color('#f8f7f2')
+  const shadow = new Color('#615951')
+  const black = new Color('#101010')
+  const shade = new Color()
+  const dir = new Vector3(), u = new Vector3(), v = new Vector3()
+  const point = new Vector3(), normal = new Vector3()
+  let index = 0, built = false
+
+  // Shared topology for the fabric and the ink silhouette. Collapsing the
+  // end rings to poles closes the volumes, even on the back of the turntable.
+  function sweep(rows: Ring[], edge: number, axis = across, crease = false) {
+    for (let i = 0; i < rows.length; i++) {
+      const [x, y, z, w, h = w] = rows[i]
+      const first = i === 0, last = i === rows.length - 1
+      const a = rows[first ? i : i - 1], b = rows[last ? i : i + 1]
+      dir.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize()
+      v.crossVectors(dir, axis).normalize()
+      u.crossVectors(v, dir)
+      const taper = (a[3] - b[3]) / Math.max(1, Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2]))
+      for (let j = 0; j < sides; j++, index++) {
+        const [c, s] = circle[j]
+        point.set(x, y, z).addScaledVector(u, c * w).addScaledVector(v, s * h)
+        cloth.setXYZ(index, point.x, point.y, point.z)
+        normal.copy(u).multiplyScalar(c).addScaledVector(v, s)
+        if (first || last) normal.copy(dir).multiplyScalar(first ? -1 : 1)
+        else normal.addScaledVector(dir, taper).normalize()
+        point.addScaledVector(normal, edge)
+        outline.setXYZ(index, point.x, point.y, point.z)
+        if (built) continue
+        // A narrow grey seam survives the low resolution where two fingers touch.
+        const lip = rows === cuff && i >= rows.length - 3
+        shade.copy(edge && !lip ? paper : black).lerp(shadow, crease ? c ** 4 : 0)
+        color.setXYZ(index, shade.r, shade.g, shade.b)
+        if (last) continue
+        const next = j === sides - 1 ? index + 1 - sides : index + 1
+        if (!first) indices.push(index, next, index + sides)
+        if (i < rows.length - 2) indices.push(index + sides, next, next + sides)
       }
     }
-    geometry.setIndex(triangles)
-    geometry.computeVertexNormals()
-    const normal = new Vector3(), pos = new Vector3()
-    const base = cloth.length / 3, edge = ink.length / 3
-    for (let i = 0; i < geometry.attributes.position.count; i++) {
-      pos.fromBufferAttribute(geometry.attributes.position, i)
-      normal.fromBufferAttribute(geometry.attributes.normal, i)
-      if (weight) {
-        cloth.push(pos.x, pos.y, pos.z)
-        const color = paper.clone().lerp(shadow, Math.max(0, .12 - normal.y * .74 - normal.z * .23))
-        colors.push(color.r, color.g, color.b)
-        pos.addScaledVector(normal, weight)
-      }
-      ink.push(pos.x, pos.y, pos.z)
+  }
+
+  let lastGrip = -1, lastSpread = -1, lastSign = -1
+  function pose(grip: number, spread = 0, sign = 1) {
+    if (grip === lastGrip && spread === lastSpread && sign === lastSign) return
+    lastGrip = grip
+    lastSpread = spread
+    lastSign = sign
+    const raised = horns ? grip * sign : 0
+    const open = grip - .958 * raised
+    // Leave room for the pads between the thumb and palm. Burying their
+    // tips in the palm makes the ink outline break up at PSX resolution.
+    const folded = grip - raised * .09
+    const fingers = [
+      digit(-31, 1.01, .99, open, -.055 - raised * (.09 + .05 * spread)),
+      digit(-10, 1.06, 1, folded, -.017, raised * 6),
+      digit(11, .99, .99, folded, .018, raised * 6),
+      digit(31, .84, .93, open, .058 + raised * (.11 + .06 * spread)),
+    ]
+    index = 0
+    sweep(cuff, 3.25)
+    sweep(palm, 3)
+    for (const path of fingers) sweep(path, 3, across, true)
+    for (let i = 0; i < 3; i++) {
+      if (!horns || i === 1) sweep(seam(fingers[i], fingers[i+1], grip), 0)
     }
-    if (weight) faces.push(...triangles.map(i => i + base))
-    if (weight) triangles.reverse()
-    borders.push(...triangles.map(i => i + edge))
-    geometry.dispose()
+    sweep(thumb(grip), 3.5, alongThumb)
+    cloth.needsUpdate = outline.needsUpdate = true
+    built = true
   }
 
-  // Sections perpendicular to the digit's path allow the same finger to curl in all axes.
-  function loft(rows: Ring[], weight = 3, sides = 12) {
-    const centers = rows.map(([x, y, z]) => new Vector3(x, -y, z))
-    skin(rows.map(([, , , w, h = w], i) => {
-      const dir = centers[Math.min(i+1, rows.length-1)].clone().sub(centers[Math.max(0, i-1)]).normalize()
-      const right = front.clone().cross(dir).normalize()
-      const up = dir.clone().cross(right)
-      return Array.from({ length: sides }, (_, j) => {
-        const angle = j * tau / sides
-        return centers[i].clone().addScaledVector(right, w * Math.cos(angle)).addScaledVector(up, h * Math.sin(angle))
-      })
-    }), weight)
-  }
-  function seam(a: Point, b: Point, c: Point, r = 2) {
-    loft([[...a, r * .65], [...b, r], [...c, r * .65]], 0, 6)
-  }
-  // A padded torus wraps around the arm instead of ending in a flat band.
-  function cuff(x: number, y: number, width: number, slope: number, arch: number) {
-    skin(Array.from({ length: 20 }, (_, i) => {
-      const a = i * tau / 20
-      return Array.from({ length: 8 }, (_, j) => {
-        const b = j * tau / 8
-        const dx = Math.cos(a) * (width + 11 * Math.cos(b))
-        return new Vector3(x + dx, -y - slope * dx + arch * Math.sin(a) + 13 * Math.sin(b), (32 + 11 * Math.cos(b)) * Math.sin(a))
-      })
-    }), 3.4, true)
-  }
-
-  function finish(x: number, y: number, cx: number, cy: number, degrees: number) {
-    const group = new Group()
-    const angle = -degrees * Math.PI / 180
-    function place(data: number[], indices: number[]) {
-      const geo = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(data, 3)).setIndex(indices)
-      return geo.translate(-cx, cy, 0).rotateZ(angle).translate(x + cx, -y - cy, 0)
-    }
-    const fabric = place(cloth, faces)
-    fabric.setAttribute('color', new Float32BufferAttribute(colors, 3))
-    fabric.computeVertexNormals()
-    group.add(
-      new Mesh(fabric, new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .93 })),
-      new Mesh(place(ink, borders), new MeshBasicMaterial({ color: '#101010' })),
-    )
-    return group
-  }
-  return { loft, seam, cuff, finish }
+  pose(0)
+  const white = new BufferGeometry().setAttribute('position', cloth).setAttribute('color', color).setIndex(indices)
+  const ink = new BufferGeometry().setAttribute('position', outline).setIndex(indices)
+  const fabric = new Mesh(white, new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .95 }))
+  const border = new Mesh(ink, new MeshBasicMaterial({ color: '#101010', side: BackSide }))
+  // A single mirror gives the opposite thumb, including when the palm opens.
+  if (!horns) fabric.scale.x = border.scale.x = -1
+  group.add(fabric, border)
+  return { group, pose }
 }
 
-function horns() {
-  const { loft, seam, cuff, finish } = glove()
-  loft([[67,80,0,0],[67,89,0,43,20],[70,106,0,62,31],[70,132,0,68,37],
-    [70,155,0,63,36],[70,175,0,52,33],[70,194,0,33,24],[70,198,0,0]])
-  // Raised index and little finger.
-  loft([[17,7,2,0],[17,10,2,10],[18,19,1,16],[20,36,0,18],[27,69,-2,19],
-    [35,102,-1,22],[38,120,0,16],[40,132,0,0]])
-  loft([[149,24,3,0],[148,28,3,11],[145,36,1,17],[140,55,0,19],
-    [127,89,-1,19],[117,117,-1,23],[116,136,-1,0]])
-  // Bent knuckles overlap the palm, behind the crossing thumb.
-  loft([[51,76,23,0],[51,80,26,14],[51,90,31,21],[51,108,35,23],
-    [52,131,35,22],[53,143,31,15],[53,149,27,0]])
-  loft([[94,85,20,0],[93,89,24,14],[91,101,31,21],[88,120,34,22],
-    [85,138,34,20],[84,149,30,15],[83,154,26,0]])
-  loft([[51,185,12,0],[40,174,20,22],[27,157,27,26],[21,136,36,25],
-    [22,121,45,22],[36,117,54,20],[58,121,58,18],[71,125,57,14],[80,128,54,0]])
-  cuff(71, 194, 43, -.035, -7)
-  seam([13,48,16],[18,47,17],[22,47,17])
-  seam([132,60,17],[138,62,18],[143,64,17])
-  seam([29,100,54],[47,101,61],[66,107,64], 2.5)
-  seam([41,148,48],[46,141,49],[51,138,58])
-  seam([83,168,32],[99,162,30],[111,151,26])
-  seam([47,194,37],[51,197,39],[54,201,40], 1.6)
-  return finish(506 - 559, 42 - 227, 72, 112, 12)
-}
-
-function clenched() {
-  const { loft, seam, cuff, finish } = glove()
-  loft([[64,24,-5,0],[64,32,-5,40,23],[64,49,-6,57,32],[65,72,-6,66,40],
-    [66,94,-6,64,39],[65,110,-4,51,29],[62,125,-2,0]])
-  // Curl the three visible knuckles up from the underside of the fist.
-  loft([[10,69,-8,0],[16,83,4,16],[17,103,9,19],[21,117,12,14],[25,124,14,0]], 2.4)
-  loft([[37,76,0,0],[37,93,9,22],[37,116,13,23],[40,131,11,16],[42,138,9,0]], 2.6)
-  loft([[66,83,0,0],[63,101,13,21],[63,121,14,23],[66,134,12,16],[68,141,9,0]], 2.6)
-  loft([[93,41,7,0],[101,50,13,19],[109,71,14,26],[111,91,13,21],[108,106,12,0]])
-  loft([[94,137,20,0],[89,132,25,14],[83,119,32,22],[77,99,37,23],
-    [72,85,37,19],[69,76,34,13],[67,71,31,0]])
-  cuff(62, 28, 32, -.21, 4)
-  seam([35,55,27],[44,49,27],[56,45,26])
-  seam([45,59,30],[50,56,30],[58,54,29], 1.8)
-  seam([65,62,30],[83,59,28],[99,70,36])
-  seam([4,86,15],[13,81,20],[20,78,21])
-  loft([[20,118,26,1.8],[22,106,27,2.5],[28,94,29,2.5],[35,92,31,2.5],[51,91,31,1.6]], 0, 6)
-  seam([42,133,27],[46,119,31],[57,112,34], 2.5)
-  seam([81,94,59],[90,87,53],[98,86,43])
-  return finish(80 - 9 - 127, 308 - 21 - 327, 64, 70, -13)
-}
-
-export function makeHands(): { fist: Group; rock: Group } {
-  return { fist: clenched(), rock: horns() }
+export function makeHands() {
+  const left = glove(false)
+  const right = glove(true)
+  return {
+    fist: left.group, rock: right.group,
+    pose(grip: number, spread = 0, sign = 1) {
+      left.pose(grip)
+      right.pose(grip, spread, sign)
+    },
+  }
 }

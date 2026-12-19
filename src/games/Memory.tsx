@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
 import { Flame, Ghost, Heart, Joystick, RotateCcw, Skull, Star } from 'lucide-react'
+import { useEffect, useState } from 'react'
+
+import { motion } from 'framer-motion'
 import mark from '../../logos/sem-tipografia.svg'
 import { unlock } from '../achievements'
 import { effect } from '../audio'
@@ -24,7 +25,7 @@ function Tile({ index }: { index: number }) {
   return (
     <svg className="memory-tile" viewBox={`${index % 4 * 100} ${Math.floor(index / 4) * 100} 100 100`}
       aria-hidden="true" style={{ animationDelay: index * 42 + 'ms' }}>
-      <rect width="400" height="300" fill="#ff3838"/>
+      <rect width="400" height="300" fill="#9747FF"/>
       <image href={mark} x="75" y="25" width="250" height="250" transform="rotate(-8 200 150)"/>
       <path d="M40 38V70M24 54H56M355 244V276M339 260H371" stroke="#f8f7f2" strokeWidth="10"/>
     </svg>

@@ -9,16 +9,16 @@ import { CreativeProcess, History } from './Story'
 import { Heart } from './Brand'
 import GameDialog from './games/GameDialog'
 import type { Activity } from './content'
-import { enableAudio, effect } from './audio'
+import { effect } from './audio'
+import { ShowControls, useShow } from './rockstar/show'
 import { unlock } from './achievements'
 import { showCollection } from './achievements/store'
 
 export default function App() {
   const [game, setGame] = useState<Activity | null>(null)
-  const [sound, setSound] = useState(false)
-  const [toast, setToast] = useState('')
+  const show = useShow(game !== null)
+  const { sound, audio: onSound, notice: toast, setNotice: setToast, rock, toggle } = show
   const [lives, setLives] = useState(3)
-  const [shades, setShades] = useState(false)
   const logo = useRef({ clicks: 0, last: 0 })
 
   useEffect(() => {
@@ -43,28 +43,10 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!toast) return
-    const timer = setTimeout(() => setToast(''), 2700)
-    return () => clearTimeout(timer)
-  }, [toast])
-
-  useEffect(() => {
     if (lives !== 0) return
     const timer = setTimeout(() => setLives(3), 2650)
     return () => clearTimeout(timer)
   }, [lives])
-
-  function onSound() {
-    if (!sound) {
-      if (!enableAudio()) {
-        setToast('O navegador bloqueou o áudio.')
-        return
-      }
-      effect('start')
-    }
-    setSound(!sound)
-    if (!game) setToast(sound ? 'Som desligado' : 'Som ligado')
-  }
 
   function onHeart() {
     if (!lives) return
@@ -73,12 +55,15 @@ export default function App() {
     if (lives === 1 && !unlock('hearts')) setToast('Óbito registrado com sucesso.')
   }
 
-  const toggleShades = useCallback(() => {
-    if (sound) effect('win')
+  const toggleRockstar = useCallback(() => {
     unlock('shades')
-    setShades(!shades)
-    setToast('')
-  }, [shades, sound])
+    toggle()
+  }, [toggle])
+
+  // Let pending arrow-key scrolling settle before revealing the new header.
+  useEffect(() => {
+    if (show.change === (rock ? 'enter' : 'leave')) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [show.change, rock])
 
   function onLogo() {
     const now = Date.now()
@@ -87,7 +72,7 @@ export default function App() {
     logo.current.clicks++
     if (logo.current.clicks === 5) {
       logo.current.clicks = 0
-      toggleShades()
+      toggleRockstar()
     }
   }
 
@@ -101,13 +86,13 @@ export default function App() {
       const arrows: Record<string, string> = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }
       keys = (keys + (arrows[e.key] || e.key.toLowerCase())).slice(-code.length)
       if (keys === code) {
-        document.getElementById('inicio')?.scrollIntoView()
-        toggleShades()
+        window.scrollTo({ top: 0, behavior: 'instant' })
+        toggleRockstar()
       }
     }
     window.addEventListener('keydown', checkCode)
     return () => window.removeEventListener('keydown', checkCode)
-  }, [game, toggleShades])
+  }, [game, toggleRockstar])
 
   function open(activity: Activity) {
     if (sound) effect('start')
@@ -118,19 +103,19 @@ export default function App() {
 
   return (
     <>
-      <main className={shades ? 'rockstar' : undefined} onClickCapture={event => {
-        if (sound && (event.target as Element).closest('a')) effect('click')
-      }}>
+      <main className={rock ? 'rockstar' : undefined} data-solo={show.change}>
         <Header sound={sound} onLogo={onLogo} onSound={onSound}/>
-        <Hero lives={lives} onHeart={onHeart} onPlay={() => open('arcade')}/>
+        <Hero lives={lives} onHeart={onHeart} onPlay={() => open('arcade')}
+          controls={rock && <ShowControls {...show}/>}/>
         <Studio onCircuit={() => open('circuit')}/>
         <Projects onMember={goToMember}/>
         <CreativeProcess/>
-        <Workshop/>
+        <Workshop rock={rock}/>
         <History/>
         <Team onMemory={() => open('memory')}/>
       </main>
-      <Footer playing={game !== null} notify={setToast} onPostage={() => open('airmail')}/>
+      <Footer playing={game !== null || !!show.change} notify={setToast} onPostage={() => open('airmail')}/>
+      {show.curtain}
       {game && <GameDialog game={game} sound={sound} onSound={onSound} close={() => setGame(null)}/>}
       {lives === 0 && <div className="respawn" aria-hidden="true">
         {Array.from({length: 19}, (_, i) =>
