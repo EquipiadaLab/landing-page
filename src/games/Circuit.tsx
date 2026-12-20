@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowRight, RotateCcw, RotateCw, Zap } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { unlock } from '../achievements'
 import { effect } from '../audio'
 import { boards, fixed, neighbor, scramble, trace } from './wiring'
 import './circuit.css'
 
 const leads = ['M40 40V0', 'M40 40H80', 'M40 40V80', 'M40 40H0']
-const directions = ['cima', 'direita', 'baixo', 'esquerda']
 const keys = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']
 
 function Wire({ mask, turn, source }: { mask: number; turn: number; source: boolean }) {
@@ -33,6 +33,7 @@ function Wire({ mask, turn, source }: { mask: number; turn: number; source: bool
 }
 
 export default function Circuit({ sound }: { sound: boolean }) {
+  const { t } = useTranslation()
   const [level, setLevel] = useState(0)
   const [initial, setInitial] = useState(() => scramble(0))
   const [turns, setTurns] = useState(initial)
@@ -85,41 +86,47 @@ export default function Circuit({ sound }: { sound: boolean }) {
     }
   }
 
+  const directions = t('games.circuit.directions', { returnObjects: true }) as string[]
+
   return (
     <div className="circuit-game">
-      <p>Gire as peças para levar a energia do raio a todos os pontos da placa.</p>
+      <p>{t('games.circuit.intro')}</p>
       <div className="game-hud">
-        <span>Placa {level + 1}/{boards.length}</span>
-        <span role="status">{powered.size}/{wires.length} ligados</span>
-        <span>{moves} {moves === 1 ? 'giro' : 'giros'}</span>
+        <span>{t('games.circuit.boardHud', { current: level + 1, total: boards.length })}</span>
+        <span role="status">{t('games.circuit.poweredHud', { powered: powered.size, total: wires.length })}</span>
+        <span>{t('games.circuit.turns', { count: moves })}</span>
       </div>
       <div className={'circuit-frame' + (solved ? ' powered-up' : '')}>
         <div key={level} className="circuit-grid" ref={grid} style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}
-          role="group" aria-label="Placa de circuitos">
+          role="group" aria-label={t('games.circuit.gridAria')}>
           {wires.map((mask, i) => {
             const live = powered.has(i)
-            const name = 'Linha ' + (Math.floor(i / size) + 1) + ', coluna ' + (i % size + 1)
             const portsText = directions.filter((_, d) => ports[i] & (1 << d)).join(', ')
-            const label = name + ', ' + (live ? 'ligado' : 'desligado') + ', conexão para ' + portsText
+            const label = t('games.circuit.cellLabel', {
+              row: Math.floor(i / size) + 1,
+              col: i % size + 1,
+              status: live ? t('games.circuit.powered') : t('games.circuit.unpowered'),
+              ports: portsText,
+            })
             const wire = <Wire mask={mask} turn={turns[i]} source={i === 0}/>
             const className = 'circuit-cell' + (live ? ' live' : '')
             return fixed(mask)
-              ? <span key={i} role="img" aria-label={(i === 0 ? 'Fonte. ' : 'Terminal. ') + label} className={className}>{wire}</span>
-              : <button key={i} data-wire={i} className={className} aria-label={'Girar. ' + label}
+              ? <span key={i} role="img" aria-label={(i === 0 ? t('games.circuit.sourcePrefix') : t('games.circuit.terminalPrefix')) + label} className={className}>{wire}</span>
+              : <button key={i} data-wire={i} className={className} aria-label={t('games.circuit.rotatePrefix') + label}
                   disabled={solved} onClick={() => turn(i)} onKeyDown={e => moveFocus(e, i)}>{wire}</button>
           })}
         </div>
       </div>
       <div className="game-controls">
-        <b role="status">{solved ? (final ? 'Portátil ligado!' : 'Placa ligada!') : <><RotateCw size={18}/>90° por giro</>}</b>
+        <b role="status">{solved ? (final ? t('games.circuit.handheldOn') : t('games.circuit.boardOn')) : <><RotateCw size={18}/>{t('games.circuit.perTurn')}</>}</b>
         <button ref={action} className={'pill' + (solved ? ' primary' : '')} onClick={restart}>
           {solved && !final ? <ArrowRight size={18}/> : <RotateCcw size={17}/>}
-          {solved ? (final ? 'Jogar de novo' : 'Próxima placa') : 'Reiniciar'}
+          {solved ? (final ? t('games.circuit.playAgain') : t('games.circuit.nextBoard')) : t('games.circuit.reset')}
         </button>
       </div>
       <p className="game-caption">{solved
-        ? final ? 'Três placas funcionando. A garantia sobreviveu por pouco.' : 'Circuito completo. A próxima placa já está na bancada.'
-        : 'Toque para girar ou use as setas e Enter. O raio e os terminais são fixos.'}</p>
+        ? final ? t('games.circuit.finalCaption') : t('games.circuit.solvedCaption')
+        : t('games.circuit.controlsCaption')}</p>
     </div>
   )
 }

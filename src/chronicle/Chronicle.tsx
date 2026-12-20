@@ -1,10 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Rewind } from 'lucide-react'
 import { motion, useMotionValue, useReducedMotion, useScroll, type MotionStyle } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { Brand, Burst, Heart } from '../Brand'
 import { Achievements, unlock } from '../achievements'
+import { pageHref } from '../i18n'
+import LanguageSwitch from '../i18n/LanguageSwitch'
 import { readNumber, saveNumber } from '../storage'
-import { chapterFromHash, memories, visitChapter } from './chapters'
+import { chapterFromHash, memories, visitChapter, type Chapter } from './chapters'
 import Album from './Album'
 import Television from './Television'
 import { ShowControls, Sound, useShow } from '../rockstar/show'
@@ -18,12 +21,38 @@ const last = memories.length - 1
 const ease = [.19, .89, .23, 1] as const
 
 export default function Chronicle() {
+  const { t, i18n } = useTranslation()
   const show = useShow()
   const [current, setCurrent] = useState(() => chapterFromHash(location.hash))
   const visited = useRef(0)
   const [rewinding, rewind] = useState(false)
   const reduce = useReducedMotion()
-  const item = memories[current]
+  const localizedMemories = useMemo<Chapter[]>(() => memories.map(chapter => ({
+    ...chapter,
+    period: t(`chronicle.chapters.${chapter.id}.period`, { defaultValue: chapter.period }),
+    label: t(`chronicle.chapters.${chapter.id}.label`, { defaultValue: chapter.label }),
+    tape: t(`chronicle.chapters.${chapter.id}.tape`, { defaultValue: chapter.tape }),
+    heading: t(`chronicle.chapters.${chapter.id}.heading`, { defaultValue: chapter.heading }),
+    accent: t(`chronicle.chapters.${chapter.id}.accent`, { defaultValue: chapter.accent }),
+    intro: t(`chronicle.chapters.${chapter.id}.intro`, { defaultValue: chapter.intro }),
+    scene: t(`chronicle.chapters.${chapter.id}.scene`, { defaultValue: chapter.scene }),
+    moments: chapter.moments.map((moment, m) => ({
+      ...moment,
+      date: t(`chronicle.chapters.${chapter.id}.moments.${m}.date`, { defaultValue: moment.date }),
+      title: t(`chronicle.chapters.${chapter.id}.moments.${m}.title`, { defaultValue: moment.title }),
+      story: moment.story.map((paragraph, s) =>
+        t(`chronicle.chapters.${chapter.id}.moments.${m}.story.${s}`, { defaultValue: paragraph }),
+      ),
+      photos: moment.photos.map((photo, p) => ({
+        ...photo,
+        caption: t(`chronicle.chapters.${chapter.id}.moments.${m}.photos.${p}.caption`, { defaultValue: photo.caption }),
+        alt: photo.alt
+          ? t(`chronicle.chapters.${chapter.id}.moments.${m}.photos.${p}.alt`, { defaultValue: photo.alt })
+          : undefined,
+      })),
+    })),
+  })), [t, i18n.resolvedLanguage])
+  const item = localizedMemories[current]
   const cover = useRef<HTMLDivElement>(null)
   const fold = useMotionValue(0)
   const { scrollYProgress } = useScroll()
@@ -134,7 +163,7 @@ export default function Chronicle() {
   }, [current, docked])
 
   useEffect(() => {
-    document.title = item.label + ' · Linha do tempo | Equipiada Interactive'
+    document.title = t('meta.timelineTitle', { chapter: item.label })
     if (rewinding) {
       unlock('rewind')
       const timeout = setTimeout(() => rewind(false), 2800)
@@ -145,7 +174,7 @@ export default function Chronicle() {
     visited.current = seen
     if (saved !== seen) saveNumber('chapters', seen)
     if (complete) unlock('timeline')
-  }, [item, current, rewinding])
+  }, [item, current, rewinding, t])
 
   const next = () => go(current + 1)
   const previous = () => go(current - 1)
@@ -155,16 +184,17 @@ export default function Chronicle() {
       <motion.header className="tape-masthead" style={{ '--fold': fold } as MotionStyle}>
         <div className="tape-face" ref={cover}>
           <div className="tape-header shell" inert={docked}>
-            <Brand href="./"/>
+            <Brand href={pageHref('./')}/>
             <div>
+              <LanguageSwitch/>
               <Achievements timeline/>
               {(show.rock || show.sound) && <Sound sound={show.sound} toggle={show.audio}/>}
-              <a className="pill tape-return" href="./#historia" aria-label="Voltar ao site"><ArrowLeft size={18} strokeWidth={2.4}/><span>Voltar ao site</span></a>
+              <a className="pill tape-return" href={pageHref('./', '#historia')} aria-label={t('chronicle.backToSite')}><ArrowLeft size={18} strokeWidth={2.4}/><span>{t('chronicle.backToSite')}</span></a>
             </div>
           </div>
           <div className="tape-stage shell">
             <div className="kicker tape-kicker" inert={docked}>
-              {show.rock ? <ShowControls {...show}/> : <><Burst/>Linha do tempo</>}
+              {show.rock ? <ShowControls {...show}/> : <><Burst/>{t('chronicle.kicker')}</>}
             </div>
             <div className="tape-title" aria-live="polite" aria-atomic="true">
               <motion.h1 key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .34, ease }}>
@@ -179,26 +209,26 @@ export default function Chronicle() {
             </div>
             <div className="tape-set">
               <div inert={docked}>
-                <Television chapter={current} rewinding={rewinding} next={next} previous={previous}/>
+                <Television chapter={current} item={item} rewinding={rewinding} next={next} previous={previous}/>
               </div>
-              {docked && <button type="button" className="mini-rewind" aria-label="Rebobinar e voltar ao início" onClick={rewindTape}/>}
+              {docked && <button type="button" className="mini-rewind" aria-label={t('chronicle.miniRewindAria')} onClick={rewindTape}/>}
             </div>
             <div className="tape-controls" inert={docked}>
-              <button type="button" onClick={() => go(current, true)} className="pill primary">Ler o capítulo <ArrowDown size={19} strokeWidth={2.5}/></button>
+              <button type="button" onClick={() => go(current, true)} className="pill primary">{t('chronicle.readChapter')} <ArrowDown size={19} strokeWidth={2.5}/></button>
               <button className="tape-rewind" type="button" onClick={rewindTape}>
-                <Rewind size={17} fill="currentColor"/>{rewinding ? 'Retomar' : 'Rebobinar'}
+                <Rewind size={17} fill="currentColor"/>{rewinding ? t('chronicle.resume') : t('chronicle.rewind')}
               </button>
             </div>
           </div>
         </div>
-        <nav className="tape-nav shell" aria-label="Capítulos da linha do tempo">
-          <button type="button" className="circle" onClick={() => go(current - 1, true)} aria-label="Capítulo anterior"><ChevronLeft size={22}/></button>
+        <nav className="tape-nav shell" aria-label={t('chronicle.chaptersNavAria')}>
+          <button type="button" className="circle" onClick={() => go(current - 1, true)} aria-label={t('chronicle.prevChapterAria')}><ChevronLeft size={22}/></button>
           <ol className="tape-chapters">
             <li aria-hidden="true" className="tape-line">
               <motion.div initial={false} animate={{scaleX: current / last}} transition={{duration: .44, ease}}/>
               <motion.span initial={false} animate={{left: current / last * 100 + '%'}} transition={{duration: reduce ? 0 : .44, ease}}><Heart/></motion.span>
             </li>
-            {memories.map(({id, label, period, intro}, i) =>
+            {localizedMemories.map(({id, label, period, intro}, i) =>
               <li key={id}>
                 <button type="button" aria-description={intro} aria-current={current === i ? 'step' : undefined} onClick={() => go(i, true)} className={current > i ? 'played' : ''}>
                   <i aria-hidden="true"/>
@@ -208,15 +238,15 @@ export default function Chronicle() {
               </li>
             )}
           </ol>
-          <button type="button" className="circle" onClick={() => go(current + 1, true)} aria-label="Avançar um capítulo"><ChevronRight size={22}/></button>
+          <button type="button" className="circle" onClick={() => go(current + 1, true)} aria-label={t('chronicle.nextChapterAria')}><ChevronRight size={22}/></button>
         </nav>
         <motion.div className="tape-reading" aria-hidden="true" style={{ scaleX: scrollYProgress }}/>
       </motion.header>
       <main className="tape-main">
-        {memories.map((chapter, index) => <Album key={chapter.id} chapter={chapter} index={index}/>)}
+        {localizedMemories.map((chapter, index) => <Album key={chapter.id} chapter={chapter} index={index}/>)}
         <div className="tape-end shell">
-          <button type="button" className="tape-rewind" onClick={rewindTape}><Rewind size={17} fill="currentColor"/>Rebobinar</button>
-          <a href="./#equipe" className="pill primary">Conheça a equipe <ArrowUpRight size={19}/></a>
+          <button type="button" className="tape-rewind" onClick={rewindTape}><Rewind size={17} fill="currentColor"/>{t('chronicle.rewind')}</button>
+          <a href={pageHref('./', '#equipe')} className="pill primary">{t('chronicle.meetTeam')} <ArrowUpRight size={19}/></a>
         </div>
       </main>
       {show.notice && <div role="status" className="toast">{show.notice}</div>}

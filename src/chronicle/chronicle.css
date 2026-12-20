@@ -208,8 +208,19 @@
   .tape-end { padding-block: 28px }
   .tape-end .pill { font-size: 13px; gap: 6px; padding-inline: 16px }
 }
+@media (max-width: 480px) {
+  .chronicle { --page: min(92vw, 510px) }
+  .tape-header { gap: 8px }
+  .tape-header > div { gap: 6px }
+  .tape-header .brand { gap: 6px }
+  .tape-header .brand img { width: 32px; height: 32px }
+  .tape-header .brand span { font-size: 18px }
+  .tape-header .brand small { font-size: 7.4px }
+  .tape-header .tape-return { min-height: 38px; width: 38px }
+  .tape-header .badge-trigger { min-height: 38px; padding-inline: 8px; gap: 5px }
+}
 @media (max-width: 360px) {
-  .tape-header .badge-trigger { padding-inline: 10px }
+  .tape-header .badge-trigger { padding-inline: 8px }
   .tape-header .brand { gap: 6px }
   .tape-header .brand img { width: 33px; height: 33px }
   .tape-controls { gap: 17px }

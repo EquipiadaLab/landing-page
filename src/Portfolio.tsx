@@ -1,6 +1,7 @@
 import { type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useSpring } from 'framer-motion'
 import { ArrowDownRight, ArrowUpRight, Github, Plus } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Burst } from './Brand'
 import { ProjectScout } from './art/Companion'
 import { Spark } from './art/Print'
@@ -37,10 +38,12 @@ function Poster({ children }: { children: ReactNode }) {
 }
 
 function Credit({ index, onMember }: { index: number; onMember: PortfolioProps['onMember'] }) {
+  const { t } = useTranslation()
   const member = team[index]
+  const role = t(`team.members.${index}.role`, { defaultValue: member.role })
   return (
-    <button onClick={() => onMember(index)} aria-label={`Ver perfil de ${member.name}, ${member.role}`}>
-      <span><small>{member.role}</small>{member.name}</span>
+    <button onClick={() => onMember(index)} aria-label={t('projects.creditAria', { name: member.name, role })}>
+      <span><small>{role}</small>{member.name}</span>
       <ArrowDownRight size={18}/>
     </button>
   )
@@ -131,9 +134,20 @@ function Cover({ work, index }: { work: Projeto; index: number }) {
 }
 
 function Work({ work, index, expanded, toggle, onMember }: EntryProps & { work: Projeto }) {
+  const { t } = useTranslation()
   const { id, titulo, categoria, resumo, status, plataformas, bastidores, repositorios, link, botao, equipe } = work
+  const title = t(`projects.items.${id}.titulo`, { defaultValue: titulo })
+  const category = t(`projects.items.${id}.categoria`, { defaultValue: categoria })
+  const summary = t(`projects.items.${id}.resumo`, { defaultValue: resumo })
+  const notes = bastidores ? t(`projects.items.${id}.bastidores`, { defaultValue: bastidores }) : undefined
+  const statusLabel = status ? t(`projects.status.${status}`, { defaultValue: status }) : undefined
+  const buttonLabel = botao
+    ? t(`projects.items.${id}.botao`, { defaultValue: botao })
+    : t('projects.defaultButton')
   const credits = [...new Set(equipe)].filter(i => team[i])
-  const details = bastidores ? (credits.length ? 'Bastidores e equipe' : 'Bastidores') : 'Equipe'
+  const details = notes
+    ? (credits.length ? t('projects.detailsBoth') : t('projects.detailsNotes'))
+    : t('projects.detailsTeam')
   const article = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
@@ -151,35 +165,40 @@ function Work({ work, index, expanded, toggle, onMember }: EntryProps & { work: 
       <Poster><Cover work={work} index={index}/></Poster>
       <div className="work-copy">
         <div className="work-summary">
-          <div className="work-meta">{categoria}{status && <strong>{status}</strong>}</div>
-          <h3 id={'titulo-' + id}>{titulo}</h3>
-          <p>{resumo}</p>
+          <div className="work-meta">{category}{statusLabel && <strong>{statusLabel}</strong>}</div>
+          <h3 id={'titulo-' + id}>{title}</h3>
+          <p>{summary}</p>
           {!!plataformas?.length && <span className="work-platforms">{plataformas.join('  /  ')}</span>}
         </div>
         {(link || !!repositorios?.length) && (
           <div className="work-actions">
             {link && <a className="pill work-link" href={link} rel="noreferrer" target="_blank"
-              aria-label={`${botao || 'Ver projeto'} · ${titulo} (abre em outra aba)`}>
-              {botao || 'Ver projeto'} <ArrowUpRight size={18} aria-hidden="true"/>
+              aria-label={t('projects.externalLinkAria', { label: buttonLabel, title })}>
+              {buttonLabel} <ArrowUpRight size={18} aria-hidden="true"/>
             </a>}
-            {repositorios?.map(({ rotulo, url }) => (
-              <a key={url} className="pill work-link" href={url} rel="noreferrer" target="_blank"
-                aria-label={`${rotulo} · ${titulo}${repositorios.length > 1 ? ' no GitHub' : ''} (abre em outra aba)`}>
-                <Github size={18} aria-hidden="true"/>{rotulo}<ArrowUpRight size={17} aria-hidden="true"/>
-              </a>
-            ))}
+            {repositorios?.map(({ rotulo, url }, repoIndex) => {
+              const repoLabel = t(`projects.items.${id}.repositorios.${repoIndex}`, {
+                defaultValue: rotulo === 'Ver no GitHub' ? t('projects.viewOnGithub') : rotulo,
+              })
+              return (
+                <a key={url} className="pill work-link" href={url} rel="noreferrer" target="_blank"
+                  aria-label={t(repositorios.length > 1 ? 'projects.repoLinkGithubAria' : 'projects.repoLinkAria', { label: repoLabel, title })}>
+                  <Github size={18} aria-hidden="true"/>{repoLabel}<ArrowUpRight size={17} aria-hidden="true"/>
+                </a>
+              )
+            })}
           </div>
         )}
-        {(bastidores || !!credits.length) && (
+        {(notes || !!credits.length) && (
           <div className="work-details">
             <button className="folio-toggle" aria-expanded={expanded} aria-controls={'notas-' + id}
-              onClick={toggle} aria-label={details + ' de ' + titulo}>
+              onClick={toggle} aria-label={t('projects.detailsAria', { details, title })}>
               {details} <Plus size={18} strokeWidth={2.3}/>
             </button>
             <div id={'notas-' + id} hidden={!expanded}>
               {expanded && (
                 <motion.div className="work-notes" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3, ease }}>
-                  {bastidores && <p>{bastidores}</p>}
+                  {notes && <p>{notes}</p>}
                   {!!credits.length && <div className="folio-credits">
                     {credits.map(i => <Credit key={i} index={i} onMember={onMember}/>)}
                   </div>}
@@ -198,6 +217,7 @@ function selectedFromHash() {
 }
 
 export default function Portfolio({ onMember }: PortfolioProps) {
+  const { t } = useTranslation()
   const [selected, setSelected] = useState(selectedFromHash)
 
   function toggle(id: string) {
@@ -221,12 +241,12 @@ export default function Portfolio({ onMember }: PortfolioProps) {
         <motion.div className="section-header" initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }} transition={{ duration: .55, ease }}>
           <div>
-            <div className="kicker"><Burst/>Portfólio</div>
-            <h2 id="projects-title">Nossos projetos<em>.</em></h2>
+            <div className="kicker"><Burst/>{t('projects.kicker')}</div>
+            <h2 id="projects-title">{t('projects.heading')}<em>.</em></h2>
           </div>
           <p>
-            Explore o código e os bastidores dos jogos, aplicativos e ferramentas que criamos.
-            <a className="story-link" href="#redes">Redes e vitrines <ArrowDownRight size={18} aria-hidden="true"/></a>
+            {t('projects.intro')}
+            <a className="story-link" href="#redes">{t('projects.channelsLink')} <ArrowDownRight size={18} aria-hidden="true"/></a>
           </p>
         </motion.div>
         <div className="gallery folio-grid" data-works={projetos.length}>

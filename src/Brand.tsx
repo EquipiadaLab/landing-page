@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import mark from '../logos/sem-tipografia.svg?raw';
 
 const redMark = 'data:image/svg+xml,' + encodeURIComponent(
@@ -6,8 +7,9 @@ const redMark = 'data:image/svg+xml,' + encodeURIComponent(
 )
 
 export function Brand({ onClick, href = '#inicio' }: { onClick?: () => void; href?: string }) {
+  const { t } = useTranslation()
   return (
-    <a className="brand" href={href} onClick={onClick} aria-label="Equipiada Interactive, início">
+    <a className="brand" href={href} onClick={onClick} aria-label={t('brand.homeAria')}>
       <img width="46" height="46" src={redMark} alt="" />
       <span>EQUIPIADA<small>INTERACTIVE</small></span>
     </a>

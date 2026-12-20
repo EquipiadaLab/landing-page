@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Pause, Play, X, Zap } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { effect, enableAudio, riff, setRockSound, silence, stageSound } from '../audio'
 import StageChange from './StageChange'
 import type { Change } from './solo'
@@ -12,6 +13,7 @@ function currentMode() {
 
 // Keep the look between the portfolio and its album. Audio always needs a gesture.
 export function useShow(paused = false) {
+  const { t } = useTranslation()
   const [rock, setRock] = useState(currentMode)
   const [sound, setSound] = useState(false)
   const [playing, setPlaying] = useState(false)
@@ -48,15 +50,15 @@ export function useShow(paused = false) {
       silence()
       setPlaying(false)
     } else {
-      if (!enableAudio()) return setNotice('O navegador bloqueou o áudio.')
+      if (!enableAudio()) return setNotice(t('rockstar.audioBlocked'))
       effect('start')
     }
     setSound(!sound)
-    if (!paused) setNotice(sound ? 'Som desligado' : 'Som ligado')
+    if (!paused) setNotice(sound ? t('rockstar.soundOff') : t('rockstar.soundOn'))
   }
 
   function jam() {
-    if (!playing && !enableAudio()) return setNotice('O navegador bloqueou o áudio.')
+    if (!playing && !enableAudio()) return setNotice(t('rockstar.audioBlocked'))
     setSound(true)
     setPlaying(!playing)
     setNotice('')
@@ -81,7 +83,7 @@ export function useShow(paused = false) {
     function click(e: MouseEvent) {
       const target = e.target instanceof Element && e.target.closest('a,button,label')
       if (!target || target.closest('[aria-disabled=true],.sound,.show-controls,[aria-haspopup=dialog],.mascot,.hearts')) return
-      if (rock) effect(target.closest('.people-top,.tracklist,.timeline,.tape-chapters,.workshop-views,.handheld') ? 'change' : 'click')
+      if (rock) effect(target.closest('.people-top,.tracklist,.timeline,.tape-chapters,.workshop-views,.handheld,.lang-switch') ? 'change' : 'click')
       else if (target.matches('main a')) effect('click')
     }
     document.addEventListener('click', click, true)
@@ -93,7 +95,8 @@ export function useShow(paused = false) {
 }
 
 export function Sound({ sound, toggle }: { sound: boolean; toggle: () => void }) {
-  const label = sound ? 'Desativar som' : 'Ativar som'
+  const { t } = useTranslation()
+  const label = sound ? t('rockstar.muteAria') : t('rockstar.unmuteAria')
   return (
     <button type="button" className={'sound circle ' + (sound ? 'on' : '')} aria-pressed={sound} aria-label={label} title={label} onClick={toggle}>
       {[5, 12, 18, 9, 14, 5].map((height, i) => <span key={i} style={{ height, animationDelay: `-${i * 0.17}s` }}/>)}
@@ -102,14 +105,16 @@ export function Sound({ sound, toggle }: { sound: boolean; toggle: () => void })
 }
 
 export function ShowControls({ playing, jam, toggle }: ReturnType<typeof useShow>) {
+  const { t } = useTranslation()
   const Action = playing ? Pause : Play
+  const exitLabel = t('rockstar.exitTitle')
   return (
     <div className="show-controls">
-      <button type="button" className="show-exit" onClick={toggle} title="Sair do modo Rockstar" aria-label="Sair do modo Rockstar">
+      <button type="button" className="show-exit" onClick={toggle} title={exitLabel} aria-label={exitLabel}>
         <Zap size={15} fill="currentColor"/>Rockstar<X size={14} strokeWidth={3}/>
       </button>
       <button type="button" className="show-play" onClick={jam} aria-pressed={playing}>
-        <Action size={13} fill="currentColor"/>{playing ? 'Pausar riff' : 'Tocar riff'}
+        <Action size={13} fill="currentColor"/>{playing ? t('rockstar.pauseRiff') : t('rockstar.playRiff')}
       </button>
     </div>
   )

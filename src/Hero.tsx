@@ -1,20 +1,22 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { CollectionButton } from './achievements'
 import Mascot from './art/Mascot'
 import { Brand, Burst, Heart } from './Brand'
+import LanguageSwitch from './i18n/LanguageSwitch'
 import { Sound } from './rockstar/show'
 
 const nav = [
-  ['inicio', 'Início'],
-  ['estudio', 'O estúdio'],
-  ['projetos', 'Projetos'],
-  ['processo', 'Processo'],
-  ['bastidores', 'Bastidores'],
-  ['historia', 'História'],
-  ['equipe', 'Equipe'],
-]
+  ['inicio', 'nav.home'],
+  ['estudio', 'nav.studio'],
+  ['projetos', 'nav.projects'],
+  ['processo', 'nav.process'],
+  ['bastidores', 'nav.backstage'],
+  ['historia', 'nav.history'],
+  ['equipe', 'nav.team'],
+] as const
 
 interface HeaderProps {
   sound: boolean
@@ -23,6 +25,7 @@ interface HeaderProps {
 }
 
 export function Header({ sound, onSound, onLogo }: HeaderProps) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('inicio')
   const [compact, setCompact] = useState(false)
@@ -62,22 +65,23 @@ export function Header({ sound, onSound, onLogo }: HeaderProps) {
     <header className={compact || open ? 'topbar compact' : 'topbar'} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
       <div className="site-header shell">
       <Brand onClick={() => { onLogo(); setOpen(false) }}/>
-      <nav aria-label="Navegação principal" className="desktop-nav">
-        {nav.map(([id, label]) => <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>{label}</a>)}
+      <nav aria-label={t('nav.mainAria')} className="desktop-nav">
+        {nav.map(([id, key]) => <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>{t(key)}</a>)}
       </nav>
       <div className="header-actions">
+        <LanguageSwitch/>
         <CollectionButton compact/>
         <Sound sound={sound} toggle={onSound} />
-        <a className="pill contact-link" aria-current={active === 'contato' ? 'location' : undefined} href="#contato" onClick={() => setOpen(false)}>Vamos conversar <ArrowUpRight size={19} strokeWidth={2.5}/></a>
-        <button className="circle toggle-menu" ref={trigger} onClick={() => setOpen(!open)} aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-expanded={open}>
+        <a className="pill contact-link" aria-current={active === 'contato' ? 'location' : undefined} href="#contato" onClick={() => setOpen(false)}>{t('nav.talkCta')} <ArrowUpRight size={19} strokeWidth={2.5}/></a>
+        <button className="circle toggle-menu" ref={trigger} onClick={() => setOpen(!open)} aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')} aria-expanded={open}>
           {open ? <X/> : <Menu/>}
         </button>
       </div>
       <AnimatePresence>
         {open && (
-          <motion.nav className="mobile-nav" aria-label="Menu móvel" initial={{opacity: 0, y: -16}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -16}} transition={{duration: .2}}>
-            {[...nav, ['contato', 'Contato'], ['redes', 'Redes e vitrines']].map(([id, label]) =>
-              <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}<ArrowUpRight/></a>
+          <motion.nav className="mobile-nav" aria-label={t('nav.mobileAria')} initial={{opacity: 0, y: -16}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -16}} transition={{duration: .2}}>
+            {[...nav, ['contato', 'nav.contact'] as const, ['redes', 'nav.channels'] as const].map(([id, key]) =>
+              <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{t(key)}<ArrowUpRight/></a>
             )}
           </motion.nav>
         )}
@@ -89,11 +93,12 @@ export function Header({ sound, onSound, onLogo }: HeaderProps) {
 }
 
 const ribbon = [
-  ['Experiências interativas', 'processo'],
-  ['Game design', 'equipe-1'], ['Arte digital', 'equipe-3'],
-  ['Tecnologia', 'equipe-2'], ['Cybersegurança', 'projetos'], ['Softwares', 'projetos'],
-]
+  ['marquee.interactive', 'processo'],
+  ['marquee.gameDesign', 'equipe-1'], ['marquee.digitalArt', 'equipe-3'],
+  ['marquee.technology', 'equipe-2'], ['marquee.cybersecurity', 'projetos'], ['marquee.software', 'projetos'],
+] as const
 function Marquee() {
+  const { t } = useTranslation()
   const reduced = useReducedMotion()
   const { scrollY } = useScroll()
   const offset = useTransform(scrollY, [0, 1200], [0, -235])
@@ -101,8 +106,8 @@ function Marquee() {
     <div className="marquee" aria-hidden="true">
       <motion.div style={{ x: reduced ? 0 : offset }}>
         <div className="marquee-runner">
-          {[0, 1, 2].map(n => <div key={n}>{ribbon.map(([item, target]) =>
-            <span key={item}><a href={'#' + target} tabIndex={-1}>{item}</a><Burst/></span>
+          {[0, 1, 2].map(n => <div key={n}>{ribbon.map(([key, target]) =>
+            <span key={key}><a href={'#' + target} tabIndex={-1}>{t(key)}</a><Burst/></span>
           )}</div>)}
         </div>
       </motion.div>
@@ -123,33 +128,40 @@ interface HeroProps {
   onPlay: () => void
 }
 
+function HeroAccent({ children }: { children?: ReactNode }) {
+  return (
+    <em>{children}<svg aria-hidden="true" viewBox="0 0 256 30" preserveAspectRatio="none">
+      <motion.path d="M4 22Q106 -2 250 9Q116 9 27 26Q99 10 212 22" stroke="#9747FF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" initial={{pathLength: 0}} animate={{pathLength: 1}} transition={{delay: .4, duration: .55}}/>
+    </svg></em>
+  )
+}
+
 export function Hero({ lives, onHeart, onPlay, controls }: HeroProps) {
+  const { t } = useTranslation()
   return (
     <section id="inicio" aria-labelledby="hero-title" className="hero">
       <div className="hero-grid shell">
         <div className="hero-content">
           <motion.div className="kicker hero-kicker" {...entry(0)}>
-            <button className="hearts" onClick={onHeart} aria-label={`Vidas extras, ${lives} de 3`}>
+            <button className="hearts" onClick={onHeart} aria-label={t('hero.extraLivesAria', { lives })}>
               {[0, 1, 2].map(i => <Heart empty={i >= lives} key={i}/>)}
             </button>
-            {controls || 'Estúdio independente'}
+            {controls || t('hero.kicker')}
           </motion.div>
           <h1 id="hero-title">
-            <motion.span {...entry(.04)}>Diversão é</motion.span>{' '}
-            <motion.span {...entry(.11)}>Coisa <em>séria.<svg aria-hidden="true" viewBox="0 0 256 30" preserveAspectRatio="none">
-              <motion.path d="M4 22Q106 -2 250 9Q116 9 27 26Q99 10 212 22" stroke="#9747FF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" initial={{pathLength: 0}} animate={{pathLength: 1}} transition={{delay: .4, duration: .55}}/>
-            </svg></em></motion.span>
+            <motion.span {...entry(.04)}>{t('hero.titleLine1')}</motion.span>{' '}
+            <motion.span {...entry(.11)}><Trans i18nKey="hero.titleLine2" components={{ accent: <HeroAccent/> }}/></motion.span>
           </h1>
-          <motion.p {...entry(.18)}>Somos a <strong>Equipiada</strong>. Criamos experiências interativas que misturam arte e código.</motion.p>
+          <motion.p {...entry(.18)}><Trans i18nKey="hero.subtitle" components={{ brand: <strong/> }}/></motion.p>
           <motion.div className="hero-actions" {...entry(.23)}>
             <a href="#projetos" className="pill primary">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M7 5h10q3 0 4 4l2 8c.5 3-2.5 4.1-4.5 2l-3.2-3.5H8.7L5.5 19c-2 2.1-5 1-4.5-2l2-8q1-4 4-4Z" fill="currentColor"/>
                 <path d="M5.6 10.4h4.5m-2.25-2.25v4.5M15 11.4h.1m2.4-2h.1" stroke="var(--color-primary)" strokeWidth="2" strokeLinecap="round"/>
               </svg>
-              Ver projetos
+              {t('hero.ctaProjects')}
             </a>
-            <a href="#historia" className="story-link">Nossa história <ArrowDown size={18} strokeWidth={2.4}/></a>
+            <a href="#historia" className="story-link">{t('hero.ctaStory')} <ArrowDown size={18} strokeWidth={2.4}/></a>
           </motion.div>
         </div>
         <Mascot onPlay={onPlay} rock={Boolean(controls)}/>

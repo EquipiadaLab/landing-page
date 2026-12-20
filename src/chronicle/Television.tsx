@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import Scenes from './Scenes'
-import { memories } from './chapters'
+import type { Chapter } from './chapters'
 
 const ink = '#100f14'
 const red = '#9747FF'
@@ -55,7 +56,11 @@ function Antenna() {
 }
 
 // The VCR is separate from the screen so its label and counter stay sharp.
-function Deck({ channel, back }: { channel: number; back: boolean }) {
+function Deck({ channel, tape, back }: { channel: number; tape: string; back: boolean }) {
+  const { t } = useTranslation()
+  const label = back
+    ? t('chronicle.tvTapeZero')
+    : t('chronicle.tvTapeLabel', { number: channel + 1, tape: tape.toUpperCase() })
   return (
     <g stroke={ink} strokeLinejoin="round">
       <path fill={ink} d="M130 514H181V535H130ZM497 514H550V535H497Z"/>
@@ -67,8 +72,8 @@ function Deck({ channel, back }: { channel: number; back: boolean }) {
       <rect x="111" y="465" width="257" height="45" fill="#1e1f21" rx="5" strokeWidth="3"/>
       <g transform="rotate(-1 235 485)" stroke="none">
         <path d="M122 470H355L351 475L356 480L353 486L357 496L352 503H120L124 497L119 490L123 485L120 479Z" fill="#f6edd2"/>
-        <text x="238" y="494" textAnchor="middle" fontFamily="Permanent Marker" fontSize={channel ? 17.5 : 22} fill={ink}>
-          {back ? 'FITA 00' : 'FITA 0' + (channel + 1) + '  /  ' + memories[channel].tape.toUpperCase()}
+        <text x="238" y="494" textAnchor="middle" fontFamily="Permanent Marker" fontSize={label.length > 18 ? 17.5 : 22} fill={ink}>
+          {label}
         </text>
       </g>
       <rect x="387" y="465" width="80" height="43" fill={ink} rx="4" strokeWidth="3"/>
@@ -122,7 +127,7 @@ function Cabinet({ channel }: { channel: number }) {
 }
 
 // Rewind just a little too far. The extra frame is only visible on this tape.
-function LostFrame() {
+function LostFrame({ label }: { label: string }) {
   return (
     <g>
       <rect width="160" height="120" fill="#30203a"/>
@@ -139,23 +144,25 @@ function LostFrame() {
           <path fill="#fff5db" d="M108 44H117V47H120V54H116V57H107V54H104V48H108Z"/>
         </g>
       </g>
-      <text x="14" y="23" fill="#fff5db" fontFamily="monospace" fontWeight="bold" fontSize="8">◀◀ 66 MILHÕES DE ANOS</text>
+      <text x="14" y="23" fill="#fff5db" fontFamily="monospace" fontWeight="bold" fontSize="8">{label}</text>
     </g>
   )
 }
 
 interface Props {
   chapter: number
+  item: Chapter
   rewinding: boolean
   next: () => void
   previous: () => void
 }
 
-export default function Television({ chapter, rewinding, next, previous }: Props) {
+export default function Television({ chapter, item, rewinding, next, previous }: Props) {
+  const { t } = useTranslation()
   const [sleeping, setSleeping] = useState(false)
   useEffect(() => setSleeping(false), [chapter, rewinding])
   const touch = useRef<{x: number; y: number} | null>(null)
-  const caption = sleeping ? 'A marca da Equipiada quica pela tela.' : rewinding ? 'A fita voltou 66 milhões de anos. Um dinossauro observa um meteoro.' : memories[chapter].scene
+  const caption = sleeping ? t('chronicle.tvSleepingAria') : rewinding ? t('chronicle.tvRewindingAria') : item.scene
   return (
     <div className="television" onPointerDown={event => {
       if (event.isPrimary && event.button === 0 && !(event.target as Element).closest('button')) {
@@ -188,7 +195,7 @@ export default function Television({ chapter, rewinding, next, previous }: Props
             </radialGradient>
           </defs>
           <Antenna/>
-          <Deck channel={chapter} back={rewinding}/>
+          <Deck channel={chapter} tape={item.tape} back={rewinding}/>
           <Cabinet channel={chapter}/>
           <g clipPath="url(#tube-glass)">
             <svg x="91" y="124" width="358" height="273" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice">
@@ -198,7 +205,7 @@ export default function Television({ chapter, rewinding, next, previous }: Props
                   <text x="3" y="12" fontFamily="Lilita One" fontSize="11">EQUIPIADA</text>
                   <ellipse cx="30" cy="16" rx="24" ry="2"/>
                 </g></g>
-              </g> : rewinding ? <LostFrame/> : <Scenes name={memories[chapter].channel}/>}
+              </g> : rewinding ? <LostFrame label={t('chronicle.tvLostFrame')}/> : <Scenes name={item.channel}/>}
             </svg>
             <rect x="90" y="122" width="360" height="276" fill="url(#tube-edge)"/>
             <rect x="90" y="122" width="360" height="276" fill="url(#tube-lines)"/>
@@ -207,8 +214,8 @@ export default function Television({ chapter, rewinding, next, previous }: Props
             <rect key={chapter + '-' + rewinding + '-' + sleeping} className="tube-track" x="90" y="115" width="360" height="24" fill={ivory}/>
           </g>
         </svg>
-        <button className="tube-dial" type="button" aria-label="Mudar de canal" title="Mudar de canal" onClick={next}/>
-        <button className="tube-power" type="button" aria-label={sleeping ? 'Ligar TV' : 'Desligar TV'} title={sleeping ? 'Ligar TV' : 'Desligar TV'} onClick={() => setSleeping(!sleeping)}/>
+        <button className="tube-dial" type="button" aria-label={t('chronicle.tvChangeChannel')} title={t('chronicle.tvChangeChannel')} onClick={next}/>
+        <button className="tube-power" type="button" aria-label={sleeping ? t('chronicle.tvPowerOn') : t('chronicle.tvPowerOff')} title={sleeping ? t('chronicle.tvPowerOn') : t('chronicle.tvPowerOff')} onClick={() => setSleeping(!sleeping)}/>
       </div>
     </div>
   )

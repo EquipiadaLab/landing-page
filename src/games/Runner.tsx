@@ -1,5 +1,6 @@
 import { ArrowUp, Pause, Play, RotateCcw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import mark from '../../logos/sem-tipografia.svg'
 import { unlock } from '../achievements'
 import { effect } from '../audio'
@@ -7,12 +8,6 @@ import { readNumber, saveNumber } from '../storage'
 import { DURATION, FLOOR, PLAYER_X, advance, jump, newRun, score, type Run } from './physics'
 
 type State = 'ready' | 'running' | 'paused' | 'lost' | 'win'
-const messages = {
-  ready: 'Fase secreta desbloqueada',
-  paused: 'Em pausa',
-  lost: 'Prazo vencido.',
-  win: 'Entregue às 23h59.',
-}
 
 function Skyline({ distance }: { distance: number }) {
   return (
@@ -64,6 +59,7 @@ function Stage({ run }: { run: Run }) {
 }
 
 export default function Runner({ sound }: { sound: boolean }) {
+  const { t } = useTranslation()
   const run = useRef(newRun())
   const [frame, render] = useState(run.current)
   const [state, setState] = useState<State>('ready')
@@ -133,27 +129,27 @@ export default function Runner({ sound }: { sound: boolean }) {
 
   return (
     <div className="runner">
-      <p>Desvie dos prazos por 30 segundos. Pegue as estrelas para ganhar 25 pontos extras.</p>
-      <div className="game-hud"><span>{Math.ceil(DURATION - frame.elapsed)}s</span><span>{score(frame)} pts</span><span>Recorde {best}</span></div>
-      <button className="stage play-action" aria-label={active ? 'Pular' : 'Iniciar ou continuar partida'} onClick={play}>
+      <p>{t('games.runner.intro')}</p>
+      <div className="game-hud"><span>{Math.ceil(DURATION - frame.elapsed)}s</span><span>{t('games.runner.pointsShort', { points: score(frame) })}</span><span>{t('games.runner.best', { best })}</span></div>
+      <button className="stage play-action" aria-label={active ? t('games.runner.stageJumpAria') : t('games.runner.stageStartAria')} onClick={play}>
         <Stage run={frame}/>
         {state !== 'running' && <span className="game-overlay" role="status">
           {state === 'win' && <span className="finish-flags" aria-hidden="true"/>}
-          <b>{messages[state]}</b>
-          {finished && <span>{score(frame)} pontos • {frame.stars} {frame.stars === 1 ? 'estrela' : 'estrelas'}</span>}
+          <b>{t(`games.runner.${state}`)}</b>
+          {finished && <span>{t('games.runner.scoreSummary', { points: score(frame), stars: t('games.runner.stars', { count: frame.stars }) })}</span>}
         </span>}
       </button>
       <div className="game-controls">
         <button className="pill primary play-action" onClick={play} autoFocus>
           {active ? <ArrowUp size={18}/> : finished ? <RotateCcw size={18}/> : <Play size={18}/>}
-          {active ? 'Pular' : finished ? 'Jogar de novo' : state === 'paused' ? 'Continuar' : 'Jogar'}
+          {active ? t('games.runner.jump') : finished ? t('games.runner.playAgain') : state === 'paused' ? t('games.runner.resume') : t('games.runner.play')}
         </button>
-        {active && <button className="circle" onClick={() => setState('paused')} aria-label="Pausar"><Pause size={17}/></button>}
+        {active && <button className="circle" onClick={() => setState('paused')} aria-label={t('games.runner.pauseAria')}><Pause size={17}/></button>}
       </div>
       <p className="game-caption">
         {state === 'lost'
-          ? (frame.elapsed < 5 ? 'Pressione espaço um pouco antes de chegar ao calendário.' : 'Nova previsão de entrega em negociação.')
-          : 'Toque na pista, pressione espaço ou use ↑ para saltar. Repita no ar para o salto duplo. Use P para pausar.'}
+          ? (frame.elapsed < 5 ? t('games.runner.earlyLossTip') : t('games.runner.lateLossTip'))
+          : t('games.runner.controlsTip')}
       </p>
     </div>
   )

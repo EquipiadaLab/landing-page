@@ -1,5 +1,6 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowUp, ArrowUpRight, ChevronDown, Copy, Plus, ArrowDownRight, Mail,
   Github, Instagram, Linkedin, Youtube, Clock3, PanelsTopLeft, Globe,
@@ -11,6 +12,8 @@ import { chapters, email, contactIdeas, redesEVitrines } from './content'
 import { Brand, Burst } from './Brand'
 import HandheldView from './art/HandheldView'
 import ModelStage from './art/ModelStage'
+import { en } from './i18n/locales/en'
+import { pt } from './i18n/locales/pt'
 import './sections.css'
 
 const fadeUp = (delay = 0) => ({
@@ -25,6 +28,7 @@ function Label({ children }: { children: ReactNode }) {
 }
 
 export function Studio({ onCircuit }: { onCircuit: () => void }) {
+  const { t } = useTranslation()
   const [phase, setPhase] = useState(0)
   const [expanded, setExpanded] = useState(true)
   function reveal(index: number) {
@@ -35,30 +39,30 @@ export function Studio({ onCircuit }: { onCircuit: () => void }) {
     <section className="studio section" id="estudio" aria-labelledby="journey-title">
       <div className="shell studio-grid">
         <motion.div className="studio-copy" {...fadeUp()}>
-          <Label>O estúdio</Label>
-          <h2 id="journey-title">O que criamos<em>.</em></h2>
+          <Label>{t('studio.kicker')}</Label>
+          <h2 id="journey-title">{t('studio.heading')}<em>.</em></h2>
           <div className="chapters">
             {chapters.map(({ title, text }, i) => (
               <div key={i} className="chapter">
                 <h3>
                   <button aria-expanded={expanded && i === phase} aria-controls={'chapter-' + i} onClick={() => reveal(i)}>
-                    <span>0{i + 1}</span>{title}<Plus aria-hidden="true" size={22}/>
+                    <span>0{i + 1}</span>{t(`studio.chapters.${i}.title`, { defaultValue: title })}<Plus aria-hidden="true" size={22}/>
                   </button>
                 </h3>
                 <motion.div id={'chapter-' + i} aria-hidden={!expanded || phase !== i} initial={false}
                   animate={{ height: expanded && phase === i ? 'auto' : 0, opacity: expanded && phase === i ? 1 : 0 }}
                   transition={{ duration: .36, ease: [.22, .8, .3, 1] }}>
-                  <p>{text}</p>
+                  <p>{t(`studio.chapters.${i}.text`, { defaultValue: text })}</p>
                 </motion.div>
               </div>
             ))}
           </div>
-          <a className="story-link" href="#projetos">Conhecer os projetos <ArrowDownRight size={19}/></a>
+          <a className="story-link" href="#projetos">{t('studio.cta')} <ArrowDownRight size={19}/></a>
         </motion.div>
         <div className="studio-stage">
           <HandheldView phase={phase} next={() => reveal((phase + 1) % chapters.length)}/>
           <Cameo act="player" index={phase}/>
-          <button type="button" className="studio-bolt" aria-label="Examinar o raio do portátil" aria-haspopup="dialog" onClick={onCircuit}>
+          <button type="button" className="studio-bolt" aria-label={t('studio.boltAria')} aria-haspopup="dialog" onClick={onCircuit}>
             <svg viewBox="0 0 90 80" aria-hidden="true">
               <path fill="currentColor" d="M46 2H79L51 31H76L14 78L34 45H9Z"/>
             </svg>
@@ -70,6 +74,7 @@ export function Studio({ onCircuit }: { onCircuit: () => void }) {
 }
 
 function ContactGuide({ prepare, custom }: { prepare: (index: number) => void; custom: boolean }) {
+  const { t } = useTranslation()
   const [active, select] = useState(0)
   const [expanded, expand] = useState(true)
   const open = expanded ? active : -1
@@ -77,25 +82,25 @@ function ContactGuide({ prepare, custom }: { prepare: (index: number) => void; c
     <section className="section guide" id="guia" data-scene-step={open} aria-labelledby="guide-title">
       <div className="shell guide-layout">
         <div className="guide-title">
-          <Label>Guia de contato</Label>
-          <h2 id="guide-title">O que enviar<em>?</em></h2>
+          <Label>{t('contact.guideKicker')}</Label>
+          <h2 id="guide-title">{t('contact.guideHeading')}<em>?</em></h2>
         </div>
-        <ModelStage scene="letter" index={active} label="Carta com o mascote da Equipiada"/>
+        <ModelStage scene="letter" index={active} label={t('contact.modelLabel')}/>
         <div className="guide-steps">
           {contactIdeas.map(({ title, text }, i) => (
-            <div key={title} className="chapter">
+            <div key={i} className="chapter">
               <h3>
                 <button aria-expanded={i === open} aria-controls={'guide-' + i}
                   onClick={() => { expand(open !== i); select(i) }}>
-                  <span>0{i + 1}</span>{title}<ChevronDown size={20} aria-hidden="true"/>
+                  <span>0{i + 1}</span>{t(`contact.ideas.${i}.title`, { defaultValue: title })}<ChevronDown size={20} aria-hidden="true"/>
                 </button>
               </h3>
               <motion.div id={'guide-' + i} inert={i !== open} aria-hidden={i !== open} initial={false}
                 animate={{ height: i === open ? 'auto' : 0, opacity: i === open ? 1 : 0 }}
                 transition={{ duration: .32, ease: [.22, .8, .3, 1] }}>
-                <p>{text}</p>
+                <p>{t(`contact.ideas.${i}.text`, { defaultValue: text })}</p>
                 <a href="#draft" className="story-link" onClick={() => prepare(i)}>
-                  {custom ? 'Voltar ao meu rascunho' : 'Usar roteiro na mensagem'} <ArrowDownRight size={18}/>
+                  {custom ? t('contact.backToDraft') : t('contact.useTemplate')} <ArrowDownRight size={18}/>
                 </a>
               </motion.div>
             </div>
@@ -108,29 +113,38 @@ function ContactGuide({ prepare, custom }: { prepare: (index: number) => void; c
 
 type Draft = { subject: number; body: string }
 
+function findTemplateIndex(body: string) {
+  return contactIdeas.findIndex((idea, i) =>
+    body === idea.draft || body === pt.contact.ideas[i]?.draft || body === en.contact.ideas[i]?.draft,
+  )
+}
+
 function Letter({ draft, change, onPostage }: { draft: Draft; change: (value: Draft) => void; onPostage: () => void }) {
+  const { t } = useTranslation()
   const { subject, body } = draft
   const [writing, setWriting] = useState(false)
-  const { subject: title, prompt } = contactIdeas[subject]
+  const fallback = contactIdeas[subject]
+  const title = t(`contact.ideas.${subject}.subject`, { defaultValue: fallback.subject })
+  const prompt = t(`contact.ideas.${subject}.prompt`, { defaultValue: fallback.prompt })
   const href = 'mailto:' + email + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body)
   return (
     <motion.div className="letter" initial={{ rotate: 4, y: 15 }} whileInView={{ rotate: 0, y: 0 }} viewport={{ once: true }} transition={{ duration: .58 }}>
       <Postage writing={writing} subject={subject} onClick={onPostage}/>
       <fieldset>
-        <legend>Assunto</legend>
+        <legend>{t('contact.subjectLegend')}</legend>
         {contactIdeas.map(({ label }, i) => (
-          <label key={label}>
+          <label key={i}>
             <input type="radio" name="assunto" checked={i === subject} onChange={() => change({ subject: i, body })}/>
-            <span>{label}</span>
+            <span>{t(`contact.ideas.${i}.label`, { defaultValue: label })}</span>
           </label>
         ))}
       </fieldset>
-      <label htmlFor="draft">Sua mensagem</label>
+      <label htmlFor="draft">{t('contact.messageLabel')}</label>
       <textarea id="draft" rows={3} value={body} maxLength={500} placeholder={prompt} onChange={e => change({ subject, body: e.target.value })}
         onFocus={() => setWriting(true)} onBlur={() => setWriting(false)}/>
       <div className="letter-actions">
-        <a className="pill" href={href}><Mail size={18}/>Abrir no e-mail</a>
-        <small>Você revisa e envia no seu aplicativo de e-mail.</small>
+        <a className="pill" href={href}><Mail size={18}/>{t('contact.openInEmail')}</a>
+        <small>{t('contact.emailDisclaimer')}</small>
       </div>
     </motion.div>
   )
@@ -154,21 +168,24 @@ const channelIcons: Record<string, ReactNode> = {
 }
 
 function Channels() {
+  const { t } = useTranslation()
   return (
     <nav id="redes" className="shell channels" aria-labelledby="channels-title">
-      <h2 id="channels-title">Redes e vitrines<em>.</em></h2>
+      <h2 id="channels-title">{t('contact.channelsHeading')}<em>.</em></h2>
       <div className="channel-list">
         {redesEVitrines.filter(channel => channel.url).map(({ nome, descricao, url }, index) => {
           const pending = url === '#'
           const internal = url.startsWith('#')
           const Indicator = pending ? Clock3 : internal ? ArrowUp : ArrowUpRight
+          const displayName = t(`contact.channels.${nome}.name`, { defaultValue: nome })
+          const displayDesc = t(`contact.channels.${nome}.description`, { defaultValue: descricao })
           return (
             <motion.a key={nome} href={pending ? undefined : url} {...fadeUp(index * .05)}
               aria-disabled={pending || undefined} role={pending ? 'link' : undefined}
-              title={pending ? 'Link em breve' : undefined}
+              title={pending ? t('contact.pendingTitle') : undefined}
               target={internal ? undefined : '_blank'} rel={internal ? undefined : 'noreferrer'}>
               <span className="channel-icon" aria-hidden="true">{channelIcons[nome] ?? <Globe/>}</span>
-              <span>{nome}<small>{descricao}</small></span>
+              <span>{displayName}<small>{displayDesc}</small></span>
               <Indicator size={pending ? 18 : 22} aria-hidden="true"/>
             </motion.a>
           )
@@ -179,24 +196,34 @@ function Channels() {
 }
 
 export function Footer({ playing, notify, onPostage }: { playing: boolean; notify: (msg: string) => void; onPostage: () => void }) {
+  const { t, i18n } = useTranslation()
   const [draft, change] = useState<Draft>({ subject: 0, body: '' })
-  const custom = !!draft.body.trim() && !contactIdeas.some(idea => idea.draft === draft.body)
+  const templateIndex = findTemplateIndex(draft.body)
+  const custom = !!draft.body.trim() && templateIndex === -1
+
+  useEffect(() => {
+    if (templateIndex === -1) return
+    const localized = t(`contact.ideas.${templateIndex}.draft`, { defaultValue: contactIdeas[templateIndex].draft })
+    if (localized !== draft.body) change(current => ({ ...current, body: localized }))
+  }, [i18n.resolvedLanguage, templateIndex, draft.body, t])
 
   function prepare(index: number) {
-    if (!custom) change({ subject: index, body: contactIdeas[index].draft })
+    if (!custom) {
+      change({ subject: index, body: t(`contact.ideas.${index}.draft`, { defaultValue: contactIdeas[index].draft }) })
+    }
   }
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(email)
-      notify('E-mail copiado!')
+      notify(t('contact.copiedToast'))
     } catch {
       const range = document.createRange()
       range.selectNodeContents(document.getElementById('address')!)
       const selection = window.getSelection()
       selection?.removeAllRanges()
       selection?.addRange(range)
-      notify('Endereço selecionado. Use a opção de copiar do navegador.')
+      notify(t('contact.copyFallbackToast'))
     }
   }
 
@@ -206,13 +233,13 @@ export function Footer({ playing, notify, onPostage }: { playing: boolean; notif
       <div className="contact" id="contato" data-scene-step={draft.subject}>
         <div className="shell contact-content">
           <motion.div {...fadeUp()}>
-            <Label>Contato</Label>
-            <h2 id="contact-title">Vamos<br/>conversar?</h2>
+            <Label>{t('contact.kicker')}</Label>
+            <h2 id="contact-title">{t('contact.headingLine1')}<br/>{t('contact.headingLine2')}</h2>
             <div className="address">
               <a href={'mailto:' + email}><span id="address">{email}</span><ArrowUpRight/></a>
-              <button onClick={copy} aria-label="Copiar e-mail" title="Copiar e-mail" className="circle"><Copy size={19}/></button>
+              <button onClick={copy} aria-label={t('contact.copyEmailAria')} title={t('contact.copyEmailAria')} className="circle"><Copy size={19}/></button>
             </div>
-            <a className="guide-link" href="#guia">Ajuda para escrever <ArrowUp size={14}/></a>
+            <a className="guide-link" href="#guia">{t('contact.helpWriting')} <ArrowUp size={14}/></a>
           </motion.div>
           <Letter draft={draft} change={change} onPostage={onPostage}/>
         </div>
@@ -222,7 +249,7 @@ export function Footer({ playing, notify, onPostage }: { playing: boolean; notif
         <Brand/>
         <small>© {new Date().getFullYear()} Equipiada Interactive</small>
         <Achievements playing={playing}/>
-        <a href="#inicio" className="circle" aria-label="Voltar ao topo"><ArrowUp size={20}/></a>
+        <a href="#inicio" className="circle" aria-label={t('contact.backToTopAria')}><ArrowUp size={20}/></a>
       </div>
     </footer>
   )

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import type { Activity } from '../content'
 import { Sound } from '../rockstar/show'
 import Runner from './Runner.tsx'
@@ -10,10 +11,10 @@ import Airmail from './Airmail'
 import './games.css'
 
 const activities = {
-  arcade: { title: 'Fuga do prazo', Game: Runner },
-  memory: { title: 'Memória RAM', Game: Memory },
-  circuit: { title: 'Curto-circuito', Game: Circuit },
-  airmail: { title: 'Correio aéreo', Game: Airmail },
+  arcade: Runner,
+  memory: Memory,
+  circuit: Circuit,
+  airmail: Airmail,
 }
 
 interface GameProps {
@@ -24,8 +25,10 @@ interface GameProps {
 }
 
 export default function GameDialog({ game, sound, onSound, close }: GameProps) {
+  const { t } = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
-  const { title, Game } = activities[game]
+  const Game = activities[game]
+  const title = t(`games.titles.${game}`)
 
   useLayoutEffect(() => {
     const el = dialog.current!
@@ -42,7 +45,7 @@ export default function GameDialog({ game, sound, onSound, close }: GameProps) {
         <div className="console-top">
           <h2 id="activity-title">{title}<em>.</em></h2>
           <Sound sound={sound} toggle={onSound}/>
-          <button className="circle" aria-label="Fechar" onClick={close}><X size={20}/></button>
+          <button className="circle" aria-label={t('games.closeAria')} onClick={close}><X size={20}/></button>
         </div>
         <Game sound={sound}/>
       </motion.div>

@@ -6,6 +6,7 @@ import {
     Gamepad2, Github, Instagram, Linkedin, PanelsTopLeft, PenTool, Server, ShieldCheck, UserRound,
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Heart } from './Brand'
 import { unlock, useUnlocked } from './achievements'
 import { Photographer } from './art/Companion'
@@ -30,11 +31,12 @@ export function goToMember(index: number) {
 }
 
 function MemberSocials({ member }: { member: typeof team[number] }) {
+  const { t } = useTranslation()
   const visible = networks.filter(({ key }) => member.socials[key].trim())
   if (!visible.length) return null
 
   return (
-    <nav className="profile-socials" aria-label={`Redes de ${member.name}`}>
+    <nav className="profile-socials" aria-label={t('team.socialsAria', { name: member.name })}>
       {visible.map(({ key, label, Icon }) => {
         const url = member.socials[key].trim()
         const pending = url === '#'
@@ -42,8 +44,12 @@ function MemberSocials({ member }: { member: typeof team[number] }) {
         return (
           <a key={key} href={pending ? undefined : url}
             role={pending ? 'link' : undefined} aria-disabled={pending || undefined}
-            title={pending ? 'Link em breve' : undefined}
-            aria-label={`${label} de ${member.name} (${pending ? 'em breve' : 'abre em outra aba'})`}
+            title={pending ? t('team.pendingTitle') : undefined}
+            aria-label={t('team.socialLinkAria', {
+              network: label,
+              name: member.name,
+              status: pending ? t('team.statusPending') : t('team.statusNewTab'),
+            })}
             target={pending ? undefined : '_blank'} rel={pending ? undefined : 'noopener noreferrer'}>
             <Icon size={18} aria-hidden="true"/>{label}<Indicator size={pending ? 13 : 16} aria-hidden="true"/>
           </a>
@@ -75,6 +81,7 @@ function GroupPhoto() {
 function Print({ index, group, step, onMemory }: {
   index: number; group: boolean; step: (delta: number) => void; onMemory: () => void
 }) {
+  const { t } = useTranslation()
   const reduce = useReducedMotion()
   const rotX = useSpring(0, spring)
   const rotY = useSpring(0, spring)
@@ -90,8 +97,8 @@ function Print({ index, group, step, onMemory }: {
   function reset() { rotX.set(0); rotY.set(0) }
   return (
     <div className="prints" role="group" aria-label={group
-      ? 'Pôster da Equipiada com ' + team.map(person => person.name).join(', ')
-      : 'Retrato de ' + team[index].name}
+      ? t('team.posterAria', { names: team.map(person => person.name).join(', ') })
+      : t('team.portraitAria', { name: team[index].name })}
       onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset}>
       <div className="print-shadow" style={{ rotate: index % 2 ? '-5deg' : '5deg' }}/>
       <AnimatePresence initial={false}>
@@ -109,8 +116,8 @@ function Print({ index, group, step, onMemory }: {
             }}>
             <div className="print-image">{group ? <GroupPhoto/> : <Picture index={index}/>}</div>
             <div className="print-footer">
-              <span>{group ? 'Foto de turma' : team[index].name}</span>
-              <button type="button" className="photo-barcode" aria-label="Examinar código de barras da foto"
+              <span>{group ? t('team.classPhoto') : team[index].name}</span>
+              <button type="button" className="photo-barcode" aria-label={t('team.barcodeAria')}
                 aria-haspopup="dialog" onPointerDown={e => e.stopPropagation()} onClick={onMemory}>
                 <svg viewBox="0 0 94 24" aria-hidden="true">
                   {Array.from({length: 30}, (_, i) => <rect key={i} x={3*i} y="0" height="24" width={1+(i % 3 === 0 || i % 7 === 1 ? 1 : 0)}/>)}
@@ -123,7 +130,7 @@ function Print({ index, group, step, onMemory }: {
                 <path id={tag+index} fill="none" d="M60 60m-40 0a40 40 0 1 1 80 0a40 40 0 1 1 -80 0"/>
                 <text fill="#101010" fontFamily="Montserrat" fontSize="12" fontWeight="820">
                   <textPath href={'#'+tag+index} textLength="250" lengthAdjust="spacing">
-                    {teamGroups[team[index].group].name.toUpperCase()} ✷
+                    {t(`team.groups.${team[index].group}.name`, { defaultValue: teamGroups[team[index].group].name }).toUpperCase()} ✷
                   </textPath>
                 </text>
                 <circle cx="60" cy="60" r="33" fill="#101010"/>
@@ -139,12 +146,14 @@ function Print({ index, group, step, onMemory }: {
 }
 
 function PeopleNav({ active, change }: { active: number; change: (index: number) => void }) {
+  const { t } = useTranslation()
   const { group, position, step } = memberPosition(active)
   const { members } = group
   const tabs = useRef<HTMLDivElement>(null)
   const last = useRef<Partial<Record<TeamGroup, number>>>({})
   const progress = position / Math.max(1, members.length - 1)
   const transition = { duration: useReducedMotion() ? 0 : .34, ease: [.2, .75, .25, 1] as const }
+  const groupName = t(`team.groups.${group.id}.name`, { defaultValue: group.name })
   useEffect(() => {
     last.current[group.id] = active
   }, [active, group])
@@ -162,38 +171,42 @@ function PeopleNav({ active, change }: { active: number; change: (index: number)
 
   return (
     <div className="people-top">
-      <div className="people-groups" role="group" aria-label="Grupos da Equipiada">
+      <div className="people-groups" role="group" aria-label={t('team.groupsAria')}>
         {rosters.map(row => (
           <button type="button" key={row.id} aria-pressed={group.id === row.id} aria-controls="profile"
             onClick={() => change(last.current[row.id] ?? row.members[0])}>
-            <span>{row.name}</span>
-            <small>{row.members.length} {row.description}</small>
+            <span>{t(`team.groups.${row.id}.name`, { defaultValue: row.name })}</span>
+            <small>{row.members.length} {t(`team.groups.${row.id}.description`, { defaultValue: row.description })}</small>
             {group.id === row.id && <motion.i layoutId="active-roster" transition={transition}/>}
           </button>
         ))}
       </div>
       <div className="people-controls">
-        <button type="button" className="circle" aria-label="Integrante anterior" onClick={() => change(step(-1))}><ArrowLeft size={20}/></button>
-        <div role="tablist" className="people-track" aria-label={'Perfis da ' + group.name} ref={tabs} onKeyDown={keys}>
+        <button type="button" className="circle" aria-label={t('team.prevMemberAria')} onClick={() => change(step(-1))}><ArrowLeft size={20}/></button>
+        <div role="tablist" className="people-track" aria-label={t('team.trackAria', { group: groupName })} ref={tabs} onKeyDown={keys}>
           <div className="people-line" key={group.id} style={{ insetInline: 50 / members.length + '%' }} aria-hidden="true">
             <motion.div initial={false} animate={{ scaleX: progress }} transition={transition}/>
             <motion.span initial={false} animate={{ left: progress * 100 + '%' }} transition={transition}><Heart/></motion.span>
           </div>
-          {members.map((i, n) => (
-            <button type="button" key={i} role="tab" id={'person-tab-'+i} aria-selected={i === active}
-              tabIndex={i === active ? 0 : -1} aria-controls="profile" onClick={() => change(i)}
-              aria-label={team[i].name + ', ' + team[i].role} className={n < position ? 'played' : undefined}>
-              <span aria-hidden="true">{team[i].name}</span>
-            </button>
-          ))}
+          {members.map((i, n) => {
+            const role = t(`team.members.${i}.role`, { defaultValue: team[i].role })
+            return (
+              <button type="button" key={i} role="tab" id={'person-tab-'+i} aria-selected={i === active}
+                tabIndex={i === active ? 0 : -1} aria-controls="profile" onClick={() => change(i)}
+                aria-label={team[i].name + ', ' + role} className={n < position ? 'played' : undefined}>
+                <span aria-hidden="true">{team[i].name}</span>
+              </button>
+            )
+          })}
         </div>
-        <button type="button" className="circle" aria-label="Próximo integrante" onClick={() => change(step(1))}><ArrowRight size={20}/></button>
+        <button type="button" className="circle" aria-label={t('team.nextMemberAria')} onClick={() => change(step(1))}><ArrowRight size={20}/></button>
       </div>
     </div>
   )
 }
 
 export default function Team({ onMemory }: { onMemory: () => void }) {
+  const { t } = useTranslation()
   const [active, select] = useState(() => Math.max(0, profileIndex()))
   const frame = useRef<HTMLDivElement>(null)
   const inView = useInView(frame, { amount: .2, margin: '-70px 0px 0px 0px' })
@@ -201,6 +214,12 @@ export default function Team({ onMemory }: { onMemory: () => void }) {
   const collected = useUnlocked('squad')
   const [photo, setPhoto] = useState<'portrait' | 'developing' | 'group'>('portrait')
   const member = team[active]
+  const memberRole = t(`team.members.${active}.role`, { defaultValue: member.role })
+  const memberBio = t(`team.members.${active}.bio`, { defaultValue: member.bio })
+  const memberSkills = member.skills.map((skill, i) => t(`team.members.${active}.skills.${i}`, { defaultValue: skill }))
+  const memberContribution = member.contribution
+    ? t(`team.members.${active}.contribution`, { defaultValue: member.contribution })
+    : undefined
   const { step } = memberPosition(active)
   const credits = projetos.filter(item => item.equipe?.includes(active))
 
@@ -238,7 +257,7 @@ export default function Team({ onMemory }: { onMemory: () => void }) {
   }
 
   return (
-    <section className="section people" id="equipe" aria-label="A equipe">
+    <section className="section people" id="equipe" aria-label={t('team.sectionAria')}>
       {anchors.map(id => <span key={id} id={id} className="profile-anchor" aria-hidden="true"/>)}
       <div className="shell">
         <PeopleNav active={active} change={change}/>
@@ -248,8 +267,8 @@ export default function Team({ onMemory }: { onMemory: () => void }) {
             {collected && (
               <button type="button" className="group-toggle" onClick={() => setPhoto(photo === 'group' ? 'portrait' : 'group')}>
                 {photo === 'group'
-                  ? <><UserRound size={17} aria-hidden="true"/>Voltar ao retrato</>
-                  : <><Camera size={17} aria-hidden="true"/>Foto da turma</>}
+                  ? <><UserRound size={17} aria-hidden="true"/>{t('team.backToPortrait')}</>
+                  : <><Camera size={17} aria-hidden="true"/>{t('team.groupPhoto')}</>}
               </button>
             )}
           </div>
@@ -258,19 +277,19 @@ export default function Team({ onMemory }: { onMemory: () => void }) {
               initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: .4 }} viewport={{ once: true }}
             >
-              <div className="discipline">{member.role}</div>
+              <div className="discipline">{memberRole}</div>
               <h2 className={member.name.length > 14 ? 'long-name' : undefined}>{member.name}<em>.</em></h2>
               <MemberSocials member={member}/>
-              <p>{member.bio}</p>
-              <ul>{member.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
+              <p>{memberBio}</p>
+              <ul>{memberSkills.map((skill, i) => <li key={i}>{skill}</li>)}</ul>
               {credits.length ? <div className="contribution profile-projects">
-                <span>Participação em projetos</span>
-                {credits.map(item => <a key={item.id} href={'#projeto-'+item.id}>{item.titulo} <ArrowUpRight size={20}/></a>)}
-              </div> : member.group === 'interactive' && member.contribution && <div className="contribution">
-                <strong>Como trabalho</strong>
-                <p>{member.contribution}</p>
+                <span>{t('team.featuredInProjects')}</span>
+                {credits.map(item => <a key={item.id} href={'#projeto-'+item.id}>{t(`projects.items.${item.id}.titulo`, { defaultValue: item.titulo })} <ArrowUpRight size={20}/></a>)}
+              </div> : member.group === 'interactive' && memberContribution && <div className="contribution">
+                <strong>{t('team.howIWork')}</strong>
+                <p>{memberContribution}</p>
               </div>}
-              {member.link && <a className="external" href={member.link} target="_blank" rel="noreferrer">Portfólio pessoal <ArrowUpRight size={16}/></a>}
+              {member.link && <a className="external" href={member.link} target="_blank" rel="noreferrer">{t('team.personalPortfolio')} <ArrowUpRight size={16}/></a>}
             </motion.div>
           </div>
         </div>

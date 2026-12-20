@@ -1,5 +1,6 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import Cameo from './Cameo'
 import './companion.css'
 import { Face, type Gaze } from './Mascot'
@@ -120,11 +121,12 @@ export function Photographer({ index }: { index: number }) {
 }
 
 export function Postage({ writing, subject, onClick }: { writing: boolean; subject: number; onClick: () => void }) {
+  const { t } = useTranslation()
   const reduced = useReducedMotion()
   const x = useMotionValue(-1)
   const y = useMotionValue(.72)
   return (
-    <button type="button" className="stamp" aria-label="Examinar o selo da carta" aria-haspopup="dialog" onClick={onClick}>
+    <button type="button" className="stamp" aria-label={t('contact.stampAria')} aria-haspopup="dialog" onClick={onClick}>
       <motion.span className="stamp-paper" aria-hidden="true" initial={reduced ? false : { rotate: -12, scale: 1.12 }}
         whileInView={{ rotate: 9, scale: 1 }} viewport={{ once: true }} transition={settle}>
         <svg viewBox="0 0 400 384">

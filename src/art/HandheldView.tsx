@@ -1,5 +1,6 @@
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import logo from '../../logos/sem-tipografia.svg'
 import type { buildHandheld } from './handheld'
 import { Spark } from './Print'
@@ -81,6 +82,7 @@ function HandheldFallback({ scene, progress }: { scene: ScreenScene; progress: M
 }
 
 export default function HandheldView({ phase, next }: { phase: number; next: () => void }) {
+  const { t } = useTranslation()
   const surface = useRef<HTMLCanvasElement>(null)
   const model = useRef<ReturnType<typeof buildHandheld>>(null)
   const reduced = useReducedMotion()
@@ -114,7 +116,7 @@ export default function HandheldView({ phase, next }: { phase: number; next: () 
   useEffect(() => { model.current?.setChapter(scenes[phase], progress.get()) }, [phase, loaded, progress])
 
   return (
-    <button className="handheld" aria-label="Mostrar a próxima área do estúdio" onClick={next}>
+    <button className="handheld" aria-label={t('studio.handheldAria')} onClick={next}>
       <svg className="handheld-art" viewBox="0 0 520 520" aria-hidden="true">
         <defs>
           <pattern id="arcade-dots" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">

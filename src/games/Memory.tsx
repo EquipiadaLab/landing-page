@@ -1,5 +1,6 @@
 import { Flame, Ghost, Heart, Joystick, RotateCcw, Skull, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { motion } from 'framer-motion'
 import mark from '../../logos/sem-tipografia.svg'
@@ -7,8 +8,8 @@ import { unlock } from '../achievements'
 import { effect } from '../audio'
 
 const faces = [
-  [Flame, 'fogo'], [Ghost, 'fantasma'], [Skull, 'caveira'],
-  [Joystick, 'controle'], [Heart, 'coração'], [Star, 'estrela'],
+  [Flame, 'flame'], [Ghost, 'ghost'], [Skull, 'skull'],
+  [Joystick, 'joystick'], [Heart, 'heart'], [Star, 'star'],
 ] as const
 
 function deal() {
@@ -33,6 +34,7 @@ function Tile({ index }: { index: number }) {
 }
 
 export function Memory({ sound }: { sound: boolean }) {
+  const { t } = useTranslation()
   const [deck, setDeck] = useState(deal)
   const [shown, reveal] = useState<number[]>([])
   const [found, match] = useState<number[]>([])
@@ -74,14 +76,18 @@ export function Memory({ sound }: { sound: boolean }) {
 
   return (
     <div className="memory">
-      <p role="status">{won ? `Seis pares em ${tries} jogadas. Você revelou o mosaico da Equipiada!` : 'Vire duas cartas por vez para encontrar os seis pares.'}</p>
+      <p role="status">{won ? t('games.memory.won', { count: tries }) : t('games.memory.intro')}</p>
       <div className="memory-board">
-        {deck.map(([Icon, name], i) => {
+        {deck.map(([Icon, faceKey], i) => {
           const done = found.includes(i)
           const visible = done || shown.includes(i)
           return (
             <motion.button key={i} onClick={() => turn(i)} className={done ? 'found' : visible ? 'turned' : ''}
-              aria-label={`Carta ${i + 1}, ${visible ? name : 'virada para baixo'}${done ? ', par encontrado' : ''}`}
+              aria-label={t('games.memory.cardAria', {
+                index: i + 1,
+                state: visible ? t(`games.memory.faces.${faceKey}`) : t('games.memory.faceDown'),
+                matched: done ? t('games.memory.matched') : '',
+              })}
               disabled={done} animate={{ rotateY: visible ? 180 : 0 }} transition={{ duration: .22 }}>
               {won ? <Tile index={i}/> : visible ? <Icon style={{ transform: 'scaleX(-1)' }}/> : '?'}
             </motion.button>
@@ -89,8 +95,8 @@ export function Memory({ sound }: { sound: boolean }) {
         })}
       </div>
       <div className="game-controls">
-        <b>{tries} {tries === 1 ? 'jogada' : 'jogadas'}</b>
-        <button className="pill primary" onClick={restart}><RotateCcw size={17}/>{won ? 'Jogar de novo' : 'Reiniciar'}</button>
+        <b>{t('games.memory.moves', { count: tries })}</b>
+        <button className="pill primary" onClick={restart}><RotateCcw size={17}/>{won ? t('games.memory.playAgain') : t('games.memory.restart')}</button>
       </div>
     </div>
   )

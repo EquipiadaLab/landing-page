@@ -1,5 +1,6 @@
 import { motion, useMotionValue, useTransform, type MotionValue } from 'framer-motion'
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FrontShoe, BackShoe } from './Sneakers'
 import { RockGlove, Fist } from './Gloves'
 import { Backdrop } from './Print'
@@ -57,6 +58,7 @@ function Limb({ d, highlight }: { d:string; highlight:string }) {
 }
 
 export default function Mascot({ onPlay, rock }: { onPlay: () => void; rock: boolean }) {
+  const { t } = useTranslation()
   const box = useRef<HTMLButtonElement>(null)
   const { portrait, surface, poster, salute } = useHeroMascot(box)
 
@@ -65,7 +67,7 @@ export default function Mascot({ onPlay, rock }: { onPlay: () => void; rock: boo
       className="mascot" ref={box} onClick={onPlay}
       onPointerEnter={() => salute.set(1)} onPointerLeave={() => salute.set(0)}
       onFocus={() => salute.set(1)} onBlur={() => salute.set(0)}
-      aria-label="Mascote da Equipiada, abrir jogo secreto"
+      aria-label={t('hero.mascotAria')}
     >
       <svg viewBox="0 0 720 660" aria-hidden="true">{rock ? <StagePrint/> : <Backdrop/>}</svg>
       <span className="mascot-portrait" ref={portrait}>
@@ -74,7 +76,7 @@ export default function Mascot({ onPlay, rock }: { onPlay: () => void; rock: boo
       </span>
       <svg className="scribble" aria-hidden="true" viewBox="0 0 720 660">
         <path d="M512 604Q446 615 433 540M420 563L433 537L456 553" stroke="#f8f7f2" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-        <text x="522" y="614" transform="rotate(-8 522 614)" fill="#f8f7f2" fontSize="25">não clique.</text>
+        <text x="522" y="614" transform="rotate(-8 522 614)" fill="#f8f7f2" fontSize="25">{t('hero.mascotScribble')}</text>
       </svg>
     </button>
   )

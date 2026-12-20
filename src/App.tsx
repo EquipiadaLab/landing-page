@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { Header, Hero } from './Hero'
 import { Studio, Footer } from './Sections'
 import Team, { goToMember } from './Team'
@@ -15,6 +16,7 @@ import { unlock } from './achievements'
 import { showCollection } from './achievements/store'
 
 export default function App() {
+  const { t } = useTranslation()
   const [game, setGame] = useState<Activity | null>(null)
   const show = useShow(game !== null)
   const { sound, audio: onSound, notice: toast, setNotice: setToast, rock, toggle } = show
@@ -52,7 +54,7 @@ export default function App() {
     if (!lives) return
     if (sound) effect(lives === 1 ? 'win' : 'oops')
     setLives(lives - 1)
-    if (lives === 1 && !unlock('hearts')) setToast('Óbito registrado com sucesso.')
+    if (lives === 1 && !unlock('hearts')) setToast(t('hero.deathToast'))
   }
 
   const toggleRockstar = useCallback(() => {

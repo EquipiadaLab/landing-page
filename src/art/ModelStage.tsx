@@ -1,5 +1,6 @@
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import Cameo from './Cameo'
 import type { createStage, SceneName } from './pixelStage'
 import { Spark } from './Print'
@@ -9,6 +10,7 @@ type Stage = NonNullable<Awaited<ReturnType<typeof createStage>>>
 type StageProps = { scene: SceneName; index: number; label: string }
 
 export default function ModelStage({ scene, index, label }: StageProps) {
+  const { t } = useTranslation()
   const surface = useRef<HTMLCanvasElement>(null)
   const nearby = useInView(surface, { margin: '240px', once: true })
   const { scrollYProgress } = useScroll({ target: surface, offset: ['start end', 'end start'] })
@@ -73,7 +75,7 @@ export default function ModelStage({ scene, index, label }: StageProps) {
         {!ready && <div className="stage-flat" role="img" aria-label={label}>
           <StageFallback scene={scene} index={index}/>
         </div>}
-        <motion.button className="turntable" type="button" aria-label={'Girar modelo 3D. ' + label}
+        <motion.button className="turntable" type="button" aria-label={t('stage.rotateAria', { label })}
           disabled={!ready} aria-hidden={!ready} initial={false} animate={{ opacity: ready ? 1 : 0 }}
           onPointerDown={e => {
             if (!e.isPrimary || e.button !== 0) return

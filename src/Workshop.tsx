@@ -1,6 +1,7 @@
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ChevronsLeftRight } from 'lucide-react'
 import { memo, useRef, useState, type CSSProperties } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Burst } from './Brand'
 import { Fist, RockGlove } from './art/Gloves'
 import { MascotDrawing, type Gaze } from './art/Mascot'
@@ -9,7 +10,7 @@ import { BackShoe, FrontShoe } from './art/Sneakers'
 import './workshop.css'
 
 // Draw the rough pass in the same coordinate system and pose as the finished character.
-function PencilStudy({ x, y }: Gaze) {
+function PencilStudy({ x, y, note }: Gaze & { note: string }) {
   const lookX = useTransform(x, [-1, 1], [-11, 10])
   const lookY = useTransform(y, [-1, 1], [-12, 9])
   return (
@@ -66,28 +67,29 @@ function PencilStudy({ x, y }: Gaze) {
       </g>
       <g fill="var(--color-primary-dark)" fontFamily="var(--pen)" fontSize="29">
         <text x="86" y="129" transform="rotate(-9 86 129)">12°</text>
-        <text x="408" y="595" transform="rotate(-6 408 595)">mais perto!</text>
+        <text x="408" y="595" transform="rotate(-6 408 595)">{note}</text>
       </g>
     </svg>
   )
 }
 
-const Layers = memo(function Layers({ x, y }: Gaze) {
+const Layers = memo(function Layers({ x, y, note }: Gaze & { note: string }) {
   return (
     <div className="drawing-board" aria-hidden="true">
       <div className="drawing-layer finished"><MascotDrawing gaze={{ x, y }}/></div>
-      <div className="drawing-layer study"><PencilStudy x={x} y={y}/></div>
+      <div className="drawing-layer study"><PencilStudy x={x} y={y} note={note}/></div>
     </div>
   )
 })
 
 const views = [
-  { name: 'Esboço', value: 100 },
-  { name: 'Comparar', value: 50 },
-  { name: 'Arte final', value: 0 },
-]
+  { key: 'workshop.viewSketch', value: 100 },
+  { key: 'workshop.viewCompare', value: 50 },
+  { key: 'workshop.viewFinal', value: 0 },
+] as const
 
 export default function Workshop({ rock }: { rock: boolean }) {
+  const { t } = useTranslation()
   const area = useRef<HTMLElement>(null)
   const manual = useRef(false)
   const reduced = useReducedMotion()
@@ -120,39 +122,39 @@ export default function Workshop({ rock }: { rock: boolean }) {
     <section id="bastidores" className="section workshop" data-scene-step={show3D ? -1 : position} aria-labelledby="workshop-title">
       <div className="shell workshop-layout">
         <motion.div className="workshop-copy" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .55 }}>
-          <div className="kicker"><Burst/>Bastidores</div>
-          <h2 id="workshop-title">Da marca ao<br/><em>mascote.</em></h2>
-          <p>O nome "Equipiada" vem da combinação de "equipe" e "piada", refletindo nossa abordagem criativa e divertida. Sempre que possível, buscamos criar experiências que sejam ao mesmo tempo desafiadoras e envolventes. Nosso mascote é uma representação visual da nossa identidade e valores.</p>
+          <div className="kicker"><Burst/>{t('workshop.kicker')}</div>
+          <h2 id="workshop-title">{t('workshop.headingLine1')}<br/><em>{t('workshop.headingAccent')}</em></h2>
+          <p>{t('workshop.body')}</p>
         </motion.div>
-        <div className="workshop-views" role="group" aria-label="Versão do mascote">
-          {views.map(({ name, value }) => (
-            <button type="button" key={name} aria-pressed={!show3D && (value === 50 ? position > 0 && position < 100 : position === value)}
+        <div className="workshop-views" role="group" aria-label={t('workshop.viewsAria')}>
+          {views.map(({ key, value }) => (
+            <button type="button" key={value} aria-pressed={!show3D && (value === 50 ? position > 0 && position < 100 : position === value)}
               onClick={() => compare(value, true)}>
-              {name}
+              {t(key)}
             </button>
           ))}
           <button type="button" aria-pressed={show3D} onClick={() => {
             manual.current = true
             setShow3D(true)
-          }}>3D PSX</button>
+          }}>{t('workshop.view3d')}</button>
         </div>
         <figure className="comparison" ref={area}>
           {show3D ? <motion.div className="comparison-area inspect" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <ModelStage scene="mascot" index={Number(neutral)} label={neutral ? 'Mascote em T-pose' : 'Mascote da Equipiada'}/>
-            <button className="pose-control" type="button" aria-pressed={neutral} onClick={() => setNeutral(value => !value)}>T-pose</button>
+            <ModelStage scene="mascot" index={Number(neutral)} label={neutral ? t('workshop.modelNeutralLabel') : t('workshop.modelDefaultLabel')}/>
+            <button className="pose-control" type="button" aria-pressed={neutral} onClick={() => setNeutral(value => !value)}>{t('workshop.tPose')}</button>
           </motion.div> :
           <div className={animate ? 'comparison-area shifting' : 'comparison-area'} style={{ '--cut': position + '%' } as CSSProperties}>
-            <Layers x={gazeX} y={gazeY}/>
+            <Layers x={gazeX} y={gazeY} note={t('workshop.pencilNote')}/>
             <input type="range" min="0" max="100" value={position}
-              aria-label="Comparar o esboço com a arte final do mascote"
-              aria-valuetext={`${position}% esboço, ${100 - position}% arte final`}
+              aria-label={t('workshop.sliderAria')}
+              aria-valuetext={t('workshop.sliderValueText', { sketch: position, final: 100 - position })}
               onFocus={() => { manual.current = true }}
               onPointerDown={() => { manual.current = true }}
               onChange={event => compare(event.target.valueAsNumber)}
             />
             <span className="comparison-grip" aria-hidden="true"><ChevronsLeftRight strokeWidth={2.35}/></span>
           </div>}
-          <figcaption>{show3D ? neutral ? 'Pose de referência para a animação.' : rock ? 'A guitarra da Equipiada em versão PSX.' : 'O mesmo salto, agora em polígonos.' : 'Arraste a barra para comparar as versões.'}</figcaption>
+          <figcaption>{show3D ? neutral ? t('workshop.captionNeutral') : rock ? t('workshop.captionRock') : t('workshop.caption3d') : t('workshop.captionCompare')}</figcaption>
         </figure>
       </div>
     </section>

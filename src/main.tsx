@@ -5,7 +5,10 @@ import '@fontsource/anton/latin-400.css'
 import '@fontsource/lilita-one/latin-400.css'
 import '@fontsource/permanent-marker/latin-400.css'
 import './style.css'
+import { syncDocumentMeta } from './i18n'
 import App from './App'
+
+syncDocumentMeta('home')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

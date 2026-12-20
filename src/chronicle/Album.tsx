@@ -1,6 +1,7 @@
 import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { Camera, CassetteTape, ChevronLeft, ChevronRight, Images, X, ZoomIn } from 'lucide-react'
 import { motion, useReducedMotion, useScroll, useTransform, type MotionStyle } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import type { AlbumPhoto, Chapter } from './chapters'
 import Scenes from './Scenes'
 import './album.css'
@@ -8,6 +9,7 @@ import './album.css'
 const number = (n: number) => String(n).padStart(2, '0')
 
 function Photograph({ photo, index }: { photo: AlbumPhoto; index: number }) {
+  const { t } = useTranslation()
   const [failed, setFailed] = useState(false)
   if (photo.src && !failed) {
     return <img src={photo.src} alt={photo.alt || photo.caption} loading="lazy" onError={() => setFailed(true)}/>
@@ -16,7 +18,7 @@ function Photograph({ photo, index }: { photo: AlbumPhoto; index: number }) {
     <span className="album-placeholder" aria-hidden="true">
       {photo.illustration !== undefined
         ? <Scenes name={photo.illustration}/>
-        : <><Camera strokeWidth={1.6}/><small>Foto {number(index + 1)}</small></>}
+        : <><Camera strokeWidth={1.6}/><small>{t('chronicle.photoPlaceholder', { number: number(index + 1) })}</small></>}
     </span>
   )
 }
@@ -32,6 +34,7 @@ function Viewer({ frames, label, start, close }: {
   start: number
   close: () => void
 }) {
+  const { t } = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
   const touch = useRef<{ x: number; y: number } | null>(null)
   const [index, setIndex] = useState(start)
@@ -45,7 +48,7 @@ function Viewer({ frames, label, start, close }: {
   }, [])
 
   return (
-    <dialog ref={dialog} className="album-viewer" aria-label={'Álbum · ' + label}
+    <dialog ref={dialog} className="album-viewer" aria-label={t('chronicle.albumViewerAria', { label })}
       onCancel={e => { e.preventDefault(); close() }}
       onClick={e => { if (e.target === e.currentTarget) close() }}
       onKeyDown={e => {
@@ -56,7 +59,7 @@ function Viewer({ frames, label, start, close }: {
       }}>
       <div className="viewer-bar">
         <span className="kicker"><Images size={20}/>{label}</span>
-        <button className="circle" aria-label="Fechar álbum" onClick={close}><X size={20}/></button>
+        <button className="circle" aria-label={t('chronicle.closeAlbumAria')} onClick={close}><X size={20}/></button>
       </div>
       <figure aria-live="polite" aria-atomic="true"
         onPointerDown={e => {
@@ -79,9 +82,9 @@ function Viewer({ frames, label, start, close }: {
         <figcaption>{photo.caption}<small>{date}</small></figcaption>
       </figure>
       <div className="viewer-bar">
-        <button className="circle" aria-label="Foto anterior" onClick={() => change(-1)}><ChevronLeft/></button>
+        <button className="circle" aria-label={t('chronicle.prevPhotoAria')} onClick={() => change(-1)}><ChevronLeft/></button>
         <span className="kicker">{number(index + 1)} / {number(frames.length)}</span>
-        <button className="circle" aria-label="Próxima foto" onClick={() => change(1)}><ChevronRight/></button>
+        <button className="circle" aria-label={t('chronicle.nextPhotoAria')} onClick={() => change(1)}><ChevronRight/></button>
       </div>
     </dialog>
   )
@@ -104,6 +107,7 @@ function Spread({ photos, frames, open }: {
   frames: Frame[]
   open: (index: number) => void
 }) {
+  const { t } = useTranslation()
   const spread = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: spread, offset: ['start end', 'end .9'] })
@@ -114,7 +118,7 @@ function Spread({ photos, frames, open }: {
         const position = frames.findIndex(frame => frame.photo === photo)
         return (
           <button key={position} className="print-photo" type="button" aria-haspopup="dialog"
-            aria-label={'Ampliar foto · ' + photo.caption} onClick={() => open(position)}>
+            aria-label={t('chronicle.zoomPhotoAria', { caption: photo.caption })} onClick={() => open(position)}>
             <span className="print-image" data-color={i % 3}>
               <Photograph photo={photo} index={position}/>
               <span className="print-zoom"><ZoomIn size={18}/></span>
@@ -128,6 +132,7 @@ function Spread({ photos, frames, open }: {
 }
 
 function Album({ chapter, index }: { chapter: Chapter; index: number }) {
+  const { t } = useTranslation()
   const [opened, setOpened] = useState<number | null>(null)
   const reduce = useReducedMotion()
   const frames = chapter.moments.flatMap(({ photos, date }) => photos.map(photo => ({ photo, date })))
@@ -137,17 +142,17 @@ function Album({ chapter, index }: { chapter: Chapter; index: number }) {
       <div className="shell">
         <div className="album-heading">
           <h2 className="kicker" id={'album-' + chapter.id}>
-            <CassetteTape aria-hidden="true"/>Fita {number(index + 1)} <span>/</span> {chapter.label}
+            <CassetteTape aria-hidden="true"/>{t('chronicle.tapeHeading', { number: number(index + 1) })} <span>/</span> {chapter.label}
           </h2>
-          <button type="button" aria-label={'Abrir álbum · ' + chapter.label} aria-haspopup="dialog" onClick={() => setOpened(0)}>
-            <Images size={18}/>{frames.length} fotos
+          <button type="button" aria-label={t('chronicle.openAlbumAria', { label: chapter.label })} aria-haspopup="dialog" onClick={() => setOpened(0)}>
+            <Images size={18}/>{t('chronicle.photosCount', { count: frames.length })}
           </button>
           <motion.span className="album-rule" aria-hidden="true" initial={reduce ? false : { scaleX: 0 }}
             whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: .8, ease }}/>
         </div>
         <div className="album-entries">
           {chapter.moments.map((moment, i) => (
-            <motion.article className="album-entry" key={moment.title}
+            <motion.article className="album-entry" key={i}
               initial={reduce ? false : 'waiting'} whileInView="reading" viewport={{ once: true, margin: '0px 0px -5% 0px' }}>
               {!reduce && i < chapter.moments.length - 1 && <Trail/>}
               <motion.span className="entry-node" aria-hidden="true"
@@ -163,7 +168,7 @@ function Album({ chapter, index }: { chapter: Chapter; index: number }) {
                     {moment.title}<em>.</em>
                   </motion.span>
                 </h3>
-                {moment.story.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                {moment.story.map((paragraph, p) => <p key={p}>{paragraph}</p>)}
               </div>
               <Spread photos={moment.photos} frames={frames} open={setOpened}/>
             </motion.article>

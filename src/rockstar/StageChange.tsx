@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { ChevronsRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { stageSound } from '../audio'
 import type { mountActor } from '../art/mascot3d'
 import { mascotRaster } from '../art/psx'
@@ -15,6 +16,7 @@ interface Props {
 // One clock for the stage lights, the performance and the sound engineer.
 // The extra portrait is created on demand and reused for subsequent encores.
 export default function StageChange({ change, setChange, setRock }: Props) {
+  const { t } = useTranslation()
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const actor = useRef<ReturnType<typeof mountActor> | null>(null)
@@ -136,7 +138,7 @@ export default function StageChange({ change, setChange, setRock }: Props) {
         </div>
         <div className="gig-glass"/>
       </div>
-      <button type="button" className="gig-skip" aria-label="Pular animação">Pular <ChevronsRight size={16}/></button>
+      <button type="button" className="gig-skip" aria-label={t('rockstar.skipAria')}>{t('rockstar.skip')} <ChevronsRight size={16}/></button>
     </div>
   )
 }
