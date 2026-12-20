@@ -165,7 +165,7 @@ dialog.badge-book::backdrop { background: #000c; backdrop-filter: blur(8px) }
   font: 730 10px/1.25 Montserrat, sans-serif;
   text-transform: uppercase;
   letter-spacing: .075em;
-  color: #ff726a;
+  color: #b980ff;
 }
 .badge-notice strong { display: block; text-transform: none; color: var(--color-white); font-size: 16px; letter-spacing: -.02em; margin-top: 3px }
 .badge-notice button:last-child { flex: none; width: 40px; display: grid; place-items: center }

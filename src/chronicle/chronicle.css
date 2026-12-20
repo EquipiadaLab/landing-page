@@ -82,7 +82,7 @@
   position: absolute;
   inset: -14% -20%;
   opacity: var(--details);
-  background: radial-gradient(ellipse, #30181a, transparent 68%);
+  background: radial-gradient(ellipse, #251538, transparent 68%);
   pointer-events: none;
 }
 .mini-rewind { position: absolute; inset: -7%; border-radius: 15%; z-index: 2 }
@@ -102,7 +102,7 @@
   z-index: -1;
   inset: 3% -12% 0;
   transform: rotate(-16deg);
-  background: radial-gradient(#ff635968 1px, transparent 1.6px) 0 0 / 9px 9px;
+  background: radial-gradient(#9747ff70 1px, transparent 1.6px) 0 0 / 9px 9px;
   mask-image: radial-gradient(ellipse, black 39%, transparent 71%);
 }
 .tube-body, .tube, .tube-splash { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }

@@ -13,7 +13,7 @@
 .chapter:last-child { border-bottom: 1px solid #fff3 }
 .chapter h3 { text-transform: none; font: 700 clamp(17px, 1.46vw, 25px)/1.22 Montserrat, sans-serif }
 .chapter button { display: flex; align-items: center; gap: 18px; text-align: left; width: 100%; padding: 21px 0; letter-spacing: -.04em; transition: color .25s }
-.chapter button:hover:not([aria-expanded=true]) { color: #ff7777 }
+.chapter button:hover:not([aria-expanded=true]) { color: #b980ff }
 .chapter button span { font-size: .69em; font-variant-numeric: tabular-nums; color: var(--color-primary); letter-spacing: .04em }
 .chapter button svg { flex-shrink: 0; transition: transform .25s; margin-left: auto }
 .chapter button[aria-expanded=true] svg { transform: rotate(45deg); color: var(--color-primary) }

@@ -14,7 +14,7 @@
   --ink: var(--color-white);
   --copy: #d5d2cc;
   --line: #f8f7f24a;
-  --accent: #ff5959;
+  --accent: #b374ff;
 }
 .album-heading, .viewer-bar {
   display: flex;

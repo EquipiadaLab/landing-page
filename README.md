@@ -166,7 +166,7 @@ O [arranjo de oito compassos](src/rockstar/band.ts) roda a 120 BPM. O site carre
 9. **Versão do diretor** — Visite os quatro capítulos da linha do tempo.
 10. **Seja gentil, rebobine** — Use Rebobinar para descobrir o que ficou gravado antes da primeira fita.
 
-O botão vermelho da TV também esconde uma referência aos protetores de tela de DVD.
+O botão roxo da TV também esconde uma referência aos protetores de tela de DVD.
 
 O navegador guarda as conquistas em `equipiada-secrets`, os capítulos visitados em `equipiada-chapters` e os recordes de Fuga do prazo e Correio aéreo em `equipiada-record` e `equipiada-airmail-best`. Os jogos continuam disponíveis se o navegador impedir o armazenamento.
 

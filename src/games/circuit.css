@@ -31,7 +31,7 @@
   box-shadow: inset 0 0 0 1px #101010, inset 0 3px #ffffff14;
   transition: color .18s, background-color .18s;
 }
-.circuit-cell.live { color: #ff4848; background: #401e1f }
+.circuit-cell.live { color: #b57bff; background: #2d1b46 }
 span.circuit-cell { background: #1d1d1c; box-shadow: inset 0 0 0 2px #101010 }
 .circuit-cell .wire { width: 100%; transition: transform .22s cubic-bezier(.24,.75,.26,1.2) }
 .circuit-cell.live .wire { filter: drop-shadow(0 0 4px #9747FF55) }
@@ -39,7 +39,7 @@ span.circuit-cell { background: #1d1d1c; box-shadow: inset 0 0 0 2px #101010 }
 @media (hover: hover) {
   .circuit-grid button:enabled:hover { background: #575650 }
 }
-.powered-up .circuit-cell { color: var(--color-white); background: #731925; cursor: default }
+.powered-up .circuit-cell { color: var(--color-white); background: #521ea3; cursor: default }
 .powered-up .wire { filter: drop-shadow(0 0 5px #9747FF) }
 .circuit-game .game-controls { min-height: 48px }
 .circuit-game .game-controls b { display: flex; align-items: center; gap: 7px }

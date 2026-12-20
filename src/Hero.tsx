@@ -12,6 +12,7 @@ const nav = [
   ['projetos', 'Projetos'],
   ['processo', 'Processo'],
   ['bastidores', 'Bastidores'],
+  ['historia', 'História'],
   ['equipe', 'Equipe'],
 ]
 

@@ -53,7 +53,7 @@ function HandheldFallback({ scene, progress }: { scene: ScreenScene; progress: M
       <motion.g style={{ scale, rotate: -12, transformOrigin: '225px 225px' }}>
         <path d="M113 40H324L351 63V366L305 414H117L95 390V61Z" fill="#6528C7" stroke="#101010" strokeWidth="6"/>
         <path d="M112 39H322L340 58V363L300 403H112L94 385V57Z" fill="#9747FF" stroke="#101010" strokeWidth="5"/>
-        <path d="M100 379V62L116 46H320" fill="none" stroke="#ff7777" strokeWidth="5"/>
+        <path d="M100 379V62L116 46H320" fill="none" stroke="#c28eff" strokeWidth="5"/>
         <path d="M133 35H174M90 111V144" stroke="#252525" strokeWidth="11"/>
         <path d="M121 60H313L323 70V230L302 250H121L111 240V70Z" fill="#101010"/>
         <path d="M127 233H151M279 233H298" stroke="#9747FF" strokeWidth="4"/>

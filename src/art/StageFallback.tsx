@@ -85,7 +85,7 @@ function Pad() {
 function Tape() {
   return (
     <g transform="rotate(12 250 200)">
-      <rect x="52" y="88" width="404" height="246" rx="16" fill="#992329"/>
+      <rect x="52" y="88" width="404" height="246" rx="16" fill="#4b198d"/>
       <rect x="44" y="72" width="404" height="246" rx="16" fill={red}/>
       <rect x="68" y="90" width="356" height="166" rx="11" fill={paper}/>
       <image x="83" y="100" width="43" height="43" href={mark}/>

@@ -46,7 +46,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
 button:disabled { cursor: default }
 a { text-decoration: none; color: inherit }
-button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ff7777; outline-offset: 5px }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid #b980ff; outline-offset: 5px }
 svg, img { display: block }
 .shell { width: var(--page); margin-inline: auto }
 .kicker {
@@ -155,7 +155,7 @@ svg, img { display: block }
   display: flex;
   flex-direction: column;
   isolation: isolate;
-  background: radial-gradient(ellipse at 70% 42%, #1b1615, transparent 55%);
+  background: radial-gradient(ellipse at 70% 42%, #1b1424, transparent 55%);
 }
 .hero-grid {
   position: relative;
@@ -350,7 +350,7 @@ h1 em svg { position: absolute; width: 104%; bottom: .02em; height: .22em; left:
   .mobile-nav a { display: flex; justify-content: space-between; padding: 12px 4px; font-weight: 650 }
   .mobile-nav a + a { border-top: 1px solid #ffffff1f }
   .mobile-nav { max-height: calc(100dvh - 92px); overflow-y: auto }
-  .mobile-nav [aria-current] { color: #ff6666 }
+  .mobile-nav [aria-current] { color: #b980ff }
 }
 @media (max-width: 960px) {
   .hero-grid { min-height: auto; padding: 45px 0 64px }

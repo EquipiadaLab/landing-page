@@ -72,7 +72,7 @@ function Deck({ channel, back }: { channel: number; back: boolean }) {
         </text>
       </g>
       <rect x="387" y="465" width="80" height="43" fill={ink} rx="4" strokeWidth="3"/>
-      <text x="427" y="494" textAnchor="middle" fill="#ff5c53" stroke="none" fontSize="20" fontFamily="monospace" fontWeight="bold">
+      <text x="427" y="494" textAnchor="middle" fill="#b980ff" stroke="none" fontSize="20" fontFamily="monospace" fontWeight="bold">
         {back ? '<< 00' : 'CH 0' + (channel + 1)}
       </text>
       <path d="M489 484H548V504H489Z" fill="#c8c6b8" strokeWidth="3"/>
@@ -99,7 +99,7 @@ function Cabinet({ channel }: { channel: number }) {
       <g fill="#28252a" stroke="none">
         {Array.from({length: 12}, (_, i) => <rect key={i} x="496" y={253 + i * 8} width="53" height="4.6" rx="2"/>)}
       </g>
-      <circle cx="523" cy="380" r="18" strokeWidth="4" fill="#6c252a"/>
+      <circle cx="523" cy="380" r="18" strokeWidth="4" fill="#4b198d"/>
       <circle cx="522" cy="376" r="14.5" strokeWidth="3" fill={red}/>
       <path fill="none" stroke={ivory} strokeWidth="3" strokeLinecap="round" d="M522 368V375M516 372a8 8 0 1 0 12 0"/>
       <g transform="translate(522 166)">

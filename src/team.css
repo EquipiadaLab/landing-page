@@ -236,7 +236,7 @@
 .contribution { margin-top: 28px; border-top: 1px solid #fff3; padding-top: 22px }
 .profile-copy a { font-weight: 720; display: inline-flex; align-items: center; gap: 8px; transition: color .24s }
 .profile-copy a svg { transition: transform .24s; color: var(--color-primary) }
-.profile-copy a[href]:is(:hover, :focus-visible) { color: #ff6969 }
+.profile-copy a[href]:is(:hover, :focus-visible) { color: #b980ff }
 .profile-copy a[href]:is(:hover, :focus-visible) svg:last-child { transform: translate(2px,-2px) }
 .profile-socials { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2vw, 28px); margin: -14px 0 12px }
 .profile-socials a { min-height: 44px; gap: 6px; font-size: 13px }

@@ -20,7 +20,7 @@ function Skyline({ distance }: { distance: number }) {
       <defs>
         <pattern id="city" width="380" height="230" patternUnits="userSpaceOnUse">
           <path d="M0 230V140H45V100H70V70H74V100H95V190H106V130H150V154H175V92H227V143H242V118H280V80H322V145H345V115H380V230Z" fill="#343432"/>
-          <path d="M55 111H84M55 127H84M190 128H214M190 145H214M250 165H270M353 154H376M353 172H376M290 96H310" stroke="#655451" strokeWidth="6" strokeDasharray="6 5"/>
+          <path d="M55 111H84M55 127H84M190 128H214M190 145H214M250 165H270M353 154H376M353 172H376M290 96H310" stroke="#5b5169" strokeWidth="6" strokeDasharray="6 5"/>
         </pattern>
         <pattern id="floor" width="45" height="38" patternUnits="userSpaceOnUse">
           <path d="M0 0L19 19M28 0L45 17" stroke="#6528C7" strokeWidth="11"/>
