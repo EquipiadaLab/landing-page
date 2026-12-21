@@ -257,7 +257,7 @@ export const pt = {
         contribution: 'Monto uma versão navegável da interface e observo como as pessoas usam o teclado, o mouse e a tela de toque. Essas sessões orientam a próxima rodada de ajustes.',
       },
       {
-        role: 'Esperando confirmação',
+        role: 'Desenvolvedora',
         bio: 'Trabalho com os serviços que conectam nossos aplicativos. Gosto de pensar em como manter o progresso de uma pessoa quando ela muda de aparelho ou perde a conexão.',
         skills: ['APIs', 'Banco de dados', 'Integrações'],
         contribution: 'Começo pela informação que a tela precisa mostrar. A partir daí, defino como guardar os dados e como a aplicação deve responder quando alguma coisa falha.',

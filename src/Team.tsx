@@ -1,9 +1,10 @@
 import { AnimatePresence, motion, useInView, useReducedMotion, useSpring } from 'framer-motion'
 import {
-    ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Box, Braces, Camera,
-    Clock3,
-    Dices,
-    Gamepad2, Github, Instagram, Linkedin, PanelsTopLeft, PenTool, Server, ShieldCheck, UserRound,
+  ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Box, Braces, Camera,
+  Clock3,
+  Dices,
+  Gamepad2, Github, HeartIcon, Instagram, Linkedin, PanelsTopLeft, PenTool,
+  ShieldCheck, UserRound
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,7 +17,7 @@ import { projetos } from './projects'
 import { anchors, memberPosition, rosters } from './roster'
 import './team.css'
 
-const icons = [Gamepad2, Braces, PenTool, AudioLines, ShieldCheck, PanelsTopLeft, Server, Box, Dices, Camera]
+const icons = [Gamepad2, Braces, PenTool, AudioLines, ShieldCheck, PanelsTopLeft, HeartIcon, Box, Dices, Camera]
 const networks = [
   { key: 'github', label: 'GitHub', Icon: Github },
   { key: 'linkedin', label: 'LinkedIn', Icon: Linkedin },
